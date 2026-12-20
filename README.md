@@ -1,4 +1,4 @@
-# עיר החסד — City of Kindness v2.1
+# עיר החסד — City of Kindness v2.2
 
 עולם פתוח חי בסגנון דמויות ילדים ואנשים ממשיות יותר זזות: הולכים בעיר צבעונית, מצלמה עוקבת,
 תושבים מסתובבים ומדברים, אוטובוס נוסע, מזרקה, פרפרים ופרחים.
@@ -27,6 +27,14 @@
 
 גרסה 1.0: תוויות שמות וסימן המשימה הורחקו מהראש והשיער, סמן השחקן לא מכסה את התווית, נוספו נפח פנים ותפרי בגד לדמויות, אבני פינה מעוגלות ואור מרפסת ואדנית מעוקלת לבתים, וצללית צמרת טבעית לא סימטרית וקשר גזע לעצים. עדיין קנבס 2.5D מסוגנן — לא תלת־ממד פוטוריאליסטי.
 
+
+## v2.2 defect fixes
+- Start + החלפת דמות panels fully fit 1920×809 and short mobile screens (dvh sizing, flex column, no scroll): green נכנסים לעיר / חזרה לעיר button fully visible, compact preview/cards/age ladder.
+- Name labels anchored directly above each character's actual head (measured atlas head offset: boys 12.4%, girls 21.5% down the sprite); collision nudging is horizontal only, max 26px — labels never drift up onto market stalls/trees. Every drawn NPC (incl. blue-shirt מיה) gets a label; speech bubbles stay attached.
+- HUD distance and quest-arrow distance use one rounded value computed once per frame and update in the same frame — identical every frame.
+- Quest arrow + distance sit on an opaque dark pill, legible over stall signs/apples.
+- Player/NPC accessory (cap/bow/headband/star) anchored to the actual head top inside the depth pass — no floating arc near the label.
+- Empty atlas sprites avoided: old5–old7 are blank and old4 walk/cheer are blank, so old men map to old0–old3 and old women use bobbing old4 stand — no invisible NPC with a floating label.
 
 ## v2.1 defect fixes
 - Depth sorting by sprite base/feet for player, NPCs, trees, buildings, lamps, fountain, heart gate, market stalls and bus — characters no longer stand on tree canopies.

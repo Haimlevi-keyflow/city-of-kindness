@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v2.1</title>
+<title>עיר החסד — City of Kindness v2.2</title>
 <meta name="description" content="עולם פתוח רגוע לכל המשפחה: דמויות זזות בעיר חיה, עוזרים, אוספים יהלומי חסד ומשדרגים את הבית. בלי אלימות, בלי צ'אט חופשי לילדים.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -78,6 +78,27 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
 .charCard small{display:block;color:#64748b;font-size:13px}
 .credits{text-align:right;line-height:1.8;font-size:17px;font-weight:700;color:#35507e}
 @media(max-width:700px){.overlay{padding:8px}.panel{padding:12px 10px;border-radius:24px}.charGrid{grid-template-columns:repeat(4,1fr);gap:5px}.charCard{border-width:3px;border-radius:16px;padding:4px 1px}.charCard canvas{width:46px!important;height:60px!important}.charCard{font-size:13px}.charCard small{font-size:11px}#heroChar,#heroChar2{height:84px;width:132px}#startPanel h1{font-size:44px}#startPanel .sub{font-size:15px}.big{font-size:25px;padding:13px 34px}}
+
+/* v2.2: start + character panels fully fit 1920x809 and short mobile screens, no scroll, green button fully visible */
+#startPanel,#characterPanel{padding:8px}
+#startPanel .panel,#characterPanel .panel{display:flex;flex-direction:column;align-items:center;max-height:calc(100dvh - 16px);overflow:hidden;padding:clamp(6px,1.4dvh,14px) 18px clamp(8px,1.6dvh,16px)}
+#startPanel h1{font-size:clamp(32px,6.4dvh,62px);line-height:1.02;flex:none}
+#characterPanel h2{font-size:clamp(26px,4.6dvh,44px);line-height:1.05;flex:none}
+#startPanel .sub,#characterPanel .sub{font-size:clamp(13px,2dvh,20px);line-height:1.25;margin:2px 0;flex:none}
+#startPanel>.panel>.sub:first-of-type{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#heroChar,#heroChar2{height:clamp(50px,12dvh,118px);width:auto;aspect-ratio:360/235;flex:none}
+#startPanel .charGrid,#characterPanel .charGrid{gap:clamp(4px,.9dvh,8px);margin:clamp(3px,.8dvh,8px) auto;width:100%;flex:none}
+#startPanel .charCard,#characterPanel .charCard{padding:clamp(2px,.7dvh,7px) 2px;font-size:clamp(12px,1.9dvh,16px);line-height:1.15;min-width:0}
+#startPanel .charCard canvas,#characterPanel .charCard canvas{width:auto!important;height:clamp(40px,8.2dvh,82px)!important;aspect-ratio:4/5}
+#startPanel .charCard small,#characterPanel .charCard small{font-size:clamp(10px,1.55dvh,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#startPanel .big,#characterPanel .big{font-size:clamp(21px,3.4dvh,34px);padding:clamp(8px,1.5dvh,14px) clamp(30px,5vw,48px);margin-top:clamp(3px,.9dvh,8px);flex:none}
+#startPanel .promise{font-size:clamp(12px,1.8dvh,15px);line-height:1.35;margin-top:clamp(4px,1dvh,8px);flex:none}
+#startPanel .keys{font-size:clamp(11px,1.6dvh,13px);margin-top:3px;flex:none}
+#startPanel .ladder{margin-top:clamp(4px,1dvh,8px);flex:none;max-width:100%}
+#startPanel .age{font-size:clamp(11px,1.7dvh,13px);padding:4px 8px;line-height:1.2}
+@media(max-height:860px){#startPanel .promise,#startPanel .keys{display:none}}
+@media(max-height:640px){#startPanel .ladder{display:none}#heroChar,#heroChar2{height:clamp(42px,10dvh,72px)}#startPanel .charCard canvas,#characterPanel .charCard canvas{height:clamp(34px,7.4dvh,52px)!important}#startPanel>.panel>.sub:first-of-type{-webkit-line-clamp:1}}
+@media(max-width:700px){#startPanel .panel,#characterPanel .panel{padding-left:8px;padding-right:8px}}
 </style>
 </head>
 <body>
@@ -330,6 +351,8 @@ function startQuest(m,giverObj){
  refresh();
 }
 function questDistance(tp){return Math.round(Math.hypot(player.x-tp.x,player.y-tp.y)/12)} /* single source: HUD + arrow distance match */
+let frameQuestDist=null; /* v2.2 same rounded value every frame for HUD + arrow */
+function refreshQuestDistance(){const tp=started&&quest?questTargetPos():null;frameQuestDist=tp?questDistance(tp):null;return frameQuestDist}
 function questTargetPos(){
  if(!quest)return null;
  if(quest.stage==="go"||quest.stage==="deliver")return quest.target;
@@ -517,13 +540,14 @@ const CHARACTERS=[ /* labels verified against atlas sprites */
  {name:"נועה",kind:"girl",label:"חולצה ירוקה",acc:"bow",accColor:"#f59e0b"},
  {name:"תמר",kind:"girl",label:"חולצה ליים · שיער בהיר",acc:"band",accColor:"#a855f7"},
  {name:"ליאן",kind:"girl",label:"חולצה צהובה · שיער אדמדם",acc:"band",accColor:"#0ea5e9"}];
-function drawAccessory(g2,x,headTop,s,acc,color){
+function drawAccessory(g2,x,headTop,s,acc,color){ /* v2.2 accessory attached to head: origin is actual top of head, drawn inside depth pass */
  g2.save();g2.translate(x,headTop);g2.scale(s,s);
- if(acc==="cap"){g2.fillStyle=color;g2.beginPath();g2.arc(0,2,17,Math.PI,0);g2.fill();rr2(g2,8,-2,24,7,4);g2.fill()}
- else if(acc==="bow"){g2.fillStyle=color;for(const sd of[-1,1]){g2.beginPath();g2.ellipse(sd*11,-4,12,7,sd*.5,0,7);g2.fill()}g2.fillStyle="#fff";g2.beginPath();g2.arc(0,-4,5,0,7);g2.fill()}
- else if(acc==="band"){g2.strokeStyle=color;g2.lineWidth=7;g2.beginPath();g2.arc(0,8,18,Math.PI*1.08,Math.PI*1.92);g2.stroke();g2.fillStyle="#fff";g2.beginPath();g2.arc(13,-6,4,0,7);g2.fill()}
- else{g2.fillStyle=color;g2.font="26px serif";g2.textAlign="center";g2.fillText("⭐",14,-2)}
+ if(acc==="cap"){g2.fillStyle=color;g2.beginPath();g2.arc(0,9,16,Math.PI,0);g2.fill();rr2(g2,7,5,23,7,4);g2.fill()}
+ else if(acc==="bow"){g2.fillStyle=color;for(const sd of[-1,1]){g2.beginPath();g2.ellipse(sd*10,3,11,6.5,sd*.5,0,7);g2.fill()}g2.fillStyle="#fff";g2.beginPath();g2.arc(0,3,4.6,0,7);g2.fill()}
+ else if(acc==="band"){g2.strokeStyle=color;g2.lineWidth=6.5;g2.beginPath();g2.arc(0,15,16.5,Math.PI*1.1,Math.PI*1.9);g2.stroke();g2.fillStyle="#fff";g2.beginPath();g2.arc(12,3,3.8,0,7);g2.fill()}
+ else{g2.fillStyle=color;g2.font="24px serif";g2.textAlign="center";g2.fillText("⭐",13,10)}
  g2.restore()}
+function spriteHeadFrac(variant){return variant>=4?.215:.124} /* measured atlas alpha: girls' head top 21.5% down sprite, boys 12.4% */
 function rr2(g2,x,y,w,h,r){g2.beginPath();g2.roundRect(x,y,w,h,r)}
 function spriteRect(name){return ATLAS_MANIFEST[name]}
 function drawSprite(name,cx,bottom,w,flip=false,alpha=1){
@@ -534,14 +558,15 @@ function drawSprite(name,cx,bottom,w,flip=false,alpha=1){
 const NPC_VARIANT={mom:4,dad:0,grandpa:0,granny:4,neighbor:3,vendor:2,kid1:5,kid2:4,teacher:6,gardener:1,nurse:7,volunteer:5};
 function charVariant(c){
  if(c===player)return S.char||0;
+ if(c.old)return c.girl?4:((NPC_VARIANT[c.id]!==undefined?NPC_VARIANT[c.id]:[...(c.id||c.name||"")].reduce((a,ch)=>a+ch.charCodeAt(0),0))%4); /* old5-7 atlas sprites are empty: old men 0-3, old women 4 */
  if(NPC_VARIANT[c.id]!==undefined)return NPC_VARIANT[c.id];
  let n=0;const id=c.id||c.name||"";for(let i=0;i<id.length;i++)n+=id.charCodeAt(i);
- return c.old?n%8:(c.girl?4+(n%4):n%4); /* distinct boy/girl/old sprite families */
+ return c.girl?4+(n%4):n%4; /* distinct boy/girl sprite families */
 }
 let pendingLabels=[]; /* depth-sorted sprites, labels drawn attached after occlusion pass */
-function queueLabel(c,x,headTop,bubble){ /* label clearance: pill above actual head top */
- const nearLabel=!c.noLabel&&(!started||c===player||Math.hypot(player.x-c.x,player.y-c.y)<330||(quest&&quest.target===c));
- if(c.noLabel||(!nearLabel&&!(c.sayT>0&&c.say)))return;
+function queueLabel(c,x,headTop,bubble){ /* v2.2 label clearance: every drawn NPC/player gets a label anchored directly above its own head */
+ if(c.noLabel||!c.name)return;
+ if(pendingLabels.some(L=>L.c===c))return; /* never duplicate a label */
  pendingLabels.push({c,x,headTop,bubble:!!bubble});
 }
 function drawPendingLabels(){
@@ -550,18 +575,22 @@ function drawPendingLabels(){
  for(const L of pendingLabels){
   ctx.font="900 13px 'Segoe UI',Arial";ctx.textAlign="center";
   const label=L.c.name,w2=ctx.measureText(label).width+15;
-  let x=Math.max(w2/2+4,Math.min(W-4,L.x)),top=L.headTop-30;
-  /* speech-bubble/label collision avoidance: nudge up until clear */
-  let guard=0;while(guard++<8&&placed.some(p=>Math.abs(p.x-x)<(p.w+w2)/2+8&&Math.abs(p.top-top)<58))top-=34;
+  /* v2.2 label anchored to head: fixed height above own head, collision nudge horizontal only, max 26px, never up onto stalls/trees */
+  const top=L.headTop-27;let x=L.x;
+  for(const off of[0,-16,16,-26,26]){
+   if(!placed.some(p=>Math.abs(p.x-(L.x+off))<(p.w+w2)/2+6&&Math.abs(p.top-top)<24)){x=L.x+off;break}
+   x=L.x+off;
+  }
   placed.push({x,top,w:w2});
-  ctx.fillStyle="rgba(255,255,255,.92)";rr(x-w2/2,top,w2,21,10.5);ctx.fill();
-  ctx.strokeStyle="rgba(36,48,77,.16)";ctx.lineWidth=1.2;rr(x-w2/2,top,w2,21,10.5);ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.94)";rr(x-w2/2,top,w2,21,10.5);ctx.fill();
+  ctx.strokeStyle="rgba(36,48,77,.20)";ctx.lineWidth=1.2;rr(x-w2/2,top,w2,21,10.5);ctx.stroke();
   ctx.fillStyle="#24304d";ctx.fillText(label,x,top+15);
   if(L.c.sayT>0&&L.c.say){ctx.font="800 17px 'Segoe UI',Arial";const w3=ctx.measureText(L.c.say).width+26;
-   const bx=Math.max(w3/2+4,L.x);
-   ctx.fillStyle="#fff";rr(bx-w3/2,top-46,w3,34,16);ctx.fill();
-   ctx.beginPath();ctx.moveTo(L.x-8,top-14);ctx.lineTo(L.x+8,top-14);ctx.lineTo(L.x,top-4);ctx.fill();
-   ctx.fillStyle="#e6517a";ctx.fillText(L.c.say,bx,top-23)}
+   const bx=L.x; /* bubble stays attached above own label/head */
+   ctx.fillStyle="#fff";rr(bx-w3/2,top-44,w3,34,16);ctx.fill();
+   ctx.strokeStyle="rgba(36,48,77,.14)";ctx.lineWidth=1.2;rr(bx-w3/2,top-44,w3,34,16);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(L.x-8,top-12);ctx.lineTo(L.x+8,top-12);ctx.lineTo(L.x,top-3);ctx.fillStyle="#fff";ctx.fill();
+   ctx.fillStyle="#e6517a";ctx.fillText(L.c.say,bx,top-21)}
  }
  pendingLabels=[];
 }
@@ -571,13 +600,15 @@ function drawChar(c,t){
  const baseH=(c.old?96:104)*c.scale*ageGrow; /* half-size childlike sprite vs houses/trees */
  const bob=c.moving?Math.abs(Math.sin(c.phase))*4:Math.sin(t*2+c.phase)*1.2;
  const jumpY=c.jumpT>0?Math.sin((0.55-c.jumpT)/0.55*Math.PI)*42:0;
- const frame=c.wave?"cheer1":c.moving?(Math.floor(c.phase/Math.PI)%2?"walk2":"walk1"):"stand";
- const name=(c.old?"old":"char")+charVariant(c)+"_"+frame;
+ const variant=charVariant(c);
+ let frame=c.wave?"cheer1":c.moving?(Math.floor(c.phase/Math.PI)%2?"walk2":"walk1"):"stand";
+ if(c.old&&variant===4)frame="stand"; /* old4 walk/cheer sprites are empty in atlas: bobbing stand, never invisible */
+ const name=(c.old?"old":"char")+variant+"_"+frame;
  softShadow(c.x,c.y+6,30*c.scale,9,Math.max(.12,.30-jumpY*.003));
  const r=spriteRect(name),w=baseH*r[2]/r[3]*(age>=16?.92:1);
  drawSprite(name,c.x,c.y-bob-jumpY+4,w,c.dir<0);
- const headTop=c.y-bob-jumpY+4-baseH;
- if(!c.old){const meta=CHARACTERS[charVariant(c)];if(meta)drawAccessory(ctx,c.x+(c.dir<0?-6:6),headTop+8,baseH/104,meta.acc,meta.accColor)}
+ const headTop=c.y-bob-jumpY+4-baseH+baseH*spriteHeadFrac(variant); /* actual head top, not sprite top */
+ if(!c.old){const meta=CHARACTERS[variant];if(meta)drawAccessory(ctx,c.x,headTop+1,baseH/104,meta.acc,meta.accColor)}
  queueLabel(c,c.x,headTop,true); /* label attached to head, drawn after depth pass */
 }
 function drawBuilding(b,t){
@@ -625,7 +656,7 @@ function renderCharacterGrids(){
   grid.innerHTML=CHARACTERS.map((c,i)=>`<button class="charCard ${(S.char||0)===i?"sel":""}" onclick="selectCharacter(${i})" aria-label="בחירת ${c.name}"><canvas width="160" height="200" data-char="${i}"></canvas>${c.kind==="boy"?"👦":"👧"} ${c.name}<small>${c.label}</small></button>`).join("");
   grid.querySelectorAll("canvas[data-char]").forEach(cv2=>{const i=+cv2.dataset.char,g=cv2.getContext("2d");
    const bg=g.createRadialGradient(80,88,8,80,96,92);bg.addColorStop(0,"#fff1f5");bg.addColorStop(1,"#dbeafe");g.fillStyle=bg;g.beginPath();g.arc(80,96,76,0,7);g.fill();
-   if(atlasReady){const r=spriteRect("char"+i+"_stand"),w=118,hh=w*r[3]/r[2];g.drawImage(atlasImg,r[0],r[1],r[2],r[3],80-w/2,192-hh,w,hh);drawAccessory(g,86,192-hh+14,1.25,CHARACTERS[i].acc,CHARACTERS[i].accColor)}
+   if(atlasReady){const r=spriteRect("char"+i+"_stand"),w=118,hh=w*r[3]/r[2];g.drawImage(atlasImg,r[0],r[1],r[2],r[3],80-w/2,192-hh,w,hh);drawAccessory(g,80,192-hh+hh*spriteHeadFrac(i)+2,1.25,CHARACTERS[i].acc,CHARACTERS[i].accColor)}
    else{g.font="72px serif";g.textAlign="center";g.fillText(CHARACTERS[i].kind==="boy"?"👦":"👧",80,128)}})}
 }
 function openCharacterPanel(){openPanel("characterPanel");applyCharacter()}
@@ -1398,11 +1429,11 @@ function draw(t){
  pendingLabels=[];
  ents.sort((a,b)=>a.y-b.y).forEach(e=>{try{e.f()}catch(err){window.__cityRecover()}});
  drawPendingLabels();
- ctx.fillStyle="#e6517a";ctx.beginPath();const pHead=player.y-(104*player.scale*(.82+AGES.indexOf(ageOf())*.055))+4,my=pHead-62+Math.sin(t*5)*5; /* marker attached above player label/head */
+ ctx.fillStyle="#e6517a";ctx.beginPath();const pBaseH=104*player.scale*(.82+AGES.indexOf(ageOf())*.055),pHead=player.y-pBaseH+4+pBaseH*spriteHeadFrac(S.char||0),my=pHead-58+Math.sin(t*5)*5; /* marker attached above player label/head */
  ctx.moveTo(player.x-13,my);ctx.lineTo(player.x+13,my);ctx.lineTo(player.x,my+18);ctx.closePath();ctx.fill();
  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();
  /* quest marker over giver */
- if(quest&&(quest.stage==="go"||quest.stage==="deliver")){const n=quest.target,by=n.y-(n.old?96:104)*n.scale-58+Math.sin(t*4)*6; /* exclamation clear of label/head, attached above target */
+ if(quest&&(quest.stage==="go"||quest.stage==="deliver")){const n=quest.target,nBaseH=(n.old?96:104)*n.scale,by=n.y-nBaseH+4+nBaseH*spriteHeadFrac(charVariant(n))-56+Math.sin(t*4)*6; /* exclamation clear of label/head, attached above target */
   ctx.fillStyle="#e6517a";ctx.beginPath();ctx.arc(n.x,by,21,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.stroke();
   ctx.fillStyle="#fff";ctx.font="1000 28px Arial";ctx.textAlign="center";ctx.fillText("!",n.x,by+10)}
  /* butterflies + particles */
@@ -1454,14 +1485,19 @@ function draw(t){
  const vig=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.42,VW/2,VH/2,Math.max(VW,VH)*.78);
  vig.addColorStop(0,"rgba(30,30,70,0)");vig.addColorStop(.78,"rgba(30,30,70,.07)");vig.addColorStop(1,"rgba(24,26,64,.30)");
  ctx.fillStyle=vig;ctx.fillRect(0,0,VW,VH);
- /* quest arrow */
+ /* quest arrow: opaque pill background, legible over stall sign/apples */
  if(started&&quest){const tp=questTargetPos();if(tp){
   const dx=tp.x-player.x,dy=tp.y-player.y,d=Math.hypot(dx,dy);
   if(d>70){const a=Math.atan2(dy,dx),ax=VW/2+Math.cos(a)*Math.min(VW,VH)*.34,ay=VH/2+Math.sin(a)*Math.min(VW,VH)*.34;
-   ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.fillStyle="#e6517a";ctx.strokeStyle="#fff";ctx.lineWidth=4;
-   ctx.beginPath();ctx.moveTo(30,0);ctx.lineTo(-16,-19);ctx.lineTo(-6,0);ctx.lineTo(-16,19);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-   ctx.font="1000 19px 'Segoe UI',Arial";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.strokeStyle="rgba(36,48,77,.7)";ctx.lineWidth=5;
-   const txt=questDistance(tp)+" מ׳";ctx.strokeText(txt,ax,ay+44);ctx.fillText(txt,ax,ay+44)}}}
+   const txt=(frameQuestDist===null?refreshQuestDistance():frameQuestDist)+" מ׳";
+   ctx.font="1000 19px 'Segoe UI',Arial";ctx.textAlign="center";
+   const pillW=Math.max(92,ctx.measureText(txt).width+44),pillH=78;
+   ctx.save();ctx.shadowColor="rgba(20,30,60,.45)";ctx.shadowBlur=14;ctx.shadowOffsetY=4;
+   ctx.fillStyle="rgba(36,48,77,.93)";rr(ax-pillW/2,ay-30,pillW,pillH,24);ctx.fill();ctx.restore();
+   ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=3;rr(ax-pillW/2,ay-30,pillW,pillH,24);ctx.stroke();
+   ctx.save();ctx.translate(ax,ay-4);ctx.rotate(a);ctx.fillStyle="#ff5c8a";ctx.strokeStyle="#fff";ctx.lineWidth=3.5;
+   ctx.beginPath();ctx.moveTo(24,0);ctx.lineTo(-13,-15);ctx.lineTo(-5,0);ctx.lineTo(-13,15);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+   ctx.fillStyle="#fff";ctx.fillText(txt,ax,ay+38)}}}
 }
 
 /* ---------- update ---------- */
@@ -1560,8 +1596,8 @@ function updateFrame(now){
  /* endless world: camera follows anywhere, chunks generate around the player */
  for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=340*dt;p.life-=dt}
  particles=particles.filter(p=>p.life>0);
- draw(t);
- hudTick++;if(hudTick%4===0)updateHUD();if(hudTick%6===0)drawMinimap();
+ refreshQuestDistance();draw(t);
+ hudTick++;updateHUD(); /* v2.2 HUD distance updates same frame as arrow */if(hudTick%6===0)drawMinimap();
 }
 requestAnimationFrame(update);
 /* v0.7 watchdog: if frames stop (tab freeze / error), restart loop + snap camera to player */
@@ -1580,7 +1616,7 @@ function updateHUD(){
    quest.stage==="go"?`לכו אל ${quest.target.name} ולחצו E / לעזור`:
    quest.stage==="deliver"?`הביאו הכול אל ${quest.target.name} ולחצו E`:
    `לוו יד ביד אל הלב הזוהר — לאט ובבטחה`;
-  const tp=questTargetPos();document.getElementById("qDist").textContent=tp?"📍 "+questDistance(tp)+" מטר · 💎 "+quest.m.r:"";
+  const tp=questTargetPos();document.getElementById("qDist").textContent=tp?"📍 "+(frameQuestDist===null?refreshQuestDistance():frameQuestDist)+" מטר · 💎 "+quest.m.r:"";
   const near=tp&&(quest.stage==="go"||quest.stage==="deliver")&&Math.hypot(player.x-tp.x,player.y-tp.y)<120;
   pr.style.display=near?"block":"none";
   document.getElementById("promptBtn").textContent=quest.stage==="deliver"?"💗 לתת ל"+quest.target.name:"💗 לעזור ל"+quest.target.name+"  (E)";
@@ -1666,7 +1702,7 @@ function drawHero(){ /* large preview in BOTH start + החלפת דמות panels
    detailedFlower(180+Math.cos(a)*146,118+Math.sin(a)*104,["#f472b6","#fbbf24","#c084fc","#fb7185"][i%4],1.5,i)}
   if(atlasReady){const r=spriteRect("char"+(S.char||0)+"_cheer1"),w=150,hh=w*r[3]/r[2];
    ctx.drawImage(atlasImg,r[0],r[1],r[2],r[3],180-w/2,228-hh,w,hh);
-   const meta=CHARACTERS[S.char||0];drawAccessory(ctx,188,228-hh+16,1.6,meta.acc,meta.accColor)}
+   const meta=CHARACTERS[S.char||0];drawAccessory(ctx,180,228-hh+hh*spriteHeadFrac(S.char||0)+2,1.6,meta.acc,meta.accColor)}
   else{ctx.save();ctx.translate(180,224);ctx.scale(2.04,2.04);
    drawCharProcedural(Object.assign({},player,{x:0,y:0,dir:1,moving:false,vx:0,vy:0,wave:true,noLabel:true,say:"",sayT:0,jumpT:0,phase:1.2}),1.6);ctx.restore()}
  }
