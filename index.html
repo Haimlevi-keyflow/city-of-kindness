@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v5.0</title>
+<title>עיר החסד — City of Kindness v5.2</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -13,7 +13,7 @@
 button{font:inherit;font-weight:900;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:9px 16px;background:linear-gradient(160deg,rgba(13,38,76,.9),rgba(23,50,79,.8));color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(8,30,60,.32);transition:transform .15s,filter .15s}
 button:hover{transform:translateY(-1px);filter:brightness(1.12)}
 body.start-open .hud{display:none!important}
-#quest{top:calc(64px + env(safe-area-inset-top));inset-inline-start:10px;max-width:min(330px,72vw);max-height:32dvh;overflow:hidden;overflow-wrap:anywhere;background:linear-gradient(165deg,rgba(13,38,76,.92),rgba(21,74,110,.86));backdrop-filter:blur(12px);border:1px solid rgba(255,217,102,.55);border-radius:22px;padding:14px 18px;box-shadow:0 16px 40px rgba(8,30,60,.4);line-height:1.45}
+#quest{top:calc(64px + env(safe-area-inset-top));inset-inline-start:10px;max-width:min(340px,76vw);max-height:44dvh;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;background:linear-gradient(165deg,rgba(13,38,76,.92),rgba(21,74,110,.86));backdrop-filter:blur(12px);border:1px solid rgba(255,217,102,.55);border-radius:22px;padding:14px 18px;box-shadow:0 16px 40px rgba(8,30,60,.4);line-height:1.45}
 #quest b{font-size:19px;color:#ffe9a8}#quest .dist{color:#ffd54f;font-weight:900;font-size:20px}
 #arrow{bottom:168px;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffe082,#ffb300 60%,#ff8a3d);border:3px solid #fff3cf;box-shadow:0 14px 34px rgba(255,143,0,.5);display:flex;align-items:center;justify-content:center;pointer-events:none}
 #arrow span{display:block;font-size:30px;line-height:1;color:#5b2c00;transition:transform .12s linear}
@@ -23,7 +23,7 @@ body.start-open .hud{display:none!important}
 #edgeArrow{display:inline-block;color:#ffd54f;font-size:19px;line-height:1;transition:transform .12s linear}
 #joy{bottom:24px;inset-inline-start:24px;width:122px;height:122px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(13,38,76,.42));border:2px solid rgba(255,255,255,.75);backdrop-filter:blur(6px);touch-action:none;box-shadow:0 14px 34px rgba(8,30,60,.35)}
 #stick{position:absolute;left:50%;top:50%;width:52px;height:52px;transform:translate(-50%,-50%);transition:transform .12s ease-out;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfe8ff);box-shadow:0 8px 18px rgba(0,0,0,.3)}
-#act{bottom:36px;inset-inline-end:24px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffe082,#ffb300 55%,#ff8a3d);color:#5b2c00;font-size:18px;border:3px solid #fff3cf;box-shadow:0 16px 38px rgba(255,143,0,.45)}
+#act{bottom:30px;inset-inline-end:22px;width:114px;height:114px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffe082,#ffb300 55%,#ff8a3d);color:#5b2c00;font-size:18px;border:3px solid #fff3cf;box-shadow:0 16px 38px rgba(255,143,0,.45)}
 #start{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(180deg,rgba(7,32,68,.08),rgba(7,32,68,.42) 78%,rgba(7,32,68,.62))}
 .card{position:relative;background:linear-gradient(170deg,rgba(255,255,255,.96),rgba(232,244,255,.92));backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.8);border-radius:34px;padding:22px 24px;max-width:760px;width:100%;max-height:96dvh;overflow:auto;text-align:center;box-shadow:0 34px 90px rgba(4,24,52,.5)}
 .card:before{content:"";position:absolute;inset:0 0 auto;height:7px;border-radius:34px 34px 0 0;background:linear-gradient(90deg,#ff5c8a,#ffb300,#35c759,#29b6f6,#9c27b0)}
@@ -35,45 +35,47 @@ h1{margin:4px 0 0;font-size:clamp(40px,8vw,68px);font-weight:950;letter-spacing:
 .char{border:3px solid rgba(13,42,82,.1);border-radius:24px;padding:12px 4px 9px;background:linear-gradient(180deg,#fff,#eaf4ff);cursor:pointer;transition:transform .16s,box-shadow .16s,border-color .16s}
 .char:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 34px rgba(13,42,82,.2)}
 .char.sel{border-color:#ffb300;background:linear-gradient(180deg,#fffbe9,#ffeec2);box-shadow:0 16px 36px rgba(255,179,0,.35)}
-.char b{display:block;position:relative;z-index:2;margin-top:12px;color:#0d2a52;font-size:16px;line-height:1.35;padding:3px 0 4px;white-space:nowrap;background:rgba(255,255,255,.75);border-radius:999px}
-.mini{width:72px;height:152px;margin:auto;position:relative;filter:drop-shadow(0 8px 8px rgba(13,42,82,.22))}
-.mini .mhead{width:56px;height:56px;border-radius:50%;margin:auto;position:relative;z-index:3;box-shadow:inset -6px -8px 0 rgba(0,0,0,.06)}
-.mini .mhair{position:absolute;left:-3px;right:-3px;top:-7px;height:34px;border-radius:50% 50% 42% 42%;background:var(--hair);z-index:4}
-.mini .mhair:after{content:"";position:absolute;left:8px;right:8px;bottom:-7px;height:14px;background:var(--hair);border-radius:0 0 50% 50%}
-.mini.girl .mhair{height:52px;border-radius:50% 50% 46% 46%}
-.mini .meye{position:absolute;top:27px;width:13px;height:16px;background:#fff;border-radius:50%;z-index:5}
-.mini .meye:before{content:"";position:absolute;left:3px;top:4px;width:7px;height:9px;background:#263238;border-radius:50%}
-.mini .meye:after{content:"";position:absolute;left:5px;top:5px;width:3px;height:3px;background:#fff;border-radius:50%}
+.char b{display:block;position:relative;z-index:2;margin-top:12px;color:#0d2a52;font-size:16px;line-height:1.35;padding:3px 4px 4px;white-space:normal;overflow-wrap:anywhere;background:rgba(255,255,255,.75);border-radius:999px}
+.mini{width:76px;height:158px;margin:auto;position:relative;filter:drop-shadow(0 8px 8px rgba(13,42,82,.22))}
+.mini .mhead{width:62px;height:62px;border-radius:50%;margin:auto;position:relative;z-index:3;box-shadow:inset -7px -9px 0 rgba(0,0,0,.06),inset 6px 8px 0 rgba(255,255,255,.25)}
+.mini .mhair{position:absolute;left:-4px;right:-4px;top:-8px;height:36px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 22% 88%,var(--hair) 11px,transparent 12px),radial-gradient(circle at 50% 94%,var(--hair) 12px,transparent 13px),radial-gradient(circle at 78% 88%,var(--hair) 11px,transparent 12px),var(--hair);z-index:4}
+.mini.girl .mhair{height:56px;border-radius:50% 50% 48% 48%}
+.mini .meye{position:absolute;top:29px;width:15px;height:19px;background:#fff;border-radius:50%;z-index:5;box-shadow:0 -3px 0 -1px #263238}
+.mini .meye:before{content:"";position:absolute;left:3px;top:5px;width:9px;height:11px;background:radial-gradient(circle at 38% 32%,#fff 2px,transparent 3px),#3a2a1c;border-radius:50%}
+.mini .meye:after{content:"";position:absolute;left:5px;top:6px;width:3px;height:3px;background:#fff;border-radius:50%}
 .mini .meye.l{left:13px}.mini .meye.r{right:13px}
-.mini .mcheek{position:absolute;top:40px;width:13px;height:8px;background:#ffab91;border-radius:50%;opacity:.85;z-index:5}
-.mini .mcheek.l{left:6px}.mini .mcheek.r{right:6px}
-.mini .msmile{position:absolute;left:50%;top:40px;width:16px;height:9px;border-bottom:3px solid #8d3b2f;border-radius:50%;transform:translateX(-50%);z-index:5}
-.mini .mbow{position:absolute;top:-12px;inset-inline-end:2px;font-size:19px;z-index:6}
-.mini .mneck{width:14px;height:9px;margin:-3px auto 0;position:relative;z-index:1}
-.mini .mbody{width:46px;height:40px;margin:auto;border-radius:17px 17px 10px 10px;position:relative;z-index:2;box-shadow:inset 0 -9px 0 rgba(0,0,0,.1)}
-.mini .mbody:before{content:"";position:absolute;left:7px;right:7px;top:15px;height:8px;background:rgba(255,255,255,.85);border-radius:99px}
-.mini .marm{position:absolute;top:5px;width:12px;height:36px;border-radius:9px;z-index:1}
-.mini .marm.l{left:-13px;transform:rotate(14deg)}.mini .marm.r{right:-13px;transform:rotate(-14deg)}
-.mini .mskirt{width:56px;height:20px;margin:-8px auto 0;background:inherit;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);position:relative;z-index:2}
-.mini .mlegs{display:flex;justify-content:center;gap:6px;margin-top:-2px}.mini .mleg{width:15px;height:27px;border-radius:0 0 7px 7px;position:relative}
-.mini .mleg:after{content:"";position:absolute;bottom:-6px;left:-3px;width:21px;height:8px;background:#fff;border-radius:7px;box-shadow:0 2px 4px #0003}
+.mini .mbrow{position:absolute;top:24px;width:14px;height:5px;border-top:3px solid var(--hair);border-radius:50%;z-index:5}
+.mini .mbrow.l{left:13px;transform:rotate(-6deg)}.mini .mbrow.r{right:13px;transform:rotate(6deg)}
+.mini .mnose{position:absolute;left:50%;top:41px;width:7px;height:6px;background:#e8a37c;border-radius:50%;transform:translateX(-50%);z-index:5}
+.mini .mcheek{position:absolute;top:43px;width:15px;height:9px;background:#ff9e8a;border-radius:50%;opacity:.9;z-index:5}
+.mini .mcheek.l{left:5px}.mini .mcheek.r{right:5px}
+.mini .msmile{position:absolute;left:50%;top:49px;width:16px;height:9px;border-bottom:2.5px solid #a34a3c;border-radius:50%;transform:translateX(-50%);z-index:5}
+.mini .mbow{position:absolute;top:-13px;inset-inline-end:1px;font-size:20px;z-index:6}
+.mini .mneck{width:15px;height:10px;margin:-3px auto 0;border-radius:6px;position:relative;z-index:1}
+.mini .mbody{width:50px;height:42px;margin:auto;border-radius:22px 22px 16px 16px;position:relative;z-index:2;box-shadow:inset 0 -10px 0 rgba(0,0,0,.1),inset 6px 6px 0 rgba(255,255,255,.18)}
+.mini .mbody:before{content:"";position:absolute;left:8px;right:8px;top:16px;height:9px;background:rgba(255,255,255,.88);border-radius:99px}
+.mini .marm{position:absolute;top:4px;width:14px;height:38px;border-radius:10px;z-index:1}
+.mini .marm.l{left:-15px;transform:rotate(15deg)}.mini .marm.r{right:-15px;transform:rotate(-15deg)}
+.mini .mskirt{width:62px;height:24px;margin:-9px auto 0;border-radius:8px 8px 50% 50%/8px 8px 22px 22px;position:relative;z-index:2;box-shadow:inset 0 -7px 0 rgba(0,0,0,.12)}
+.mini .mlegs{display:flex;justify-content:center;gap:7px;margin-top:-2px}.mini .mleg{width:16px;height:28px;border-radius:8px;position:relative}
+.mini .mleg:after{content:"";position:absolute;bottom:-7px;left:-4px;width:24px;height:10px;background:#fff;border-radius:50%;box-shadow:0 2px 4px #0003}
 #startLang{position:absolute;top:16px;inset-inline-end:16px;z-index:2}
-#enter{background:linear-gradient(145deg,#35c759,#0f9d58);color:#fff;font-size:24px;padding:15px 52px;border:3px solid #d9ffe4;box-shadow:0 18px 42px rgba(15,157,88,.45)}
+#enter{max-width:100%;white-space:normal;overflow-wrap:anywhere;background:linear-gradient(145deg,#35c759,#0f9d58);color:#fff;font-size:24px;padding:15px 42px;border:3px solid #d9ffe4;box-shadow:0 18px 42px rgba(15,157,88,.45)}
 #hint{margin-top:13px;color:#33506e;font-weight:800}
-@media(max-width:560px){#top{top:calc(6px + env(safe-area-inset-top));inset-inline:6px;gap:5px;row-gap:5px;max-width:calc(100vw - 12px);flex-wrap:wrap}#logo{order:1;flex:1 1 55%;max-width:none;text-align:center;font-size:15px;white-space:nowrap;overflow:visible;text-overflow:clip}#charBtn{order:2}#diam{order:3}#age{order:4}#langBtn{order:5;margin-inline-start:auto}.pill,button{padding:6px 9px;font-size:12px}
+@media(max-width:560px){#top{top:calc(6px + env(safe-area-inset-top));inset-inline:6px;gap:5px;row-gap:5px;max-width:calc(100vw - 12px);flex-wrap:wrap}#logo{order:1;flex:1 1 55%;max-width:none;text-align:center;font-size:15px;white-space:nowrap;overflow:visible;text-overflow:clip}#charBtn{order:2}#diam{order:3}#age{order:4}#langBtn{order:5;margin-inline-start:auto}#camBtn{order:6}.pill,button{padding:6px 9px;font-size:12px}
 #arrow{bottom:148px;width:48px;height:48px}#arrow span{font-size:24px}#quest{top:calc(104px + env(safe-area-inset-top));inset-inline-start:6px;max-width:min(248px,64vw);padding:9px 12px;border-radius:16px;font-size:13px}
 #quest b{font-size:15px}.card{padding:14px 10px;border-radius:26px}h1{font-size:36px}.sub{font-size:14px}.chips span{font-size:11px;padding:4px 9px}.mini{transform:scale(.72);transform-origin:top center;height:110px;margin:0 auto}.char{padding:7px 2px 7px;border-radius:18px}.char b{font-size:14px;margin-top:8px}
 #chars{gap:8px}#joy{width:106px;height:106px;bottom:16px;inset-inline-start:16px}
-#act{width:82px;height:82px;bottom:26px;inset-inline-end:16px}#enter{font-size:20px;padding:13px 34px}}
-#quest .steps{letter-spacing:2px;color:#8be9c5;font-weight:950}#quest .timer{color:#ffcc80;font-weight:950}#quest .choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#quest .choices button{padding:7px 10px;font-size:13px;background:linear-gradient(145deg,#ff8a3d,#ffb300);color:#4a2400;border-color:#fff3cf}#crossing{top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;display:none;flex-direction:column;gap:6px;align-items:center;background:linear-gradient(160deg,rgba(13,38,76,.92),rgba(21,74,110,.88));border:2px solid #ffd54f;border-radius:20px;padding:10px 18px;font-weight:950;text-align:center;max-width:min(92vw,440px);box-shadow:0 16px 40px rgba(8,30,60,.4)}
+#act{width:98px;height:98px;bottom:22px;inset-inline-end:14px;font-size:14px;padding:10px}#enter{font-size:20px;padding:13px 34px}}
+#quest .steps{letter-spacing:2px;color:#8be9c5;font-weight:950}#quest .timer{color:#ffcc80;font-weight:950}#quest .choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#quest .choices button{flex:1 1 44%;min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:8px 10px;font-size:13px;background:linear-gradient(145deg,#ff8a3d,#ffb300);color:#4a2400;border-color:#fff3cf}#crossing{top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;display:none;flex-direction:column;gap:6px;align-items:center;background:linear-gradient(160deg,rgba(13,38,76,.92),rgba(21,74,110,.88));border:2px solid #ffd54f;border-radius:20px;padding:10px 18px;font-weight:950;text-align:center;max-width:min(92vw,440px);box-shadow:0 16px 40px rgba(8,30,60,.4)}
 #crossBar{width:min(72vw,320px);height:12px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}#crossFill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#35c759,#ffd54f);transition:width .25s}
-#act{white-space:normal;line-height:1.15;padding:8px;font-size:15px}
+#act{white-space:normal;overflow-wrap:anywhere;line-height:1.18;padding:12px;font-size:16px}
 #act.ready{outline:4px solid #ffd54f;transform:scale(1.06);box-shadow:0 0 0 6px rgba(255,213,79,.35),0 14px 34px rgba(0,0,0,.35)}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
 </head><body class="start-open"><canvas id="c"></canvas>
 <div class="hud" id="top"><span class="pill" id="logo">🌈 עיר החסד</span><span class="pill" id="diam">💎 0</span><span class="pill" id="age">🎂 5</span><button id="langBtn">🌐 English</button><button id="charBtn">🧒</button><button id="camBtn">🎥</button></div><div class="hud" id="crossing"><div id="crossText"></div><div id="crossBar"><div id="crossFill"></div></div></div>
-<div class="hud" id="quest"></div><div class="hud" id="arrow"><span id="arrowGlyph">⬆</span></div><div class="hud" id="edgeMarker"><span id="edgeArrow">➤</span><b>!</b><span id="edgeDist"></span></div><div class="hud" id="toast"></div>
+<div class="hud" id="quest"></div><div class="hud" id="arrow"><span id="arrowGlyph">⬆</span></div><div class="hud" id="edgeMarker"><span id="edgeArrow">➤</span><b id="edgeIcon">!</b><span id="edgeDist"></span></div><div class="hud" id="toast"></div>
 <div class="hud" id="joy"><div id="stick"></div></div><button class="hud" id="act">💛 עזרה</button>
 <div id="start"><div class="card"><button id="startLang">🌐 English</button><div style="font-size:44px">🌈🏡💛</div><h1 id="title">עיר החסד</h1>
 <div class="sub" id="subtitle"></div><div class="chips"><span>✨ 3D</span><span>💛 Kindness</span><span>🌍 עברית · English</span><span>🎂 5→18</span></div><div id="choose" style="font-weight:900"></div><div id="chars"></div>
@@ -82,49 +84,49 @@ h1{margin:4px 0 0;font-size:clamp(40px,8vw,68px);font-weight:950;letter-spacing:
 import * as THREE from 'three';
 const $=id=>document.getElementById(id);
 const CHARS=[
-{name:"נועם",en:"Noam",shirt:0x2196f3,pants:0x283593,hair:"#4a2c14",skin:"#f2c79b",girl:0,style:"spiky",pack:0xffca28,shoe:0xff5252},
-{name:"איתי",en:"Itay",shirt:0x35c759,pants:0x37474f,hair:"#20140c",skin:"#c98a5a",girl:0,style:"curly",pack:0x29b6f6,shoe:0xffeb3b},
-{name:"יונתן",en:"Yonatan",shirt:0xffb300,pants:0x5d4037,hair:"#7a4a1f",skin:"#f7d7ae",girl:0,style:"cap",pack:0xff5c8a,shoe:0x35c759},
-{name:"עומר",en:"Omer",shirt:0x9c27b0,pants:0x263238,hair:"#111111",skin:"#a96b42",girl:0,style:"curly",pack:0xff9800,shoe:0x40c4ff},
-{name:"מיה",en:"Maya",shirt:0xff5c8a,pants:0xad1457,hair:"#5b3317",skin:"#f2c79b",girl:1,style:"pigtails",pack:0xba68c8,shoe:0xff4081},
-{name:"נועה",en:"Noa",shirt:0x00bcd4,pants:0x006064,hair:"#20140c",skin:"#c98a5a",girl:1,style:"bob",pack:0xffd54f,shoe:0x00bcd4},
-{name:"תמר",en:"Tamar",shirt:0x8bc34a,pants:0x33691e,hair:"#8a5a24",skin:"#f7d7ae",girl:1,style:"bun",pack:0xff8a65,shoe:0x8bc34a},
-{name:"ליאן",en:"Lian",shirt:0xffd54f,pants:0xe65100,hair:"#a33b20",skin:"#e8b184",girl:1,style:"waves",pack:0x4fc3f7,shoe:0xff7043}];
+{name:"נועם",en:"Noam",shirt:0x2196f3,pants:0x283593,hair:"#4a2c14",skin:"#f2c79b",girl:0,style:"spiky",pack:0xffca28,shoe:0xff5252,eye:"#5b3a1e",acc:"star"},
+{name:"איתי",en:"Itay",shirt:0x35c759,pants:0x37474f,hair:"#20140c",skin:"#c98a5a",girl:0,style:"curly",pack:0x29b6f6,shoe:0xffeb3b,eye:"#2e5e8c",acc:"glasses"},
+{name:"יונתן",en:"Yonatan",shirt:0xffb300,pants:0x5d4037,hair:"#7a4a1f",skin:"#f7d7ae",girl:0,style:"cap",pack:0xff5c8a,shoe:0x35c759,eye:"#3f7d4e",acc:"capstar"},
+{name:"עומר",en:"Omer",shirt:0x9c27b0,pants:0x263238,hair:"#111111",skin:"#a96b42",girl:0,style:"curly",pack:0xff9800,shoe:0x40c4ff,eye:"#4a2c14",acc:"headphones"},
+{name:"מיה",en:"Maya",shirt:0xff5c8a,pants:0xad1457,hair:"#5b3317",skin:"#f2c79b",girl:1,style:"pigtails",pack:0xba68c8,shoe:0xff4081,eye:"#6d4c2f",acc:"flower"},
+{name:"נועה",en:"Noa",shirt:0x00bcd4,pants:0x006064,hair:"#20140c",skin:"#c98a5a",girl:1,style:"bob",pack:0xffd54f,shoe:0x00bcd4,eye:"#2e5e8c",acc:"headband"},
+{name:"תמר",en:"Tamar",shirt:0x8bc34a,pants:0x33691e,hair:"#8a5a24",skin:"#f7d7ae",girl:1,style:"bun",pack:0xff8a65,shoe:0x8bc34a,eye:"#7a4a1f",acc:"bow"},
+{name:"ליאן",en:"Lian",shirt:0xffd54f,pants:0xe65100,hair:"#a33b20",skin:"#e8b184",girl:1,style:"waves",pack:0x4fc3f7,shoe:0xff7043,eye:"#3f7d4e",acc:"clip"}];
 const MISSIONS=[
 {age:5,he:"ללוות סבתא במעבר החציה",en:"Help Grandma cross the street",x:4.2,z:6.8,d:5,steps:[{type:"escort",he:"גשו לסבתא ולחצו עזרה",en:"Go to Grandma and press Help",x:4.2,z:6.8}]},
 {age:5,he:"זר פרחים לאמא",en:"A flower bouquet for Mom",x:-13.5,z:12.5,d:6,steps:[
 {type:"collect",he:"אספו 3 פרחים זוהרים",en:"Collect 3 glowing flowers",points:[[3.8,16],[-3.8,20],[4.2,28.5]]},
 {type:"goto",he:"הביאו את הזר לאמא ולחצו עזרה",en:"Bring the bouquet to Mom and press Help",x:-13.5,z:12.5}]},
-{age:7,he:"סל אוכל לשכן",en:"Food basket for a neighbor",x:-18,z:6,d:8,steps:[
-{type:"goto",he:"קחו סל מהשוק",en:"Pick up a basket at the market",x:-24,z:-18},
-{type:"collect",he:"אספו לחם, פירות וחלב",en:"Collect bread, fruit and milk",points:[[-16,-10],[-14,-16],[-24,-6]]},
-{type:"goto",he:"מסרו את הסל לשכן",en:"Deliver the basket to the neighbor",x:-18,z:6}]},
+{age:7,he:"סל אוכל לשכן",en:"Food basket for a neighbor",x:-16.8,z:5.2,d:8,steps:[
+{type:"goto",he:"קחו סל מהשוק",en:"Pick up a basket at the market",x:-15,z:-20.5},
+{type:"collect",he:"אספו לחם, פירות וחלב",en:"Collect bread, fruit and milk",points:[[-16,-10],[-12.8,-14.2],[-24,-6]]},
+{type:"goto",he:"מסרו את הסל לשכן",en:"Deliver the basket to the neighbor",x:-16.8,z:5.2}]},
 {age:7,he:"גינה נקייה ופורחת",en:"A clean, blooming garden",x:6,z:-28,d:9,steps:[
-{type:"collect",he:"אספו 4 בקבוקים מהגינה",en:"Collect 4 bottles from the garden",points:[[0,-24],[10,-24],[2,-34],[12,-32]]},
+{type:"collect",he:"אספו 4 בקבוקים מהגינה",en:"Collect 4 bottles from the garden",points:[[0,-24],[10,-24],[-2.2,-34],[12,-32]]},
 {type:"choice",he:"לאן זורקים בקבוק פלסטיק?",en:"Where does a plastic bottle go?",x:6,z:-28,answer:1,choices:[{he:"🍌 פח אורגני",en:"🍌 Organic bin"},{he:"♻️ פח מחזור",en:"♻️ Recycling bin"},{he:"🌸 בערוגה",en:"🌸 In the flower bed"}]},
 {type:"goto",he:"שתלו פרחים עם הגננת",en:"Plant flowers with the gardener",x:6,z:-28}]},
 {age:9,he:"ארוחה חמה בזמן",en:"A warm meal on time",x:-10,z:-20,d:12,steps:[
 {type:"goto",he:"גשו למטבח וקחו מגש",en:"Go to the kitchen and take a tray",x:24,z:25},
 {type:"collect",he:"אספו 3 מנות מהמטבח",en:"Collect 3 dishes from the kitchen",points:[[18,26],[30,24],[24,30]]},
-{type:"timed",time:80,he:"עברו בנקודות והגיעו לפני שהאוכל מתקרר!",en:"Follow the checkpoints before the food gets cold!",points:[[12,8],[0,-4],[-10,-20]]}]},
+{type:"timed",time:80,he:"עברו בנקודות והגיעו לפני שהאוכל מתקרר!",en:"Follow the checkpoints before the food gets cold!",points:[[12,8],[0,-8.5],[-10,-20]]}]},
 {age:9,he:"ספרי המורה בסדר הנכון",en:"The teacher's books in order",x:-26,z:-8,d:12,steps:[
 {type:"goto",he:"גשו למורה וזכרו את סדר הספרים",en:"Go to the teacher and remember the book order",x:-26,z:-8},
 {type:"sequence",he:"לחצו על הספרים באותו סדר",en:"Tap the books in the same order",x:-26,z:-8,sequence:["📕","📗","📘","📙"]},
 {type:"route",he:"חלקו ספרים ל־3 כיתות לפי הסדר",en:"Deliver books to 3 classrooms in order",points:[[-20,-2],[-28,4],[-18,12]]}]},
-{age:11,he:"שרשרת עזרה: החתול האבוד",en:"Help chain: the lost cat",x:20,z:-14,d:16,steps:[
-{type:"collect",he:"אספו 3 רמזים: קולר, צעצוע ועקבות",en:"Collect 3 clues: collar, toy and paw prints",points:[[14,-8],[24,-6],[14,-22]]},
-{type:"choice",he:"העקבות מובילות לאן?",en:"Where do the paw prints lead?",x:20,z:-14,answer:0,choices:[{he:"🌳 אל העץ",en:"🌳 To the tree"},{he:"🏠 אל הגג",en:"🏠 To the roof"},{he:"💧 אל המזרקה",en:"💧 To the fountain"}]},
+{age:11,he:"שרשרת עזרה: החתול האבוד",en:"Help chain: the lost cat",x:16.5,z:-11.5,d:16,steps:[
+{type:"collect",he:"אספו 3 רמזים: קולר, צעצוע ועקבות",en:"Collect 3 clues: collar, toy and paw prints",points:[[12.8,-6.8],[24,-6],[14,-22]]},
+{type:"choice",he:"העקבות מובילות לאן?",en:"Where do the paw prints lead?",x:16.5,z:-11.5,answer:0,choices:[{he:"🌳 אל העץ",en:"🌳 To the tree"},{he:"🏠 אל הגג",en:"🏠 To the roof"},{he:"💧 אל המזרקה",en:"💧 To the fountain"}]},
 {type:"route",he:"עקבו אחרי המסלול בלי לדלג",en:"Follow the trail without skipping",points:[[27,-22],[18,-26],[20,-11]]},
-{type:"goto",he:"האכילו את החתול עם אורי",en:"Feed the cat with Ori",x:20,z:-14}]},
+{type:"goto",he:"האכילו את החתול עם אורי",en:"Feed the cat with Ori",x:16.5,z:-11.5}]},
 {age:12,he:"ספרייה לכולם",en:"A library for everyone",x:-34,z:18,d:18,steps:[
-{type:"collect",he:"אספו 6 ספרי תרומה ברחבי העיר",en:"Collect 6 donated books around the city",points:[[-28,10],[-18,22],[-6,28],[8,20],[18,28],[-30,26]]},
+{type:"collect",he:"אספו 6 ספרי תרומה ברחבי העיר",en:"Collect 6 donated books around the city",points:[[-28,10],[-18,22],[-4.6,28],[4.6,20],[18,28],[-27.8,24.2]]},
 {type:"choice",he:"איך מסדרים את הספרים?",en:"How should the books be sorted?",x:-34,z:18,answer:2,choices:[{he:"🎲 באקראי",en:"🎲 Randomly"},{he:"🌈 רק לפי צבע",en:"🌈 Only by color"},{he:"🔤 לפי נושא וגיל",en:"🔤 By topic and age"}]},
 {type:"resource",he:"יש 20 אסימונים. מה התוכנית החכמה?",en:"You have 20 tokens. What is the smart plan?",x:-34,z:18,answer:1,choices:[{he:"🪑 כיסא זהב אחד (20)",en:"🪑 One golden chair (20)"},{he:"📚 מדפים 12 + פינת קריאה 8",en:"📚 Shelves 12 + reading corner 8"},{he:"🎈 בלונים 20",en:"🎈 Balloons for 20"}]},
 {type:"goto",he:"פתחו את הספרייה עם הספרנית",en:"Open the library with the librarian",x:-34,z:18}]},
 {age:13,he:"מטבח קהילתי",en:"Community kitchen",x:24,z:27,d:20,steps:[
-{type:"collect",he:"אספו 5 מצרכים מספקים שונים",en:"Collect 5 ingredients from different suppliers",points:[[34,8],[20,8],[12,18],[30,30],[16,32]]},
+{type:"collect",he:"אספו 5 מצרכים מספקים שונים",en:"Collect 5 ingredients from different suppliers",points:[[34,8],[21.5,6.5],[13.8,16.8],[30,30],[16,32]]},
 {type:"choice",he:"איזה סל מאוזן ובריא?",en:"Which basket is balanced and healthy?",x:24,z:27,answer:0,choices:[{he:"🥗 ירקות, לחם וחלבון",en:"🥗 Vegetables, bread and protein"},{he:"🍬 רק ממתקים",en:"🍬 Only sweets"},{he:"🥤 רק שתייה מתוקה",en:"🥤 Only sweet drinks"}]},
-{type:"timed",time:90,he:"חלקו ארוחות ל־3 בתים לפני השקיעה",en:"Deliver meals to 3 homes before sunset",points:[[18,10],[6,2],[24,27]]}]},
+{type:"timed",time:90,he:"חלקו ארוחות ל־3 בתים לפני השקיעה",en:"Deliver meals to 3 homes before sunset",points:[[20.5,11],[8,-2],[24,27]]}]},
 {age:15,he:"פרויקט הפארק",en:"The park project",x:34,z:-20,d:24,steps:[
 {type:"route",he:"בדקו 4 נקודות בפארק לפי הסדר",en:"Inspect 4 park spots in order",points:[[26,-26],[34,-30],[42,-22],[34,-14]]},
 {type:"collect",he:"אספו כלים וחומרים",en:"Collect tools and materials",points:[[28,-18],[38,-16],[30,-32],[40,-28]]},
@@ -145,17 +147,18 @@ let lang=localStorage.getItem('city-kindness-lang')||'he';
 let sel=+localStorage.getItem('city-kindness-char')||0;
 let S=JSON.parse(localStorage.getItem('city-kindness-v4')||'{"diamonds":0,"age":5,"mission":0,"step":0,"gotList":[],"seq":0}');
 S.mission=Math.min(Math.max(0,S.mission|0),MISSIONS.length);S.step=Math.max(0,S.step|0);S.gotList=Array.isArray(S.gotList)?S.gotList:[];S.seq=Math.max(0,S.seq|0);if(MISSIONS[S.mission]){S.age=MISSIONS[S.mission].age;if(S.step>=MISSIONS[S.mission].steps.length)S.step=0}
-const T={he:{title:"עיר החסד",sub:"גרפיקה בינלאומית תלת־ממדית · עולם פתוח של מעשים טובים",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה · 🎥 לאיפוס מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛",step:"שלב",ageMission:"משימה לגיל",collected:"נאספו",tryAgain:"לא נורא, נסו שוב — לא איבדתם יהלומים 💛",stepDone:"מעולה! לשלב הבא ⭐",timeUp:"הזמן נגמר, מתחילים את השלב מחדש בלי לאבד יהלומים 💛",follow:"עקבו אחרי הניצוצות ✨",answer:"בחרו תשובה 👇",sequence:"הסדר לזכור",helpGo:"💛 אל ה־!",helpFollow:"✨ עקבו אחרי הניצוצות",helpChoose:"👇 בחרו תשובה",helpOrder:"📚 סדר הספרים",lookBoth:"👀 מסתכלים לשני הצדדים…",onRoad:"🚶 על מעבר החציה — לאט ובטוח",safeSide:"✅ הגענו לצד הבטוח!",tapGo:"✨ הולכים לשם…",tapBlocked:"לא מצאתי דרך לשם — נסו מקום פתוח 💛",camReset:"🎥 מצלמה"},
-en:{title:"City of Kindness",sub:"International 3D graphics · An open world of good deeds",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera · 🎥 resets camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛",step:"Step",ageMission:"Mission for age",collected:"Collected",tryAgain:"No worries, try again — no diamonds lost 💛",stepDone:"Great! Next step ⭐",timeUp:"Time is up — restart this step with no diamonds lost 💛",follow:"Follow the sparkles ✨",answer:"Choose an answer 👇",sequence:"Order to remember",helpGo:"💛 Go to the !",helpFollow:"✨ Follow the sparkles",helpChoose:"👇 Choose an answer",helpOrder:"📚 Book order",lookBoth:"👀 Look both ways…",onRoad:"🚶 On the crossing — slow and safe",safeSide:"✅ We reached the safe side!",tapGo:"✨ Walking there…",tapBlocked:"No path there — try an open spot 💛",camReset:"🎥 Camera"}};
+S.diamonds=MISSIONS.slice(0,S.mission).reduce((sum,m)=>sum+m.d,0); // gem total reconciled with completed missions
+const T={he:{title:"עיר החסד",sub:"גרפיקה בינלאומית תלת־ממדית · עולם פתוח של מעשים טובים",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה · 🎥 לאיפוס מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛",step:"שלב",ageMission:"משימה לגיל",collected:"נאספו",tryAgain:"לא נורא, נסו שוב — לא איבדתם יהלומים 💛",stepDone:"מעולה! לשלב הבא ⭐",timeUp:"הזמן נגמר, מתחילים את השלב מחדש בלי לאבד יהלומים 💛",follow:"עקבו אחרי הניצוצות ✨",answer:"בחרו תשובה 👇",sequence:"הסדר לזכור",helpGo:"💛 קדימה!",helpFollow:"✨ לניצוצות",helpChoose:"👇 בחרו",helpOrder:"📚 הסדר",helpCollect:"✨ אוספים!",helpRoute:"✨ לנקודה",reward:"פרס",total:"סך הכול",collecting:"אוספים עכשיו ✨",checkpoint:"הגעתם לנקודה ✨",lookBoth:"👀 מסתכלים לשני הצדדים…",onRoad:"🚶 על מעבר החציה — לאט ובטוח",safeSide:"✅ הגענו לצד הבטוח!",tapGo:"✨ הולכים לשם…",tapBlocked:"לא מצאתי דרך לשם — נסו מקום פתוח 💛",camReset:"🎥 מצלמה"},
+en:{title:"City of Kindness",sub:"International 3D graphics · An open world of good deeds",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera · 🎥 resets camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛",step:"Step",ageMission:"Mission for age",collected:"Collected",tryAgain:"No worries, try again — no diamonds lost 💛",stepDone:"Great! Next step ⭐",timeUp:"Time is up — restart this step with no diamonds lost 💛",follow:"Follow the sparkles ✨",answer:"Choose an answer 👇",sequence:"Order to remember",helpGo:"💛 Go!",helpFollow:"✨ Sparkles",helpChoose:"👇 Choose",helpOrder:"📚 Order",helpCollect:"✨ Collect!",helpRoute:"✨ Checkpoint",reward:"Reward",total:"total",collecting:"Collecting now ✨",checkpoint:"At the checkpoint ✨",lookBoth:"👀 Look both ways…",onRoad:"🚶 On the crossing — slow and safe",safeSide:"✅ We reached the safe side!",tapGo:"✨ Walking there…",tapBlocked:"No path there — try an open spot 💛",camReset:"🎥 Camera"}};
 function save(){localStorage.setItem('city-kindness-v4',JSON.stringify(S))}
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd3f7);scene.fog=new THREE.Fog(0xcfeaff,95,245);
 const camera=new THREE.PerspectiveCamera(55,1,.1,520);
 scene.add(new THREE.HemisphereLight(0xd8f2ff,0x86d65e,1.35));
 const sun=new THREE.DirectionalLight(0xfff0c2,2.7);sun.position.set(45,65,30);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-70;sun.shadow.camera.right=70;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;scene.add(sun);
+sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-70;sun.shadow.camera.right=70;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;scene.add(sun);
 const M=(c,r=.75)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function box(w,h,d,c,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
 function cyl(rt,rb,h,c,x=0,y=0,z=0,parent=scene,seg=18){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
@@ -241,39 +244,39 @@ sph(.34,[0xff4081,0xffeb3b,0xff9800,0xba68c8,0xffffff][(i+side)%5],fx,.78,fz).ca
 sph(.42,0x2e9e4f,fx+(side?.55:-.55),.62,fz+.4).castShadow=false}
 for(let i=0;i<5;i++)sph(.85,0x35a852,bx+(side?1.35:-1.35),.72,12.5+i*4.1).castShadow=false;
 // Beds start south of the arch so the promenade has a real north exit
-// (v5.0: Mom/flowers were unreachable behind the hedge).
+// (v5.1: Mom/flowers were unreachable behind the hedge).
 for(let hz=11.9;hz<=29.5;hz+=3.4)addBoxCollider(bx,hz,1.75,1.85,0,1.5)});
 // welcome arch north of spawn, sign facing the arriving camera
 const arch=new THREE.Group();arch.position.set(0,0,8.2);scene.add(arch);
 [-5.9,5.9].forEach(px=>{cyl(.42,.52,7.6,0xff8fab,px,3.8,0,arch);sph(.72,0xff4081,px,7.95,0,arch);
 cyl(.85,.95,.5,0xffffff,px,.25,0,arch,18)});
-box(12.6,1.15,.55,0x00897b,0,7.35,0,arch);
-const welcomeSign=new THREE.Mesh(new THREE.PlaneGeometry(9.6,1.55),
+box(11.8,1.55,.55,0x00897b,0,7.05,0,arch);
+const welcomeSign=new THREE.Mesh(new THREE.PlaneGeometry(8.9,1.34),
 new THREE.MeshBasicMaterial({map:signTexture('ברוכים הבאים לעיר החסד','Welcome to the City of Kindness','#00897b'),transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));
-welcomeSign.position.set(0,7.35,.34);welcomeSign.renderOrder=4;arch.add(welcomeSign);
+welcomeSign.position.set(0,7.05,.34);welcomeSign.renderOrder=4;arch.add(welcomeSign);
 pendingSigns.push({mesh:welcomeSign,he:'ברוכים הבאים לעיר החסד',en:'Welcome to the City of Kindness',bg:'#00897b'});
-[-5.9,5.9].forEach(px=>addCollider(px,8.2,.8,8.6));registerFader(arch,0,8.2,6.6,8.6);
+[-5.9,5.9].forEach(px=>addCollider(px,8.2,.82,8.6));registerFader(arch,0,8.2,6.6,8.6);
 // No bunting over the spawn promenade: foreground cones blocked the
-// welcome sign and the player in the arriving camera view (v5.0).
+// welcome sign and the player in the arriving camera view (v5.1).
 })();
 // fountain + heart gate
 (function fountain(){const g=new THREE.Group();scene.add(g);cyl(5.2,5.8,1,0xb0bec5,0,.5,0,g,28);
 const water=cyl(4.7,4.7,.25,0x29b6f6,0,1.02,0,g,28);water.material.transparent=true;water.material.opacity=.85;
 cyl(.55,.8,3.6,0x90a4ae,0,2.6,0,g);cyl(2.1,1.5,.6,0xb0bec5,0,4.3,0,g,24);
-addCollider(0,0,6.1,5.5,g);window.__jets=[];window.__drops=[];for(let i=0;i<10;i++){const j=cyl(.07,.13,1.9,0xb3e5fc,Math.cos(i/10*6.28)*1.5,4.7,Math.sin(i/10*6.28)*1.5,g,8);
+addCollider(0,0,5.9,5.5,g);window.__jets=[];window.__drops=[];for(let i=0;i<10;i++){const j=cyl(.07,.13,1.9,0xb3e5fc,Math.cos(i/10*6.28)*1.5,4.7,Math.sin(i/10*6.28)*1.5,g,8);
 j.material.transparent=true;j.material.opacity=.75;j.rotation.z=Math.cos(i/10*6.28)*.5;j.rotation.x=-Math.sin(i/10*6.28)*.5;__jets.push(j)}
 for(let i=0;i<42;i++){const d=sph(.11,0xd9f5ff,0,6,0,g);d.material=new THREE.MeshBasicMaterial({color:0xd9f5ff,transparent:true,opacity:.9});
 d.castShadow=false;d.userData={a:i/42*Math.PI*2,p:(i%14)/14};__drops.push(d)}
 const centerJet=cyl(.1,.2,2.2,0xd9f5ff,0,5.2,0,g,10);centerJet.material.transparent=true;centerJet.material.opacity=.8;__jets.push(centerJet)})();
 [-4,4].forEach(x=>{const g=new THREE.Group();g.position.set(x,0,-20);scene.add(g);
-cyl(.45,.55,7,0xff8fab,0,3.5,0,g);sph(.8,0xff4081,0,7.4,0,g);addCollider(x,-20,.75,7.5,g)});
+cyl(.45,.55,7,0xff8fab,0,3.5,0,g);sph(.8,0xff4081,0,7.4,0,g);addCollider(x,-20,.65,7.5,g)});
 const heart=sph(1.5,0xff4081,0,8.2,-20);heart.scale.set(1,1.15,.55);
 // houses / shops with signs
 function signTexture(he,en,bg){const cv=document.createElement('canvas');cv.width=768;cv.height=128;const x=cv.getContext('2d');
-x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(4,4,760,120,34);else x.rect(4,4,760,120);x.fill();
+x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(12,12,744,104,30);else x.rect(12,12,744,104);x.fill();
 x.strokeStyle='#fff';x.lineWidth=9;x.stroke();
 const label=lang==='he'?he:en;let fs=56;x.font='900 '+fs+'px Arial';
-while(x.measureText(label).width>620&&fs>22){fs-=4;x.font='900 '+fs+'px Arial'}
+while(x.measureText(label).width>596&&fs>22){fs-=4;x.font='900 '+fs+'px Arial'}
 x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle='rgba(60,20,0,.45)';
 x.strokeText(label,384,68);x.fillStyle='#fff';x.fillText(label,384,68);
 const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
@@ -302,7 +305,7 @@ cyl(.42,.42,2.4,0x8d6e63,2.8,8.6,-1.5,g);
 box(6.55,1.22,.2,0xffffff,0,5.28,4.3,g);
 const sm=new THREE.Mesh(new THREE.PlaneGeometry(6.35,1.06),new THREE.MeshBasicMaterial({map:signTexture(he,en,'#e91e63'),transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));
 sm.position.set(0,5.28,4.46);sm.rotation.x=-.05;sm.renderOrder=4;g.add(sm);signMeshes.push({mesh:sm,he,en,bg:'#e91e63'});
-addCollider(x,z,6.6,10.5);registerFader(g,x,z,8.2,11);return g}
+addBoxCollider(x,z,4.75,4.25,rot,10.5);registerFader(g,x,z,8.2,11);return g}
 house(-20,-16,.5,0xfff3e0,0xe53935,"הבית שלנו","Our Home");
 house(20,-18,-.5,0xe3f2fd,0x1e88e5,"מאפייה","Bakery",1);
 house(-24,16,2.6,0xf3e5f5,0x8e24aa,"יצירה","Art Studio",1);
@@ -316,18 +319,18 @@ house(0,-48,0,0xfffde7,0xf9a825,"אולם החסד","Kindness Hall",1);
 function tree(x,z,s=1,blossom=0){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);
 cyl(.32,.48,3.2,0x6d4c41,0,1.6,0,g);
 [[0,5,0,2.5],[-1.5,4,0,1.8],[1.5,4.1,0,1.9],[0,4.2,1.4,1.7]].forEach(p=>sph(p[3],blossom?0xf8bbd0:0x2e9e4f,p[0],p[1],p[2],g));
-for(let i=0;i<8;i++)sph(.22,blossom?0xff4081:0xff5252,(Math.random()-.5)*4,3.6+Math.random()*2.4,(Math.random()-.5)*4,g);addCollider(x,z,2.7*s,8.2*s);registerFader(g,x,z,4.3*s,8.6*s);return g}
+for(let i=0;i<8;i++)sph(.22,blossom?0xff4081:0xff5252,(Math.random()-.5)*4,3.6+Math.random()*2.4,(Math.random()-.5)*4,g);addCollider(x,z,.78*s,8.2*s);registerFader(g,x,z,4.3*s,8.6*s);return g}
 [[-15,-8],[15,-8],[-19,9],[19,9],[-30,-24],[30,-24],[-30,26],[30,26],[-52,0],[52,0],[0,-62],[-58,-44],[58,44]].forEach((p,i)=>tree(p[0],p[1],1+((i*7)%4)*.14,i%4===0));
 for(let i=0;i<130;i++){const a=Math.random()*6.28,r=19+Math.random()*62,x=Math.cos(a)*r,z=Math.sin(a)*r;
 if(Math.abs(x)<6||Math.abs(z)<6)continue;sph(.24,[0xff4081,0xffeb3b,0xff9800,0xba68c8,0xffffff][i%5],x,.35,z);cyl(.035,.035,.55,0x2e9e4f,x,.16,z,scene,6)}
 function lamp(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
 cyl(.12,.16,4.6,0x37474f,0,2.3,0,g);const b=sph(.42,0xfff59d,0,4.85,0,g);b.material=new THREE.MeshBasicMaterial({color:0xfff59d});
-addCollider(x,z,.55,5.4,g)}
+addCollider(x,z,.35,5.4,g)}
 [[-8,-8],[8,-8],[-8,8],[8,8],[-24,0],[24,0],[-11,25],[11,25]].forEach(p=>lamp(p[0],p[1]));
 function stall(x,z,rot,c){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
 box(5,1.4,2.4,0x8d6e63,0,.9,0,g);[-2.2,2.2].forEach(px=>cyl(.12,.12,3.6,0x6d4c41,px,1.8,1,g));
 const aw=box(5.8,.25,3.4,c,0,3.8,.4,g);aw.rotation.x=.22;
-for(let i=0;i<7;i++)sph(.42,[0xff5252,0xff9800,0xffeb3b,0x69f0ae][i%4],-1.8+i*.6,1.85,.4,g);addCollider(x,z,3.1,4.4,g)}
+for(let i=0;i<7;i++)sph(.42,[0xff5252,0xff9800,0xffeb3b,0x69f0ae][i%4],-1.8+i*.6,1.85,.4,g);addBoxCollider(x,z,2.65,1.55,rot,4.4,g)}
 stall(-12,22,.4,0xe53935);stall(12,22,-.4,0x1e88e5);stall(-12,-24,-.3,0x43a047);
 function vehicle(x,z,rot,c,bus=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
 box(bus?9:4.6,bus?3:1.5,bus?3:2.2,c,0,bus?2.1:1.05,0,g);
@@ -335,7 +338,7 @@ box(bus?8.4:2.6,1.1,bus?3.06:2.24,0xb3e5fc,bus?0:-.2,bus?2.75:2,0,g);
 [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(p=>{const w=cyl(.55,.55,.4,0x263238,p[0]*(bus?3.2:1.55),.55,p[1]*(bus?1.45:1.05),g,18);w.rotation.x=Math.PI/2});
 if(bus){box(6.5,1.25,.14,0xffffff,0,1.5,1.54,g);
 const sm=new THREE.Mesh(new THREE.PlaneGeometry(5.9,.98),new THREE.MeshBasicMaterial({map:signTexture("אוטובוס החסד","Kindness Bus",'#fb8c00'),transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));
-sm.position.set(0,1.5,1.66);sm.renderOrder=4;g.add(sm);signMeshes.push({mesh:sm,he:"אוטובוס החסד",en:"Kindness Bus",bg:'#fb8c00'})}addCollider(x,z,bus?5.2:2.8,bus?4:3,g)}
+sm.position.set(0,1.5,1.66);sm.renderOrder=4;g.add(sm);signMeshes.push({mesh:sm,he:"אוטובוס החסד",en:"Kindness Bus",bg:'#fb8c00'})}addBoxCollider(x,z,bus?4.65:2.45,bus?1.65:1.25,rot,bus?4:3,g)}
 vehicle(28,3.2,0,0xff5252);vehicle(-30,-3.2,Math.PI,0x42a5f5);vehicle(3.2,-30,Math.PI/2,0xffca28,1);
 // visible world bounds: hedge + fence ring
 const WORLD_BOUND=60,PLAYER_BOUND=57.4;
@@ -354,7 +357,7 @@ bench(-10.8,15,.6);bench(10.8,15,-.6);bench(-15,-13,2.2);bench(15,-13,-2.2);benc
 function planter(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
 cyl(.85,.65,.75,0xd84315,0,.38,0,g,16);
 for(let i=0;i<7;i++)sph(.3,[0xff4081,0xffeb3b,0xff9800,0xba68c8][i%4],Math.cos(i)*.45,1.05,Math.sin(i)*.45,g);
-sph(.55,0x2e9e4f,0,.95,0,g);addCollider(x,z,1.05,1.5,g)}
+sph(.55,0x2e9e4f,0,.95,0,g);addCollider(x,z,.88,1.5,g)}
 [[-10.8,19],[10.8,19],[-19,7],[19,7],[-19,-7],[19,-7],[0,-19]].forEach(p=>planter(p[0],p[1]));
 const balloons=[];for(let i=0;i<7;i++){const g=new THREE.Group();const x=-70+i*20,z=-82+(i%3)*12;
 const b=sph(2.6,[0xff5c8a,0xffb300,0x29b6f6,0x9c27b0][i%4],0,0,0,g);b.scale.y=1.18;b.castShadow=false;
@@ -379,6 +382,14 @@ const f=cone(.32,.68,[0xff4081,0xffeb3b,0x40c4ff,0x69f0ae][i%4],q.x,11.65-Math.s
 f.rotation.x=Math.PI;f.castShadow=false}
 const mid=p0.clone().add(p1).multiplyScalar(.5);
 const bf=registerFader(bg,mid.x,mid.z,10.5,13);bf.points=pts.concat(pts.map(q=>new THREE.Vector3(q.x,q.y-.55,q.z)));bf.isBunting=true}
+// v5.2 safety net: no mission NPC or collect/route point may ever sit
+// inside a collider, even if world props move in a later version.
+function ensureMissionPointsOpen(){const fix=o=>{if(blockedAt(o.x,o.z,.78)){const f=nearestFree(o.x,o.z);if(f){o.x=f[0];o.z=f[1]}}};
+for(const m of MISSIONS){const ox=m.x,oz=m.z;fix(m);
+for(const st of m.steps){if(st.x!==undefined){if(st.x===ox&&st.z===oz){st.x=m.x;st.z=m.z}else fix(st)}
+if(st.points)st.points=st.points.map(pt=>{if(!blockedAt(pt[0],pt[1],.78))return pt;
+const f=nearestFree(pt[0],pt[1]);return f||pt})}}}
+ensureMissionPointsOpen();
 function labelSprite(text){const cv=document.createElement('canvas');cv.width=384;cv.height=96;const x=cv.getContext('2d');
 x.fillStyle='rgba(255,255,255,.94)';x.beginPath();x.roundRect(52,14,280,68,34);x.fill();
 x.fillStyle='#17324f';let fs=40;x.font='900 '+fs+'px Arial';
@@ -386,53 +397,162 @@ while(x.measureText(text).width>248&&fs>20){fs-=2;x.font='900 '+fs+'px Arial'}
 x.textAlign='center';x.textBaseline='middle';x.fillText(text,192,50);
 const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
 const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:true,depthWrite:false,sizeAttenuation:true}));s.scale.set(3.1,.78,1);s.renderOrder=20;return s}
-function makeKid(cfg,scale=1){const g=new THREE.Group();const skin=new THREE.Color(cfg.skin),hair=new THREE.Color(cfg.hair);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.54,.72,8,18),M(cfg.shirt,.65));body.position.y=1.22;body.castShadow=true;g.add(body);
-const stripe=new THREE.Mesh(new THREE.TorusGeometry(.53,.075,8,24),M(0xffffff,.55));stripe.position.y=1.28;stripe.rotation.x=Math.PI/2;stripe.scale.z=.72;g.add(stripe);
-const emblem=sph(.17,0xffffff,0,1.52,.5,g);emblem.scale.z=.35;
-if(cfg.girl){const skirt=cone(.78,.72,cfg.pants||cfg.shirt,0,.72,0,g);skirt.rotation.x=Math.PI}
-cyl(.19,.23,.4,skin.getHex(),0,2.02,0,g,16);
-const collar=new THREE.Mesh(new THREE.TorusGeometry(.35,.1,10,24),M(0xffffff,.55));collar.position.y=1.9;collar.rotation.x=Math.PI/2;g.add(collar);
-const head=sph(.66,skin.getHex(),0,2.52,0,g);head.scale.set(.96,1.02,.94);
-const hairCap=sph(.7,hair.getHex(),0,2.78,-.1,g);hairCap.scale.set(1,.68,1);
-const fringe=sph(.62,hair.getHex(),0,2.92,.18,g);fringe.scale.set(1,.42,.72);
-if(cfg.style==="spiky")for(let i=-2;i<=2;i++){const s=cone(.17,.52,hair.getHex(),i*.24,3.28,-.05,g);s.rotation.z=-i*.18}
-if(cfg.style==="curly")for(let i=0;i<9;i++){const a=i/9*Math.PI*1.5-Math.PI*.75;sph(.24,hair.getHex(),Math.sin(a)*.55,3.02+Math.cos(i*2.1)*.1,Math.cos(a)*.34-.08,g)}
-if(cfg.style==="cap"){const cap=sph(.7,0xe53935,0,2.92,-.04,g);cap.scale.set(1,.48,1);
-const brim=cyl(.52,.58,.09,0xc62828,0,2.86,.62,g,20);brim.scale.z=.72}
-if(cfg.style==="pigtails")[-1,1].forEach(s=>{sph(.34,hair.getHex(),s*.72,2.62,-.08,g);sph(.27,hair.getHex(),s*.8,2.18,-.08,g);
-sph(.15,0xff4081,s*.62,2.9,.12,g)});
-if(cfg.style==="bob")[-1,1].forEach(s=>{const b=sph(.42,hair.getHex(),s*.58,2.32,-.05,g);b.scale.set(.72,1.25,.9)});
-if(cfg.style==="bun"){sph(.34,hair.getHex(),0,3.28,-.12,g);sph(.16,0xffd54f,.3,3.34,.18,g);
-[-1,1].forEach(s=>{const b=sph(.36,hair.getHex(),s*.6,2.42,-.08,g);b.scale.set(.65,1.05,.85)})}
-if(cfg.style==="waves")[-1,1].forEach(s=>{for(let i=0;i<3;i++)sph(.3,hair.getHex(),s*(.62+i*.05),2.62-i*.38,-.1,g);
-sph(.15,0x40c4ff,s*.58,2.95,.18,g)});
-if(cfg.girl&&cfg.style!=="pigtails"){const bow=cone(.3,.55,0xff4081,.44,3.18,.12,g);bow.rotation.z=1.2;
-const bow2=cone(.3,.55,0xff4081,.44,3.18,.12,g);bow2.rotation.z=-1.2;sph(.13,0xffd54f,.44,3.18,.2,g)}
-[-1,1].forEach(s=>{const white=sph(.17,0xffffff,s*.24,2.56,.58,g);white.scale.set(.82,1.18,.45);
-const iris=sph(.105,0x4e342e,s*.24,2.55,.68,g);iris.scale.z=.4;
-const pupil=sph(.062,0x14181d,s*.24,2.55,.74,g);pupil.scale.z=.35;
-sph(.035,0xffffff,s*.2,2.64,.79,g).material=new THREE.MeshBasicMaterial({color:0xffffff});
-const brow=box(.24,.045,.05,hair.getHex(),s*.24,2.82,.62,g);brow.rotation.z=s*-.12;
-const cheek=sph(.14,0xff9e8a,s*.42,2.34,.54,g);cheek.scale.set(1,.62,.35);
-const ear=sph(.16,skin.getHex(),s*.63,2.48,0,g);ear.scale.set(.45,.8,.65)});
-sph(.07,0xe8a37c,0,2.42,.65,g).scale.z=.55;
-const smile=new THREE.Mesh(new THREE.TorusGeometry(.19,.04,10,22,Math.PI),M(0x8d3b2f,.5));
-smile.position.set(0,2.36,.62);smile.rotation.z=Math.PI;g.add(smile);
+// Rounded chibi characters (v5.1): every part is a sphere / capsule /
+// torus / lathe — no boxes, no cube or "potato" heads. Big expressive
+// eyes with lashes and brows, rosy cheeks, small nose, smiling mouth,
+// ears, volumetric hair, rounded outfits, shoes and backpacks.
+function makeKid(cfg,scale=1){const g=new THREE.Group();
+const skinC=new THREE.Color(cfg.skin),hairC=new THREE.Color(cfg.hair);
+const mat=(c,r=.62)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0});
+const ball=(r,c,x,y,z,parent=g,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,30,22),mat(c,.6));
+m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m};
+const cap=(r,len,c,x,y,z,parent=g)=>{const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,8,20),mat(c,.62));
+m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m};
+const tor=(r,t,c,x,y,z,parent=g,arc)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,12,32,arc),mat(c,.55));
+m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m};
+const skin=skinC.getHex(),hair=hairC.getHex();
+const skinLight=skinC.clone().lerp(new THREE.Color(0xffffff),.22).getHex();
+const hairLight=hairC.clone().lerp(new THREE.Color(0xffffff),.25).getHex();
+const shirt=cfg.shirt,pants=cfg.pants||0x3949ab;
+// ---- body: soft pear torso, belly panel, collar, buttons, emblem
+const bodyG=new THREE.Group();g.add(bodyG);
+const torso=cap(.55,.66,shirt,0,1.26,0,bodyG);torso.scale.set(1.02,1,.92);
+ball(.5,shirt,0,.92,0,bodyG,1.05,.78,.95);                       // rounded hips
+ball(.42,0xffffff,0,1.3,.34,bodyG,.82,1.05,.5);                  // belly panel
+const stripe=tor(.55,.07,0xffffff,0,1.06,0,bodyG);stripe.rotation.x=Math.PI/2;stripe.scale.set(1.02,.92,1);
+const collar=tor(.34,.11,0xffffff,0,1.94,.02,bodyG);collar.rotation.x=Math.PI/2.15;
+[-.16,.16].forEach(x=>ball(.055,0xffd54f,x,1.62,.56,bodyG,1,1,.5)); // buttons
+ball(.13,0xff5c8a,0,1.42,.58,bodyG,1,1,.45);                     // heart emblem base
+ball(.09,0xff5c8a,-.08,1.5,.58,bodyG,1,1,.45);ball(.09,0xff5c8a,.08,1.5,.58,bodyG,1,1,.45);
+if(cfg.girl){const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.5,.88,.66,30,1,true),mat(pants,.6));
+skirt.position.y=.78;skirt.castShadow=true;bodyG.add(skirt);
+const hem=tor(.88,.09,pants,0,.46,0,bodyG);hem.rotation.x=Math.PI/2;
+for(let i=0;i<10;i++){const a=i/10*Math.PI*2;ball(.13,pants,Math.cos(a)*.8,.52,Math.sin(a)*.8,bodyG,1,1.5,1)} // pleats
+ball(.52,pants,0,1.02,0,bodyG,1,.62,.95)}
+if(cfg.apron){ball(.46,0xffffff,0,1.18,.4,bodyG,.95,1.15,.42);
+const ap=tor(.4,.05,0xffd54f,0,1.52,.48,bodyG);ap.rotation.x=.35}
+if(cfg.scarf){const sc=tor(.36,.14,cfg.scarf,0,1.98,0,bodyG);sc.rotation.x=Math.PI/2.2;
+cap(.13,.34,cfg.scarf,.3,1.62,.42,bodyG).rotation.z=.25}
+// ---- backpack: rounded capsule, flap, pocket, straps, charm
+const pack=cap(.42,.5,cfg.pack||0xffca28,0,1.32,-.62,bodyG);pack.scale.set(1,1,.62);
+ball(.4,cfg.pack||0xffca28,0,1.72,-.64,bodyG,1,.55,.6);          // flap
+ball(.27,0xffffff,0,1.14,-.88,bodyG,1,1,.45);                    // pocket
+ball(.11,0xff4081,0,1.14,-1.0,bodyG,1,1,.5);                     // charm
+[-1,1].forEach(s=>{const st=tor(.34,.065,cfg.pack||0xffca28,s*.34,1.5,.3,bodyG,Math.PI);
+st.rotation.set(.2,s*.5,s*2.2)});                                // shoulder straps
+// ---- neck + head: round skull, soft jaw, cheeks, chin
+cap(.17,.16,skin,0,2.06,0);
+const headG=new THREE.Group();headG.position.y=2.62;g.add(headG);
+ball(.68,skin,0,0,0,headG,.98,1.02,.96);                         // round head
+ball(.5,skinLight,0,-.34,.22,headG,.92,.72,.8);                  // soft jaw / chin
+ball(.3,skinLight,-.4,-.22,.42,headG,1,.8,.7);                   // cheek mounds
+ball(.3,skinLight,.4,-.22,.42,headG,1,.8,.7);
+[-1,1].forEach(s=>{ball(.17,skin,s*.65,-.08,0,headG,.45,.85,.7); // ears
+ball(.1,0xffb59d,s*.7,-.08,.03,headG,.3,.6,.5)});                // inner ear
+// ---- face: big eyes, iris, pupil, highlights, lashes, brows
+const eyeCol=new THREE.Color(cfg.eye||'#4e342e').getHex();
+const eyes=[];
+[-1,1].forEach(s=>{const eg=new THREE.Group();eg.position.set(s*.26,.02,.56);headG.add(eg);eyes.push(eg);
+ball(.195,0xffffff,0,0,0,eg,.88,1.28,.5);                        // eye white
+ball(.125,eyeCol,0,-.01,.07,eg,.92,1.15,.45);                    // iris
+ball(.07,0x14181d,0,-.01,.12,eg,.9,1.1,.4);                      // pupil
+const hl=ball(.042,0xffffff,-.045,.07,.16,eg);hl.material=new THREE.MeshBasicMaterial({color:0xffffff});
+const hl2=ball(.022,0xffffff,.05,-.06,.16,eg);hl2.material=new THREE.MeshBasicMaterial({color:0xffffff});
+const lid=tor(.19,.035,skin,0,.1,.06,eg,Math.PI);lid.rotation.z=0;lid.scale.set(.95,1.15,1); // upper lid line
+for(let i=0;i<3;i++){const a=.5+i*.55;                            // eyelashes
+const lash=cap(.018,.09,0x263238,s*Math.sin(a)*.17,.16+Math.cos(a)*.05,.1,eg);
+lash.rotation.z=s*(.9-i*.45);lash.rotation.x=-.3}
+const brow=cap(.032,.17,hair,s*.27,.34,.6,headG);                // soft brow
+brow.rotation.z=Math.PI/2+s*.16;brow.rotation.y=s*-.25});
+ball(.075,0xe8a37c,0,-.14,.66,headG,.9,.8,.7);                   // small nose
+ball(.035,0xffc4a3,0,-.1,.71,headG);                            // nose shine
+[-1,1].forEach(s=>{const ch=ball(.16,0xff9e8a,s*.46,-.27,.5,headG,1.15,.68,.4); // rosy cheeks
+ch.material.transparent=true;ch.material.opacity=.88;
+if(cfg.freckles)[[-.06,0],[.02,.04],[.08,-.02]].forEach(f=>ball(.018,0xb06a3b,s*.38+f[0],-.13+f[1],.62,headG,1,1,.4))});
+const smile=tor(.145,.026,0xa34a3c,0,-.38,.62,headG,Math.PI);smile.rotation.z=Math.PI;smile.scale.set(1,.82,1); // low thin smile, never a moustache
+ball(.07,0xffa08a,0,-.51,.58,headG,1.2,.5,.4);                // lower lip
+if(cfg.glasses){[-1,1].forEach(s=>{const gl=tor(.24,.032,0x6d4c2f,s*.26,.02,.66,headG);gl.scale.set(1,1.12,1)});
+cap(.025,.16,0x6d4c2f,0,.06,.66,headG).rotation.z=Math.PI/2}
+// ---- hair: volumetric cap + scalloped fringe + style volume
+const hairG=new THREE.Group();headG.add(hairG);
+ball(.71,hair,0,.2,-.14,hairG,1.02,.88,1);                       // back/top volume
+ball(.62,hairLight,0,.42,-.05,hairG,.95,.55,.9);                 // top sheen volume
+for(let i=-2;i<=2;i++)ball(.21,hair,i*.27,.44-Math.abs(i)*.045,.5,hairG,1.05,.9,.8); // scallop fringe
+[-1,1].forEach(s=>ball(.24,hair,s*.62,.18,.18,hairG,.75,1.1,.85)); // side locks
+const style=cfg.style;
+if(style==="spiky")for(let i=-2;i<=2;i++){const sp=new THREE.Mesh(new THREE.ConeGeometry(.19,.55,20),mat(hair,.6));
+sp.position.set(i*.26,.82-Math.abs(i)*.06,-.08);sp.rotation.z=-i*.22;sp.castShadow=true;hairG.add(sp);
+ball(.1,hair,i*.26-Math.sin(i*.22)*.28,1.08-Math.abs(i)*.06,-.08,hairG)} // rounded spike tips
+if(style==="curly")for(let i=0;i<14;i++){const a=i/14*Math.PI*2;
+ball(.23,i%2?hair:hairLight,Math.sin(a)*.58,.42+Math.cos(i*2.3)*.16,Math.cos(a)*.5-.1,hairG)}
+if(style==="cap"){ball(.73,0xe53935,0,.3,-.06,hairG,1.02,.62,1);
+ball(.55,0xc62828,0,.24,.62,hairG,1.05,.16,.85);                 // rounded brim
+ball(.11,0xffd54f,0,.72,-.06,hairG)}                             // cap button
+if(style==="pigtails")[-1,1].forEach(s=>{ball(.3,hair,s*.74,.28,-.05,hairG);
+ball(.26,hair,s*.84,-.12,-.05,hairG);ball(.2,hair,s*.88,-.48,-.05,hairG);
+ball(.14,0xff4081,s*.68,.48,.1,hairG);ball(.09,0xffd54f,s*.68,.48,.22,hairG)}); // ties
+if(style==="bob"){ball(.72,hair,0,-.02,-.2,hairG,1.04,1.02,.95);
+[-1,1].forEach(s=>ball(.34,hair,s*.6,-.3,.05,hairG,.7,1.35,.9))}
+if(style==="bun"){ball(.34,hair,0,.82,-.18,hairG);ball(.2,hairLight,-.1,.92,-.1,hairG);
+[-1,1].forEach(s=>ball(.3,hair,s*.62,-.12,-.05,hairG,.65,1.15,.85))}
+if(style==="waves")[-1,1].forEach(s=>{for(let i=0;i<4;i++)
+ball(.27,i%2?hair:hairLight,s*(.64+Math.sin(i*1.6)*.07),.24-i*.34,-.08,hairG,.85,1,.9)});
+if(style==="long"){ball(.72,hair,0,-.15,-.28,hairG,1.02,1.25,.85);
+[-1,1].forEach(s=>{for(let i=0;i<3;i++)ball(.26,hair,s*.66,-.1-i*.36,.02,hairG,.75,1,.85)})}
+if(style==="flat")ball(.7,hair,0,.34,-.1,hairG,1.02,.6,1);
+// accessories (distinct per character)
+const acc=cfg.acc;
+if(acc==="bow"||cfg.girl&&style!=="pigtails"&&acc!=="headband"&&acc!=="flower"&&acc!=="clip"){
+[-1,1].forEach(s=>{const w=ball(.2,0xff4081,.42+s*.17,.68,.3,hairG,1.25,.75,.55);w.rotation.z=s*.5});
+ball(.1,0xffd54f,.42,.68,.42,hairG)}
+if(acc==="headband"){const hb=tor(.68,.07,0xff5c8a,0,.18,.02,hairG,Math.PI);hb.rotation.z=0;hb.scale.set(1,1.05,1);
+ball(.12,0xffd54f,.55,.55,.35,hairG)}
+if(acc==="flower"){for(let i=0;i<5;i++){const a=i/5*Math.PI*2;
+ball(.09,0xff8fb3,.5+Math.cos(a)*.13,.62+Math.sin(a)*.13,.42,hairG,1,1,.55)}
+ball(.08,0xffd54f,.5,.62,.5,hairG)}
+if(acc==="clip"){ball(.1,0x40c4ff,-.48,.52,.48,hairG,1.4,.6,.5);ball(.07,0xffd54f,-.48,.52,.56,hairG)}
+if(acc==="star"){ball(.13,0xffd54f,-.5,.6,.35,hairG,1,1,.5);ball(.08,0xfff59d,-.5,.6,.45,hairG,1,1,.5)}
+if(acc==="capstar")ball(.12,0xffd54f,0,.42,.66,hairG,1,1,.5);
+if(acc==="headphones"){const band=tor(.72,.06,0x263238,0,.16,0,hairG,Math.PI);
+[-1,1].forEach(s=>{ball(.2,0x9c27b0,s*.68,.02,0,hairG,.55,1.05,.95);
+ball(.12,0xffd54f,s*.76,.02,0,hairG,.4,.7,.7)})}
+if(acc==="glasses"&&!cfg.glasses){[-1,1].forEach(s=>{const gl=tor(.23,.03,0x2196f3,s*.26,.02,.66,headG);gl.scale.set(1,1.12,1)});
+cap(.025,.15,0x2196f3,0,.06,.66,headG).rotation.z=Math.PI/2}
+// ---- arms: sleeve ball + capsule arm + mitten hand with thumb
 const limbs={};
-[-1,1].forEach(side=>{const arm=new THREE.Group();arm.position.set(side*.64,1.72,0);g.add(arm);
-const a=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.34,6,12),M(cfg.shirt,.65));a.position.y=-.27;a.castShadow=true;arm.add(a);
-const fore=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.38,6,12),M(skin.getHex(),.7));fore.position.y=-.68;fore.castShadow=true;arm.add(fore);
-sph(.2,skin.getHex(),0,-.9,0,arm);limbs[side<0?'al':'ar']=arm;
-const leg=new THREE.Group();leg.position.set(side*.29,.76,0);g.add(leg);
-const l=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.42,6,12),M(cfg.pants||0x3949ab,.7));l.position.y=-.29;l.castShadow=true;leg.add(l);
-const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.3,6,12),M(skin.getHex(),.7));shin.position.y=-.61;shin.castShadow=true;leg.add(shin);
-cyl(.17,.17,.15,0xffffff,0,-.71,0,leg,14);
-const shoe=box(.4,.21,.66,cfg.shoe||0xffffff,0,-.78,.11,leg);box(.42,.09,.68,0xffffff,0,-.87,.11,leg);
+[-1,1].forEach(side=>{const arm=new THREE.Group();arm.position.set(side*.62,1.74,0);g.add(arm);
+ball(.26,shirt,0,-.08,0,arm,1,1.05,1);                           // puff sleeve
+cap(.165,.3,shirt,0,-.34,0,arm);
+cap(.14,.3,skin,0,-.66,0,arm);
+ball(.19,skin,0,-.92,.02,arm,.95,1.05,1);                        // hand
+ball(.09,skin,-side*.14,-.86,.1,arm);                            // thumb
+limbs[side<0?'al':'ar']=arm;
+// ---- legs: pants capsule, sock, rounded shoe with sole + strap
+const leg=new THREE.Group();leg.position.set(side*.28,.8,0);g.add(leg);
+cap(.21,.34,pants,0,-.26,0,leg);
+cap(.15,.22,skin,0,-.56,0,leg);
+const sock=tor(.16,.06,0xffffff,0,-.66,0,leg);sock.rotation.x=Math.PI/2;
+ball(.24,cfg.shoe||0xffffff,0,-.78,.1,leg,.95,.62,1.55);         // rounded shoe
+ball(.2,0xffffff,0,-.8,.34,leg,.92,.55,.8);                      // toe cap
+ball(.25,0xffffff,0,-.9,.1,leg,1,.32,1.6);                       // sole
+const strap=tor(.2,.045,0xffffff,0,-.7,.08,leg,Math.PI);strap.rotation.set(.4,0,0);
 limbs[side<0?'ll':'lr']=leg});
-const pack=box(.76,.95,.36,cfg.pack||0xffca28,0,1.34,-.6,g);
-box(.56,.42,.08,0xffffff,0,1.2,-.8,g);sph(.16,0xff4081,0,1.62,-.8,g).scale.z=.4;
-g.scale.setScalar(scale);g.userData.limbs=limbs;return g}
+g.scale.setScalar(scale);
+g.userData.limbs=limbs;g.userData.head=headG;g.userData.hair=hairG;
+g.userData.body=bodyG;g.userData.eyes=eyes;g.userData.blinkPhase=Math.random()*4;
+return g}
+
+// Lively character animation: blinking, gentle head tilt, hair bounce,
+// squash-and-stretch while walking, happy bounce while cheering.
+function animateKid(g,t,walkPhase,cheering){const u=g.userData;if(!u.head)return;
+const blink=(t*.55+u.blinkPhase)%3.4<.11?.12:1;
+u.eyes.forEach(e=>e.scale.y+=(blink-e.scale.y)*.55);
+u.head.rotation.z=Math.sin(t*1.7+u.blinkPhase)*.055;
+u.head.rotation.x=cheering?Math.sin(t*9)*.1:Math.sin(t*2.1+u.blinkPhase)*.035;
+u.hair.position.y=Math.abs(Math.sin(walkPhase||t*2.2))*.045;
+u.hair.rotation.z=Math.sin(walkPhase||t*2.2)*.05;
+const sq=walkPhase?1+Math.sin(walkPhase*2)*.045:1+Math.sin(t*2.2+u.blinkPhase)*.018;
+u.body.scale.set(2-sq>1.06?1.03:1/Math.sqrt(sq),sq,1/Math.sqrt(sq))}
 function surfaceHeightAt(x,z){if(Math.hypot(x,z)<=17)return .22;
 if(Math.abs(x)<=5.5&&z>=6&&z<=31)return .14;
 if(Math.abs(x)<=4.5||Math.abs(z)<=4.5||Math.abs(Math.abs(x)-34)<=4||Math.abs(Math.abs(z)-34)<=4)return .13;
@@ -442,7 +562,19 @@ let player=makeKid(CHARS[sel],.82+S.age*.018);
 player.position.set(0,characterBaseY(0,13,.82+S.age*.018),13);scene.add(player);
 let playerBaseY=player.position.y;
 let playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.82;player.add(playerLabel);
-const npcs=MISSIONS.map((m,i)=>{const cfg={shirt:NPCDEF[i][2],pants:0x455a64,hair:i===0?'#e8eef2':'#4a2c14',skin:'#f2c79b',girl:i%2,style:i===0?'bun':i%2?'bob':'curly',pack:0x90a4ae,shoe:0xffffff};
+const NPCSTYLE=[{hair:'#eef3f6',skin:'#f7d7ae',girl:1,style:'bun',glasses:1,scarf:0xba68c8,eye:'#5b7d8c',pants:0x7e57c2,pack:0xffb3d9,shoe:0x8e24aa},
+{hair:'#5b3317',skin:'#f2c79b',girl:1,style:'long',acc:'flower',eye:'#6d4c2f',pants:0xad1457,pack:0xffd54f,shoe:0xff4081,freckles:1},
+{hair:'#20140c',skin:'#c98a5a',girl:0,style:'flat',eye:'#2e5e8c',pants:0x37474f,pack:0x90a4ae,shoe:0x607d8b},
+{hair:'#8a5a24',skin:'#e8b184',girl:1,style:'waves',acc:'headband',eye:'#3f7d4e',pants:0x2e7d32,pack:0xa5d6a7,shoe:0x35c759,freckles:1},
+{hair:'#a33b20',skin:'#f7d7ae',girl:1,style:'pigtails',eye:'#3f7d4e',pants:0xe65100,pack:0xffccbc,shoe:0xff7043},
+{hair:'#263238',skin:'#a96b42',girl:1,style:'bob',glasses:1,eye:'#4a2c14',pants:0x283593,pack:0x9fa8da,shoe:0x3f51b5},
+{hair:'#4a2c14',skin:'#f2c79b',girl:0,style:'spiky',acc:'star',eye:'#5b3a1e',pants:0x5d4037,pack:0xffca28,shoe:0xff9800},
+{hair:'#6d4c2f',skin:'#e8b184',girl:1,style:'bun',glasses:1,eye:'#2e5e8c',pants:0x4527a0,pack:0xb39ddb,shoe:0x5e35b1},
+{hair:'#4a2c14',skin:'#c98a5a',girl:0,style:'curly',apron:1,eye:'#5b3a1e',pants:0x6d4c2f,pack:0xd7ccc8,shoe:0x8d6e63},
+{hair:'#111111',skin:'#a96b42',girl:0,style:'cap',acc:'capstar',eye:'#4a2c14',pants:0x00695c,pack:0x80cbc4,shoe:0x00897b},
+{hair:'#37474f',skin:'#f2c79b',girl:0,style:'flat',glasses:1,scarf:0xffd54f,eye:'#2e5e8c',pants:0x1a237e,pack:0x7986cb,shoe:0x3949ab},
+{hair:'#20140c',skin:'#e8b184',girl:0,style:'curly',eye:'#5b3a1e',pants:0x4e342e,pack:0xffab91,shoe:0x795548}];
+const npcs=MISSIONS.map((m,i)=>{const cfg=Object.assign({shirt:NPCDEF[i][2]},NPCSTYLE[i]);
 const npcScale=i===0?.92:1,g=makeKid(cfg,npcScale);
 const baseY=characterBaseY(m.x,m.z,npcScale);
 g.position.set(m.x,baseY,m.z);g.rotation.y=Math.atan2(-m.x,-m.z);scene.add(g);
@@ -464,21 +596,32 @@ ring.rotation.x=Math.PI/2;ring.position.y=.12;scene.add(ring);
 const stepMarkers=new THREE.Group();scene.add(stepMarkers);let stepTimeLeft=null,questSig='';
 // Sparkle guidance trail: a dotted line of light from the player toward
 // the current mission target, so the next step is always findable.
-const guideSparkles=[];for(let i=0;i<16;i++){const s=sph(.17,i%2?0xffd54f:0x69f0ae,0,-5,0);
+const guideSparkles=[];for(let i=0;i<16;i++){const s=sph(.13,i%2?0xffd54f:0x69f0ae,0,-5,0);
 s.material=new THREE.MeshBasicMaterial({color:i%2?0xffd54f:0x69f0ae,transparent:true,opacity:.9,depthTest:false});
 s.castShadow=false;s.renderOrder=18;guideSparkles.push(s)}
 const tapMarker=new THREE.Mesh(new THREE.TorusGeometry(.85,.1,10,32),new THREE.MeshBasicMaterial({color:0x35c759}));
 tapMarker.rotation.x=Math.PI/2;tapMarker.position.y=.18;tapMarker.visible=false;scene.add(tapMarker);
+let guideRoute=[],guideRouteKey='',guideRouteAt=0;
+function routeToTarget(q){if(!q)return[];
+if(target&&pathGoal&&Math.hypot(pathGoal.x-q.x,pathGoal.z-q.z)<.2)
+return[[player.position.x,player.position.z],[target.x,target.z],...pathQueue.map(pt=>[pt.x,pt.z])];
+const key=[S.mission,S.step,S.gotList.join(','),q.x.toFixed(1),q.z.toFixed(1),
+Math.round(player.position.x/2),Math.round(player.position.z/2)].join('|'),now=performance.now();
+if(key!==guideRouteKey||now-guideRouteAt>700){guideRouteKey=key;guideRouteAt=now;
+const path=findPath(player.position.x,player.position.z,q.x,q.z);
+guideRoute=path?[[player.position.x,player.position.z],...path]:
+[[player.position.x,player.position.z],[q.x,q.z]]}
+return guideRoute}
 // UI
 function renderChars(){$('chars').innerHTML=CHARS.map((c,i)=>
-`<div class="char ${i===sel?'sel':''}" data-i="${i}"><div class="mini ${c.girl?'girl':''}" style="--hair:${c.hair}"><div class="mhead" style="background:${c.skin}"><div class="mhair"></div>${c.girl?'<div class="mbow">🎀</div>':''}<div class="meye l"></div><div class="meye r"></div><div class="mcheek l"></div><div class="mcheek r"></div><div class="msmile"></div></div><div class="mneck" style="background:${c.skin}"></div><div class="mbody" style="background:#${c.shirt.toString(16).padStart(6,'0')}"><div class="marm l" style="background:#${c.shirt.toString(16).padStart(6,'0')}"></div><div class="marm r" style="background:#${c.shirt.toString(16).padStart(6,'0')}"></div></div>${c.girl?`<div class="mskirt" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div>`:''}<div class="mlegs"><div class="mleg" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div><div class="mleg" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div></div></div><b>${lang==='he'?c.name:c.en}</b></div>`).join('');
+`<div class="char ${i===sel?'sel':''}" data-i="${i}"><div class="mini ${c.girl?'girl':''}" style="--hair:${c.hair}"><div class="mhead" style="background:${c.skin}"><div class="mhair"></div>${c.girl?'<div class="mbow">🎀</div>':''}<div class="mbrow l"></div><div class="mbrow r"></div><div class="meye l"></div><div class="meye r"></div><div class="mnose"></div><div class="mcheek l"></div><div class="mcheek r"></div><div class="msmile"></div></div><div class="mneck" style="background:${c.skin}"></div><div class="mbody" style="background:#${c.shirt.toString(16).padStart(6,'0')}"><div class="marm l" style="background:#${c.shirt.toString(16).padStart(6,'0')}"></div><div class="marm r" style="background:#${c.shirt.toString(16).padStart(6,'0')}"></div></div>${c.girl?`<div class="mskirt" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div>`:''}<div class="mlegs"><div class="mleg" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div><div class="mleg" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div></div></div><b>${lang==='he'?c.name:c.en}</b></div>`).join('');
 document.querySelectorAll('.char').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;localStorage.setItem('city-kindness-char',sel);
 const pos=player.position.clone(),rot=player.rotation.y;scene.remove(player);
 player=makeKid(CHARS[sel],.82+S.age*.018);player.position.copy(pos);player.rotation.y=rot;scene.add(player);
 playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.82;player.add(playerLabel);renderChars()})}
 function toast(msg){$('toast').textContent=msg;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2600)}
 function refresh(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=lang==='he'?'עיר החסד — City of Kindness v5.0':'City of Kindness v5.0';
+document.title=lang==='he'?'עיר החסד — City of Kindness v5.2':'City of Kindness v5.2';
 $('title').textContent=t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;$('enter').textContent=t.enter;$('hint').textContent=t.hint;
 $('logo').textContent='🌈 '+t.title;$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent=lang==='he'?'🌐 English':'🌐 עברית';
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent='🎂 '+S.age;
@@ -546,20 +689,27 @@ if(st.type==='sequence')extra+=`<br>${t.sequence}: ${st.sequence.join(' ')}<br>�
 const canChoose=near&&(st.type==='choice'||st.type==='resource'||st.type==='sequence');
 if(canChoose){const opts=st.type==='sequence'?st.sequence.map(x=>({he:x,en:x})):st.choices;
 extra+=`<br>${t.answer}<div class="choices">`+opts.map((c,i)=>`<button onclick="window.__missionChoice(${i})">${lang==='he'?c.he:c.en}</button>`).join('')+'</div>'}
-else if(st.type==='collect'||st.type==='route'||st.type==='timed')extra+=`<br>${t.follow}`;
+else if(st.type==='collect')extra+=`<br>${d<=2.4?t.collecting:t.follow}`;
+else if(st.type==='route'||st.type==='timed')extra+=`<br>${d<=3?t.checkpoint:t.follow}`;
 else if(near&&!escortStage)extra+=`<br>${t.ready}`;
+else if(!escortStage)extra+=`<br>${t.follow} · ${t.far}`;
 const dots=m.steps.map((_,i)=>i<S.step?'●':i===S.step?'◉':'○').join(' ');
-const sig=[lang,S.mission,S.step,S.gotList.join(','),S.seq,canChoose,Math.ceil(stepTimeLeft||0),escortStage,near,d.toFixed(1)].join('|');
+const sig=[lang,S.mission,S.step,S.gotList.join(','),S.seq,canChoose,Math.ceil(stepTimeLeft||0),escortStage,near,d.toFixed(1),S.diamonds,m.d].join('|');
 if(sig!==questSig){questSig=sig;
-$('quest').innerHTML=`<b>💛 ${t.quest} · 🎂 ${m.age}</b><br>${lang==='he'?m.he:m.en}<br><span class="steps">${dots}</span> ${t.step} ${S.step+1}/${m.steps.length}<br>${lang==='he'?st.he:st.en}<br><span class="dist">${formatDistance(d)}</span> · 💎 ${m.d}${escortStage?'<br>'+escortStage:''}${extra}`}
+$('quest').innerHTML=`<b>💛 ${t.quest} · 🎂 ${m.age}</b><br>${lang==='he'?m.he:m.en}<br><span class="steps">${dots}</span> ${t.step} ${S.step+1}/${m.steps.length}<br>${lang==='he'?st.he:st.en}<br><span class="dist">${formatDistance(d)}</span> · 🎁 ${t.reward} +${m.d}💎${escortStage?'<br>'+escortStage:''}${extra}`}
 const act=$('act');
-act.textContent=escort?t.crossing:(st.type==='choice'||st.type==='resource')?t.helpChoose:
-st.type==='sequence'?t.helpOrder:(st.type==='collect'||st.type==='route'||st.type==='timed')?t.helpFollow:
-near?t.help:t.helpGo;
-act.classList.toggle('ready',near&&!escort&&(st.type==='goto'||st.type==='escort'));
+const personStep=['goto','escort','choice','resource','sequence'].includes(st.type);
+act.textContent=escort?t.crossing:canChoose?(st.type==='sequence'?t.helpOrder:t.helpChoose):
+personStep?(near?t.help:t.helpGo):
+st.type==='collect'?(d<=2.4?t.helpCollect:t.helpFollow):
+(d<=3?t.helpRoute:t.helpFollow);
+act.classList.toggle('ready',!escort&&((near&&(st.type==='goto'||st.type==='escort'))||(st.points&&d<=(st.type==='collect'?2.4:3))));
 act.disabled=!!escort;act.style.opacity=escort?.45:1;act.style.display='';
 stepMarkers.visible=true;
-marker.visible=ring.visible=true;marker.position.set(q.x,5.05+Math.sin(performance.now()/300)*.18,q.z);ring.position.set(q.x,.12,q.z)}
+marker.visible=personStep;ring.visible=true;
+ring.material.color.setHex(personStep?0xffd54f:st.type==='collect'?0x35c759:0x29b6f6);
+$('edgeIcon').textContent=personStep?'!':'✨';
+marker.position.set(q.x,5.05+Math.sin(performance.now()/300)*.18,q.z);ring.position.set(q.x,.12,q.z)}
 function resetJoystick(){joyId=null;joyVec={x:0,y:0};const st=$('stick');
 if(st){st.style.transition='transform .14s ease-out';st.style.transform='translate(-50%,-50%)'}}
 function clearMovement(){target=null;pathQueue=[];tapMarker.visible=false;vel.set(0,0,0);resetJoystick()}
@@ -572,12 +722,13 @@ $('camBtn').onclick=()=>resetCamera();
 // HUD taps must never reach the canvas click-to-move / camera drag
 document.querySelectorAll('.hud,#start').forEach(el=>{['pointerdown','pointerup','pointercancel'].forEach(ev=>
 el.addEventListener(ev,e=>e.stopPropagation()))});
-let escort=null;
-function completeMission(m){const n=npcs[S.mission],q=n?{x:n.g.position.x,z:n.g.position.z}:m;
+let escort=null,completingMission=false;
+function completeMission(m){if(completingMission)return;completingMission=true;const n=npcs[S.mission],q=n?{x:n.g.position.x,z:n.g.position.z}:m;
 S.diamonds+=m.d;S.mission++;S.step=0;S.gotList=[];S.seq=0;stepTimeLeft=null;
 if(MISSIONS[S.mission])S.age=MISSIONS[S.mission].age;
 player.scale.setScalar(.82+S.age*.018);save();buildStepMarkers();questSig='';
-if(window.__cheer)__cheer();toast(`💎 ${T[lang].done} ${m.d}`);refresh();
+$('diam').textContent='💎 '+S.diamonds;
+if(window.__cheer)__cheer();toast(`💎 ${T[lang].done} +${m.d} · ${T[lang].total} ${S.diamonds}`);refresh();completingMission=false;
 for(let i=0;i<24;i++){const h=sph(.16,[0xff4081,0xffd54f,0x69f0ae][i%3],q.x+(Math.random()-.5)*3,2+Math.random()*2,q.z+(Math.random()-.5)*3);
 h.material=new THREE.MeshBasicMaterial({color:h.material.color});setTimeout(()=>scene.remove(h),1400)}}
 function startEscort(m){clearMovement();
@@ -587,12 +738,20 @@ let lastHelpAt=0;
 function doHelp(){const now=performance.now();
 if(now-lastHelpAt<450)return false; // pointerdown+click / double-tap = one help
 const m=MISSIONS[S.mission],st=currentStep();if(!m||!st||escort)return false;
-if(missionDistance(m)>HELP_RANGE){toast(T[lang].far+' · '+formatDistance(missionDistance(m)));return false}
+const q=missionTarget(m),d=missionDistance(m);
+const personStep=['goto','escort','choice','resource','sequence'].includes(st.type);
+if(personStep&&d<=HELP_RANGE){lastHelpAt=now;
+if(st.type==='escort'){startEscort(m);return 'clear'}
+if(st.type==='goto'){advanceStep();return 'clear'}
+toast(T[lang].answer);questSig='';updateQuest();return 'clear'}
+if(st.points&&d<=(st.type==='collect'?2.4:3)){lastHelpAt=now;
+toast(st.type==='collect'?T[lang].collecting:T[lang].checkpoint);return 'clear'}
+// Far away: the button, quest text and sparkles all say the same thing —
+// follow the sparkles — and pressing it walks that exact route.
 lastHelpAt=now;
-if(st.type==='escort'){startEscort(m);return true}
-if(st.type==='goto'){advanceStep();return true}
-if(st.type==='choice'||st.type==='resource'||st.type==='sequence'){toast(T[lang].answer);questSig='';updateQuest();return true}
-toast(T[lang].follow);return false}
+if(setTapTarget(q.x,q.z,personStep?HELP_RANGE:st.type==='collect'?2.4:3)){
+toast(T[lang].follow);return 'walk'}
+return false}
 function escortProgress(){if(!escort)return 0;const n=npcs[0];let total=0,done=0;
 for(let i=1;i<escort.path.length;i++){const seg=Math.hypot(escort.path[i][0]-escort.path[i-1][0],escort.path[i][1]-escort.path[i-1][1]);total+=seg;
 if(i<=escort.seg)done+=seg;else if(i===escort.seg+1)done+=seg-Math.hypot(escort.path[i][0]-n.g.position.x,escort.path[i][1]-n.g.position.z)}
@@ -645,24 +804,32 @@ if(escort.phase==='thanks'){face(player,n.g.position.x,n.g.position.z);face(n.g,
 const nl=n.g.userData.limbs;nl.al.rotation.z=2.4;nl.ar.rotation.z=-2.4+Math.sin(t*10)*.3;
 if(escort.t>1.5){escort=null;updateCrossingBanner();advanceStep()}}
 }
-const helpTap=e=>{e.preventDefault();e.stopPropagation();if(doHelp())clearMovement()};
+const helpTap=e=>{e.preventDefault();e.stopPropagation();if(doHelp()==='clear')clearMovement()};
 $('act').addEventListener('pointerdown',helpTap);$('act').addEventListener('click',helpTap);
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyE'){if(doHelp())clearMovement()}});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyE'){if(doHelp()==='clear')clearMovement()}});
 // --- Tap-to-move pathfinding (grid A* around every collider) ---
 let pathQueue=[],pathGoal=null,pathReplans=0,stuckCheck={x:0,z:0,t:0};
-function blockedAt(x,z,pad=.72){if(Math.abs(x)>PLAYER_BOUND||Math.abs(z)>PLAYER_BOUND)return true;
+let pathBestDist=1e9,pathStuckT=0,pathSide=1,pathReach=0;
+function blockedAt(x,z,pad=.74){if(Math.abs(x)>PLAYER_BOUND||Math.abs(z)>PLAYER_BOUND)return true;
 for(const c of colliders){const dx=x-c.x,dz=z-c.z;
 if(c.box){const cs=Math.cos(c.box.rot),sn=Math.sin(c.box.rot);
 if(Math.abs(cs*dx-sn*dz)<c.box.hw+pad&&Math.abs(sn*dx+cs*dz)<c.box.hd+pad)return true}
 else if(dx*dx+dz*dz<(c.r+pad)*(c.r+pad))return true}return false}
 function lineClear(x0,z0,x1,z1){const d=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(d/.5));
-for(let i=1;i<n;i++){const t=i/n;if(blockedAt(x0+(x1-x0)*t,z0+(z1-z0)*t,.68))return false}return true}
+for(let i=1;i<n;i++){const t=i/n;if(blockedAt(x0+(x1-x0)*t,z0+(z1-z0)*t,.74))return false}return true}
 function nearestFree(x,z){if(!blockedAt(x,z))return[x,z];
 for(let r=1;r<=14;r+=.7)for(let a=0;a<16;a++){const nx=x+Math.cos(a/16*6.283)*r,nz=z+Math.sin(a/16*6.283)*r;
 if(!blockedAt(nx,nz))return[nx,nz]}return null}
-function findPath(sx,sz,gx,gz){const start=nearestFree(sx,sz),goal=nearestFree(gx,gz);
+function nearestFreeWithin(x,z,maxR){if(!blockedAt(x,z))return[x,z];
+for(let r=.4;r<=maxR;r+=.4)for(let a=0;a<24;a++){
+const nx=x+Math.cos(a/24*6.283)*r,nz=z+Math.sin(a/24*6.283)*r;
+if(!blockedAt(nx,nz))return[nx,nz]}return null}
+function findPath(sx,sz,gx,gz,reach=0){const start=nearestFree(sx,sz);
+const goal=reach?nearestFreeWithin(gx,gz,reach)||nearestFree(gx,gz):nearestFree(gx,gz);
 if(!start||!goal)return null;
-if(lineClear(start[0],start[1],goal[0],goal[1]))return[[goal[0],goal[1]]];
+const shifted=Math.hypot(start[0]-sx,start[1]-sz)>.3;
+if(lineClear(start[0],start[1],goal[0],goal[1]))
+return shifted?[start,[goal[0],goal[1]]]:[[goal[0],goal[1]]];
 const CELL=1.6,MIN=-56,N=Math.floor((56-MIN)/CELL)+1;
 const key=(i,j)=>j*N+i,open=new Map(),came=new Map(),gs=new Map();
 const si=Math.round((start[0]-MIN)/CELL),sj=Math.round((start[1]-MIN)/CELL);
@@ -676,7 +843,7 @@ if(ci===gi&&cj===gj){const pts=[];let k=bestK;
 while(k!==undefined){const i=k%N,j=Math.floor(k/N);pts.push([MIN+i*CELL,MIN+j*CELL]);k=came.get(k)}
 pts.reverse();pts.push(goal);
 // Smooth: skip waypoints with a clear straight line.
-const smooth=[];let cur=start;
+const smooth=shifted?[start]:[];let cur=start;
 for(let i=0;i<pts.length;i++){if(i===pts.length-1||!lineClear(cur[0],cur[1],pts[i+1][0],pts[i+1][1])){smooth.push(pts[i]);cur=pts[i]}}
 return smooth}
 for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){if(!di&&!dj)continue;
@@ -687,11 +854,12 @@ if(di&&dj&&(blockedAt(MIN+(ci+di)*CELL,MIN+cj*CELL)||blockedAt(MIN+ci*CELL,MIN+(
 const nk=key(ni,nj),ng=(gs.get(bestK)??1e18)+Math.hypot(di,dj);
 if(ng<(gs.get(nk)??1e18)){gs.set(nk,ng);came.set(nk,bestK);open.set(nk,[ni,nj])}}}
 return null}
-function setTapTarget(x,z){const path=findPath(player.position.x,player.position.z,x,z);
+function setTapTarget(x,z,reach=0){
+const path=findPath(player.position.x,player.position.z,x,z,reach);
 if(!path||!path.length){toast(T[lang].tapBlocked);return false}
 pathQueue=path.map(pt=>new THREE.Vector3(pt[0],0,pt[1]));
-pathGoal=pathQueue[pathQueue.length-1].clone();pathReplans=0;
-target=pathQueue.shift();targetAge=0;
+pathGoal=pathQueue[pathQueue.length-1].clone();pathReplans=0;pathReach=reach;
+target=pathQueue.shift();targetAge=0;pathBestDist=1e9;pathStuckT=0;
 stuckCheck={x:player.position.x,z:player.position.z,t:0};
 tapMarker.position.set(pathGoal.x,.18,pathGoal.z);tapMarker.visible=true;
 toast(T[lang].tapGo);return true}
@@ -725,49 +893,69 @@ $('c').addEventListener('pointerup',e=>{if(drag&&moved<=8){const ndc=new THREE.V
 ray.setFromCamera(ndc,camera);const p=new THREE.Vector3();ray.ray.intersectPlane(groundPlane,p);
 if(p){let tx=THREE.MathUtils.clamp(p.x,-PLAYER_BOUND,PLAYER_BOUND),tz=THREE.MathUtils.clamp(p.z,-PLAYER_BOUND,PLAYER_BOUND);
 const m=MISSIONS[S.mission];
-if(m){const q=missionTarget(m);if(Math.hypot(tx-q.x,tz-q.z)<4.5){tx=q.x;tz=q.z}}
-setTapTarget(tx,tz)}}drag=null});
+let reach=0;
+if(m){const q=missionTarget(m);if(Math.hypot(tx-q.x,tz-q.z)<4.5){tx=q.x;tz=q.z;
+const st=currentStep();reach=st&&st.points?(st.type==='collect'?2.4:3):HELP_RANGE}}
+setTapTarget(tx,tz,reach)}}drag=null});
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;
 camera.fov=innerWidth<innerHeight?70:58;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();refresh();
 const clock=new THREE.Clock();let walkT=0,cheerT=0;window.__cheer=()=>cheerT=1.1;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.08),t=clock.elapsedTime; // low-FPS devices still move at full speed
 const input=escort?new THREE.Vector3():new THREE.Vector3((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x,0,
 (keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyVec.y);
 if(input.lengthSq()>0){target=null;pathQueue=[];tapMarker.visible=false;input.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),camYaw)}
 else if(target){targetAge+=dt;input.subVectors(target,player.position);input.y=0;
 const wpDist=input.length();
-if(wpDist<.85){target=pathQueue.shift()||null;targetAge=0;
-if(!target){tapMarker.visible=false;input.set(0,0,0)}else{input.subVectors(target,player.position);input.y=0;input.normalize()}}
+const passed=wpDist<1.7&&wpDist>pathBestDist+.38;
+// A person target is reached at body distance: NPC separation rightly
+// prevents walking into their centre, so do not stall against them.
+const arriveDist=pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7));
+if(wpDist<arriveDist||passed){target=pathQueue.shift()||null;targetAge=0;pathBestDist=1e9;pathStuckT=0;
+if(!target){tapMarker.visible=false;input.set(0,0,0)}
+else{input.subVectors(target,player.position);input.y=0;input.normalize()}}
 else{input.normalize();
-// Stuck watchdog: no real progress toward the waypoint -> replan once or
-// twice around the obstacle, then stop kindly instead of grinding a hedge.
-stuckCheck.t+=dt;
-if(stuckCheck.t>1.25){const movedDist=Math.hypot(player.position.x-stuckCheck.x,player.position.z-stuckCheck.z);
-if(movedDist<.45&&pathGoal){if(pathReplans<2){pathReplans++;
+// Progress watchdog: grinding along a hedge still moves, so measure
+// progress toward the waypoint itself, not raw movement.
+if(wpDist<pathBestDist-.06){pathBestDist=wpDist;pathStuckT=0}else pathStuckT+=dt;
+if(pathStuckT>.9&&pathGoal){
+if(pathReplans<3){pathReplans++;pathSide*=-1;
+const sideX=player.position.x-input.z*2.4*pathSide,sideZ=player.position.z+input.x*2.4*pathSide;
+const escape=nearestFree(sideX,sideZ);
 const replan=findPath(player.position.x,player.position.z,pathGoal.x,pathGoal.z);
-if(replan&&replan.length){pathQueue=replan.map(pt=>new THREE.Vector3(pt[0],0,pt[1]));target=pathQueue.shift();targetAge=0}
-else{target=null;pathQueue=[];tapMarker.visible=false;toast(T[lang].tapBlocked)}}
-else{target=null;pathQueue=[];tapMarker.visible=false;toast(T[lang].tapBlocked)}}
-stuckCheck={x:player.position.x,z:player.position.z,t:0}}}}
+if(replan&&replan.length){pathQueue=replan.map(pt=>new THREE.Vector3(pt[0],0,pt[1]));
+if(escape&&Math.hypot(escape[0]-player.position.x,escape[1]-player.position.z)>.8)
+pathQueue.unshift(new THREE.Vector3(escape[0],0,escape[1]));
+target=pathQueue.shift();targetAge=0;pathBestDist=1e9;pathStuckT=0;
+input.subVectors(target,player.position);input.y=0;input.normalize()}
+else{target=null;pathQueue=[];tapMarker.visible=false;input.set(0,0,0);toast(T[lang].tapBlocked)}}
+else{target=null;pathQueue=[];tapMarker.visible=false;input.set(0,0,0);toast(T[lang].tapBlocked)}}}}
 const speed=keys.ShiftLeft?11:7;
 if(input.lengthSq()>0)vel.lerp(input.multiplyScalar(speed),1-Math.pow(.001,dt));
 else{vel.multiplyScalar(Math.exp(-11*dt));if(vel.length()<.05)vel.set(0,0,0)}
 player.position.addScaledVector(vel,dt);
+// Iterative depenetration with wall sliding: overlapping colliders and
+// corners can no longer trap or oscillate the player.
+for(let iter=0;iter<3;iter++){
 for(const c of colliders){const dx=player.position.x-c.x,dz=player.position.z-c.z;
 if(c.box){const cs=Math.cos(c.box.rot),sn=Math.sin(c.box.rot);
 let lx=cs*dx-sn*dz,lz=sn*dx+cs*dz;const ew=c.box.hw+.62,ed=c.box.hd+.62;
 if(Math.abs(lx)<ew&&Math.abs(lz)<ed){const px=ew-Math.abs(lx),pz=ed-Math.abs(lz);
-if(px<pz)lx=(lx<0?-ew:ew);else lz=(lz<0?-ed:ed);
-player.position.x=c.x+cs*lx+sn*lz;player.position.z=c.z-sn*lx+cs*lz}continue}
+let nlx=0,nlz=0;
+if(px<pz){nlx=lx<0?-1:1;lx=nlx*ew}else{nlz=lz<0?-1:1;lz=nlz*ed}
+player.position.x=c.x+cs*lx+sn*lz;player.position.z=c.z-sn*lx+cs*lz;
+const nx=cs*nlx+sn*nlz,nz=-sn*nlx+cs*nlz,vn=vel.x*nx+vel.z*nz;
+if(vn<0){vel.x-=vn*nx;vel.z-=vn*nz}}continue}
 const d=Math.hypot(dx,dz),min=c.r+.68;
-if(d<min&&d>.001){player.position.x=c.x+dx/d*min;player.position.z=c.z+dz/d*min}}
+if(d<min){const ux=d>.001?dx/d:(vel.x>0?-1:1),uz=d>.001?dz/d:0;
+player.position.x=c.x+ux*min;player.position.z=c.z+uz*min;
+const vn=vel.x*ux+vel.z*uz;if(vn<0){vel.x-=vn*ux;vel.z-=vn*uz}}}
 // Characters never overlap: keep a body-width gap from every NPC
 // (escort side-walking already maintains 1.5 from Grandma).
 if(!escort)for(const n of npcs){const dx=player.position.x-n.g.position.x,dz=player.position.z-n.g.position.z;
 const d=Math.hypot(dx,dz),min=1.35;
 if(d<min){const ux=d>.01?dx/d:1,uz=d>.01?dz/d:0;
-player.position.x=n.g.position.x+ux*min;player.position.z=n.g.position.z+uz*min}}
+player.position.x=n.g.position.x+ux*min;player.position.z=n.g.position.z+uz*min}}}
 const hitBound=Math.abs(player.position.x)>PLAYER_BOUND||Math.abs(player.position.z)>PLAYER_BOUND;
 player.position.x=THREE.MathUtils.clamp(player.position.x,-PLAYER_BOUND,PLAYER_BOUND);
 player.position.z=THREE.MathUtils.clamp(player.position.z,-PLAYER_BOUND,PLAYER_BOUND);
@@ -780,12 +968,14 @@ const moving=!escort&&vel.length()>.6;
 if(moving){walkT+=dt*vel.length()*1.55;player.rotation.y=Math.atan2(vel.x,vel.z)}
 const L=player.userData.limbs,sw=moving?Math.sin(walkT)*.75:Math.sin(t*2)*.06;
 L.al.rotation.x=sw;L.ar.rotation.x=-sw;L.al.rotation.z=.16+Math.sin(t*2)*.04;L.ar.rotation.z=-.16-Math.sin(t*2)*.04;L.ll.rotation.x=-sw;L.lr.rotation.x=sw;
+animateKid(player,t,moving?walkT:0,cheerT>0);
 cheerT=Math.max(0,cheerT-dt);
 playerBaseY+=(characterBaseY(player.position.x,player.position.z,player.scale.x)-playerBaseY)*Math.min(1,dt*10);
 player.position.y=playerBaseY+(cheerT>0?Math.abs(Math.sin((1.1-cheerT)*9))*.42:(moving?Math.abs(Math.sin(walkT))*.14:Math.sin(t*2)*.035));if(cheerT>0){L.al.rotation.z=2.55;L.ar.rotation.z=-2.55;L.al.rotation.x=L.ar.rotation.x=Math.sin(t*16)*.25}
 npcs.forEach((n,i)=>{if(escort&&i===0){if(n.fader){n.fader.x=n.g.position.x;n.fader.z=n.g.position.z}return}n.g.position.y=n.baseY+Math.abs(Math.sin(t*2.4+n.phase))*.035;
 if(n.fader){n.fader.x=n.g.position.x;n.fader.z=n.g.position.z}
 const nl=n.g.userData.limbs,s2=Math.sin(t*2.4+n.phase)*.28;nl.al.rotation.x=s2;nl.ar.rotation.x=-s2;
+animateKid(n.g,t+n.phase,0,false);
 n.g.rotation.y+=Math.sin(t*.5+n.phase)*.0016});
 clouds.forEach((c,i)=>{c.position.x+=dt*(.7+i%3*.25);if(c.position.x>150)c.position.x=-150});
 balloons.forEach((b,i)=>{b.position.y=b.userData.baseY+Math.sin(t*.7+i*1.7)*.8;b.position.x+=dt*.55;if(b.position.x>82)b.position.x=-82});
@@ -831,7 +1021,7 @@ new THREE.Vector3(player.position.x,player.position.y+.55,player.position.z).add
 new THREE.Vector3(player.position.x,player.position.y+.55,player.position.z).addScaledVector(_right,-.45)];
 const camHeadDist=camera.position.distanceTo(head);
 const playerNDC=new THREE.Vector3(player.position.x,player.position.y+1.35,player.position.z).project(camera);
-for(const f of faders){if(!f.meshes.length)refreshFader(f);
+for(const [fi,f] of faders.entries()){if(!f.meshes.length)refreshFader(f);
 const cyC=Math.min(f.h*.62,5.2);
 const cx=f.x-head.x,cy=cyC-head.y,cz=f.z-head.z;
 const uRaw=(cx*_ab.x+cy*_ab.y+cz*_ab.z)/_len2;
@@ -847,7 +1037,11 @@ if(occDist<camHeadDist-.3){const pr=occ.clone().project(camera);
 if(pr.z<1&&pr.z>-1){const sd=Math.hypot(pr.x-playerNDC.x,(pr.y-playerNDC.y)*.8);
 screenBlock=sd<THREE.MathUtils.clamp((f.r+1.2)/occDist,.34,1.05)}}
 let rayBlock=false;
-if(f.meshes&&f.meshes.length&&occDist<camHeadDist+f.r+3){
+const rayCandidate=nearCam||screenBlock||f.opacity<.98||
+(uRaw>-.02&&uRaw<1.3&&(px*px+py*py+pz*pz)<radius*radius);
+// Raycast only likely blockers, staggered across frames: smooth movement
+// on weaker phones instead of auto-walk stalls.
+if(rayCandidate&&((animate.f||0)+fi)%2===0&&f.meshes&&f.meshes.length&&occDist<camHeadDist+f.r+3){
 for(const target of occTargets){const dir=target.clone().sub(camera.position),dist=dir.length();
 occlusionRay.set(camera.position,dir.normalize());occlusionRay.far=Math.max(.1,dist-.35);
 if(occlusionRay.intersectObjects(f.meshes,false).length){rayBlock=true;break}}}
@@ -885,9 +1079,16 @@ if((animate.f=(animate.f||0)+1)%12===0)updateQuest();
 {const m=MISSIONS[S.mission],ar=$('arrow'),em=$('edgeMarker');
 if(!m||document.body.classList.contains('start-open')){ar.style.display='none';em.style.display='none'}
 else{ar.style.display='flex';
-const q=missionTarget(m),dx=q.x-player.position.x,dz=q.z-player.position.z,d=Math.hypot(dx,dz);
+const q=missionTarget(m),d=Math.hypot(q.x-player.position.x,q.z-player.position.z);
+const route=routeToTarget(q);let lookX=q.x,lookZ=q.z,acc=0;
+for(let i=1;i<route.length;i++){const seg=Math.hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1]);
+if(acc+seg>=2.8){const f=seg?(2.8-acc)/seg:0;
+lookX=route[i-1][0]+(route[i][0]-route[i-1][0])*f;
+lookZ=route[i-1][1]+(route[i][1]-route[i-1][1])*f;break}
+acc+=seg;lookX=route[i][0];lookZ=route[i][1]}
+const dx=lookX-player.position.x,dz=lookZ-player.position.z,ld=Math.hypot(dx,dz)||1;
 const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),rx=Math.cos(camYaw),rz=-Math.sin(camYaw);
-const ang=d<2.5?0:Math.atan2((dx*rx+dz*rz)/d,(dx*fx+dz*fz)/d)*180/Math.PI;
+const ang=d<2.5?0:Math.atan2((dx*rx+dz*rz)/ld,(dx*fx+dz*fz)/ld)*180/Math.PI;
 $('arrowGlyph').style.transform='rotate('+ang.toFixed(1)+'deg)';
 ar.style.opacity=d<=HELP_RANGE?.35:1;
 // Edge marker: a far or off-screen mission stays findable at the screen edge.
@@ -908,21 +1109,31 @@ else em.style.display='none'}}
 if(camResetT>0){camYaw+=(0-camYaw)*Math.min(1,dt*4);camPitch+=(.40-camPitch)*Math.min(1,dt*4);
 if(Math.abs(camYaw)<.01&&Math.abs(camPitch-.40)<.01){camYaw=0;camPitch=.40;camResetT=0}}
 sky.position.set(camera.position.x,0,camera.position.z);
-// Sparkle guidance trail toward the mission target (hidden when close).
+// Sparkle guidance trail follows the obstacle-avoiding route to the
+// mission target (hidden only inside the interaction radius).
 {const m=MISSIONS[S.mission],show=m&&!escort&&!document.body.classList.contains('start-open');
-const q=show?missionTarget(m):null;
+const q=show?missionTarget(m):null,st=show?currentStep():null;
 const dist=q?Math.hypot(q.x-player.position.x,q.z-player.position.z):0;
-guideSparkles.forEach((s,i)=>{if(!q||dist<3.2){s.visible=false;return}
-s.visible=true;const frac=((i+1)/(guideSparkles.length+1)+ (t*.14)%(1/(guideSparkles.length+1)));
-const reach=Math.min(dist,20),ux=(q.x-player.position.x)/dist,uz=(q.z-player.position.z)/dist;
-s.position.set(player.position.x+ux*reach*frac,1.15+Math.sin(t*4+i*1.3)*.28,player.position.z+uz*reach*frac);
-const pulse=.75+Math.abs(Math.sin(t*5+i))*.7;s.scale.setScalar(pulse);
-s.material.opacity=.45+Math.abs(Math.sin(t*5+i))*.55})}
+const hideDist=st&&st.points?(st.type==='collect'?2.4:3):HELP_RANGE;
+const route=q&&dist>=hideDist?routeToTarget(q):[];
+const segLens=[];let total=0;
+for(let i=1;i<route.length;i++){const len=Math.hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1]);
+segLens.push(len);total+=len}
+guideSparkles.forEach((s,i)=>{if(!q||dist<hideDist||total<.5){s.visible=false;return}
+s.visible=true;
+const frac=((i+1)/(guideSparkles.length+1)+(t*.14)%(1/(guideSparkles.length+1)));
+let want=Math.min(total,22)*frac,px=q.x,pz=q.z;
+for(let j=0;j<segLens.length;j++){if(want<=segLens[j]){const f=segLens[j]?want/segLens[j]:0;
+px=route[j][0]+(route[j+1][0]-route[j][0])*f;
+pz=route[j][1]+(route[j+1][1]-route[j][1])*f;break}want-=segLens[j]}
+s.position.set(px,1.15+Math.sin(t*4+i*1.3)*.28,pz);
+const pulse=.65+Math.abs(Math.sin(t*5+i))*.55;s.scale.setScalar(pulse);
+s.material.opacity=.35+Math.abs(Math.sin(t*5+i))*.45})}
 if(tapMarker.visible){const pulse=1+Math.sin(t*6)*.16;tapMarker.scale.set(pulse,pulse,1)}
 zebraStripes.forEach((s,i)=>{s.material.color.setHex(escort&&escort.phase==='walk'?
 (Math.sin(t*7+i)>.15?0xffe082:0xffffff):0xffffff)});
 renderer.render(scene,camera)}
-window.__cityDebug={version:'5.0',camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,
+window.__cityDebug={version:'5.2',camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,
 player:()=>player,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 // Final collect: groups registered before all meshes were added
 // (bench, fountain jets/drops) must fade/raycast as a whole.

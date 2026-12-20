@@ -1,18 +1,18 @@
 const fs=require("fs"),assert=require("assert");
 const h=fs.readFileSync(__dirname+"/index.html","utf8");
-["City of Kindness v5.0","THREE.WebGLRenderer","CapsuleGeometry","castShadow","rainbow","castle","fountain","Kindness Market","Kindness Bus","אוטובוס החסד","ללוות סבתא במעבר החציה","Help Grandma cross","city-kindness-lang","city-kindness-char","joyVec","pointerup","camYaw","MISSIONS","CHARS","makeKid","labelSprite","doHelp","diamonds","age"].forEach(s=>assert(h.includes(s),"missing "+s));
+["City of Kindness v5.2","THREE.WebGLRenderer","CapsuleGeometry","castShadow","rainbow","castle","fountain","Kindness Market","Kindness Bus","אוטובוס החסד","ללוות סבתא במעבר החציה","Help Grandma cross","city-kindness-lang","city-kindness-char","joyVec","pointerup","camYaw","MISSIONS","CHARS","makeKid","labelSprite","doHelp","diamonds","age"].forEach(s=>assert(h.includes(s),"missing "+s));
 ["כיפה","תפילין","מגן דוד","חרב","נשק"].forEach(s=>assert(!h.includes(s),"forbidden "+s));
 assert(fs.existsSync(__dirname+"/index-2d.html"),"2d fallback missing");
 assert(fs.existsSync(__dirname+"/assets/city-atlas.webp"),"atlas missing");
 ["startLang","toggleLang","body.start-open .hud","class=\"start-open\"","addCollider","colliders","WORLD_BOUND","lostpointercapture","targetAge","markerCone","TubeGeometry","plazaTexture","__drops","mini","mlegs","collar","shin","camT","PLAYER_BOUND=57.4","camera.position.set(0,10.6,31.5)"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 ["pigtails","curly","spiky","waves","iris","pupil","cheek","emblem","mskirt","meye","chips","balloons","birds","sparkles","bench","planter","backdrop-filter","cheerT","__cheer"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
-console.log("city-of-kindness v5.0 tests OK");
+console.log("city-of-kindness v5.1 tests OK");
 ["#top button,#top .pill{pointer-events:auto","clearMovement","stopPropagation","joyUpdate","translate(-50%,-50%)","registerFader","setFaderOpacity","faders","PLAYER_BOUND","hitBound","edge:","s.scale.set(1.15,1.15,1)","depthTest:true","sm.position.set(0,5.28,4.46)","bg:'#fb8c00'","playerLabel.visible","horiz<9.5","camDist=innerWidth<innerHeight?19.5:15"].forEach(x=>assert(h.includes(x),"missing v4.5 fix "+x));
 assert(!h.includes("stick.style.left"),"joystick knob must recenter via transform");
 assert(!h.includes("sph(1.5,0xff4081,0,8.2,20)"),"heart gate must not block spawn camera");
 console.log("city-of-kindness v4.5 defect-fix tests OK");
 
-["height:152px","height:110px","sizeAttenuation:true","s.scale.set(3.1,.78,1)","applyLabel(playerLabel,999)","resetJoystick","touchend","nearCam","uRaw<1.3","baseOpacity","registerFader(g,x,z,8.2,11)","registerFader(g,x,z,4.3*s,8.6*s)","measureText","arrowGlyph","id=\"arrow\"","scene.background","0xf7e3b0","camPitch=.40"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
+["height:158px","height:110px","sizeAttenuation:true","s.scale.set(3.1,.78,1)","applyLabel(playerLabel,999)","resetJoystick","touchend","nearCam","uRaw<1.3","baseOpacity","registerFader(g,x,z,8.2,11)","registerFader(g,x,z,4.3*s,8.6*s)","measureText","arrowGlyph","id=\"arrow\"","scene.background","0xf7e3b0","camPitch=.40"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 assert(!h.includes("margin:0 auto -24px"),"start names must not sit under legs");
 assert(!h.includes("markerCone.material=new THREE.MeshBasicMaterial({color:0xffd54f,depthTest:false"),"mission cone must not render through world");
 console.log("city-of-kindness v4.5 defect-fix tests OK");
@@ -20,8 +20,8 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 // v4.5: spawn deck, camera zoom, occlusion fade, HUD/label/sign clipping, seam, edge marker
 ["spawnPromenade","0xffe3ae","plazaRim","roadLevel","CircleGeometry(265,64)","edgeMarker","edgeDist","edgeArrow",
 "labelOpacity","applyLabel","polygonOffsetFactor:-2","camera.fov=innerWidth<innerHeight?70:58",
-"Math.max(camT,.72)","1-Math.exp(-dt*6.5)","dt*60","__cityDebug","version:'5.0'",
-"white-space:normal;text-align:center","flex-wrap:nowrap","max-height:32dvh","clamp(camPitch+dy*.0035,.22,.52)"]
+"Math.max(camT,.72)","1-Math.exp(-dt*6.5)","dt*60","__cityDebug","version:'5.2'",
+"white-space:normal;text-align:center","flex-wrap:nowrap","max-height:44dvh","clamp(camPitch+dy*.0035,.22,.52)"]
 .forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 assert(!h.includes("0x54687c"),"grey road deck colour must be gone");
 assert(!h.includes("camT<1?1:"),"camera must not snap-zoom when blocked");
@@ -35,22 +35,22 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 "top:calc(104px","camDist=innerWidth<innerHeight?19.5:15","camera.fov=innerWidth<innerHeight?70:58",
 "Math.sin(camYaw)*2.6","promenadeTexture","flower beds","welcomeSign","Welcome to the City of Kindness",
 "ברוכים הבאים לעיר החסד","pendingSigns","wallTexture","stone plinth","corner trim","eaves trim",
-"screenBlock","playerNDC","occDist<camHeadDist-.3","f.r+3.2","goal=blocking?0:1","version:'5.0'"]
+"screenBlock","playerNDC","occDist<camHeadDist-.3","f.r+3.2","goal=blocking?0:1","version:'5.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7))"]
 .forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 assert(!h.includes("#logo{max-width:31vw}"),"HUD title must not truncate in portrait");
 assert(!h.includes("camDist=innerWidth<innerHeight?15:13"),"portrait camera must be wider");
 console.log("city-of-kindness v4.5 defect-fix tests OK");
 
 // v4.6: gate sign/fountain, bunting, Dad/camera, tree fade, hedge/bench, fountain feet, balloon HUD
-["welcomeSign.position.set(0,7.35,.34)","box(12.6,1.15,.55,0x00897b,0,7.35,0,arch)",
+["welcomeSign.position.set(0,7.05,.34)","box(11.8,1.55,.55,0x00897b,0,7.05,0,arch)",
 "const centerJet=cyl(.1,.2,2.2,0xd9f5ff,0,5.2,0,g,10)",
 "No bunting over the spawn promenade","for(let s=1;s<4;s++)","p0.clone().lerp(p1,t)",
 'x:14,z:27,d:32',"registerFader(g,m.x,m.z,1.25,3.7)","n.lab.material.opacity*=n.fader.opacity",
 "occlusionRay","intersectObjects(f.meshes,false)","rayBlock||","goal=blocking?0:1",
 "addBoxCollider","addBoxCollider(bx,hz,1.75,1.85,0,1.5)","addBoxCollider(x,z,1.25,.55,rot,1.5,g)",
-"bench(-10.5,30,.25)","addCollider(p[0],p[1],1.7,3.2)","addCollider(x,z,1.05,1.5,g)",
+"bench(-10.5,30,.25)","addCollider(p[0],p[1],1.7,3.2)","addCollider(x,z,.88,1.5,g)",
 "surfaceHeightAt","characterBaseY","playerBaseY","n.baseY+Math.abs",
-"g.userData.baseY=38+(i%3)*5","b.position.y=b.userData.baseY","version:'5.0'"]
+"g.userData.baseY=38+(i%3)*5","b.position.y=b.userData.baseY","version:'5.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7))"]
 .forEach(x=>assert(h.includes(x),"missing v4.6 "+x));
 assert(!h.includes("welcomeSign.position.set(0,6.15"),"gate sign must clear fountain cone");
 assert(!h.includes("bench(0,31,0)"),"bench must not sit inside spawn camera");
@@ -68,7 +68,7 @@ console.log("city-of-kindness v4.6 defect-fix tests OK");
 "occTargets","_right","addScaledVector(_right,.62)",
 "occDist<camHeadDist+f.r+3","dist-.35","goal=blocking?0:1",
 "Math.min(f.opacity,.04)","dt*60",
-'x:4.2,z:6.8,d:5',"version:'5.0'"]
+'x:4.2,z:6.8,d:5',"version:'5.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7))"]
 .forEach(x=>assert(h.includes(x),"missing v4.9 "+x));
 assert(!h.includes("19.5))"),"promenade bunting/poles must not sit between camera and player");
 assert(!h.includes("for(let s=0;s<4;s++)"),"south plaza bunting chord must be skipped");
@@ -91,7 +91,7 @@ console.log("city-of-kindness v4.9 defect-fix tests OK");
 "HELP_RANGE=3.8","missionDistance","formatDistance","d.toFixed(1)","missionTarget",
 "let escort=null","startEscort","updateEscort","phase:'greet'","escort.phase='walk'","escort.phase='thanks'",
 "path:[[4.2,6.8],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]]","zebra crossing",
-"completeMission(m)","version:'5.0'"].forEach(x=>assert(h.includes(x),"missing v4.9 "+x));
+"completeMission(m)","version:'5.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7))"].forEach(x=>assert(h.includes(x),"missing v4.9 "+x));
 assert(!h.includes("goal=blocking?.03:1"),"faded occluder must fully hide, no ghost cone");
 assert(!h.includes("marker.position.set(m.x,4.7"),"! must clear the nameplate");
 assert(!h.includes("if(d>4){toast(T[lang].far)"),"help range must use accurate HELP_RANGE");
@@ -169,7 +169,7 @@ console.log("city-of-kindness v4.9 defect-fix tests OK");
   assert(!/diamonds\s*-=/.test(h),"diamonds are never subtracted");
   assert(h.includes("window.__missionChoice")&&h.includes("updateMissionPlay"),"mission engine wired");
   assert(h.includes("buildStepMarkers")&&h.includes("stepMarkers"),"collect/route markers in world");
-  console.log(`city-of-kindness v5.0 mission playtest OK: ${MISSIONS.length} missions, ${totalSteps} steps, `+
+  console.log(`city-of-kindness v5.1 mission playtest OK: ${MISSIONS.length} missions, ${totalSteps} steps, `+
     `${totalPoints} points, ${choices} choices, ${sequences} memory sequences, ${timed} timed, `+
     `simulated walk ${simDistance.toFixed(0)}m / ${(simSeconds/60).toFixed(1)} min, ${diamonds} diamonds`);
 }
@@ -182,7 +182,7 @@ console.log("city-of-kindness v4.9 defect-fix tests OK");
  "sm.position.set(0,1.5,1.66)","METERS_PER_UNIT=.6","d*METERS_PER_UNIT",
  "['goto','escort','choice','resource','sequence'].includes(st.type)",
  "HELP_RANGE=3.8","lastHelpAt","now-lastHelpAt<450","helpTap",
- "addEventListener('pointerdown',helpTap)","if(doHelp())clearMovement()",
+ "addEventListener('pointerdown',helpTap)","if(doHelp()==='clear')clearMovement()",
  "act.disabled=!!escort","$('act').style.display='none'",
  "escort.stuckT","escort.lastDist","n.g.position.z<-4.5",
  "escort.seg>=escort.path.length-1&&n.g.position.z<-4.5",
@@ -192,7 +192,7 @@ console.log("city-of-kindness v4.9 defect-fix tests OK");
 assert(!h.includes("depthTest:false,sizeAttenuation:false"),"labels/marker must not render through trees/signs");
 assert(!h.includes("i?0x35c4b5:0xff8fab"),"long pink promenade bar must be gone");
 assert(!h.includes("if(d<.12)escort.seg++"),"escort must arrive at final point, not finish a segment early");
-assert(!h.includes("$('act').onclick=()=>{clearMovement();doHelp()}"),"Help tap must not stop movement on a failed/out-of-range tap");
+assert(h.includes("doHelp()==='clear'"),"Help tap clears movement only after a completed help action");
 { // escort geometry: final point is across the road; side offset keeps bodies apart
   const path=[[4.2,6.8],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]];
   assert(path[path.length-1][1]<-4.5,"escort finishes across the road");
@@ -201,7 +201,7 @@ assert(!h.includes("$('act').onclick=()=>{clearMovement();doHelp()}"),"Help tap 
   assert(spawnMeters>4.3&&spawnMeters<4.7,"spawn distance display scale "+spawnMeters.toFixed(1)+"m");}
 console.log("city-of-kindness v4.9 live-defect-fix tests OK");
 
-// v5.0 live v4.9 playtest: tap-to-move pathfinding/stuck, Mom/flower
+// v5.1 live v4.9 playtest: tap-to-move pathfinding/stuck, Mom/flower
 // behind hedge, sparkle guidance, camera sky loss/reset/bounds, choose
 // hero text, Help text, labels, road crossing feedback.
 ["findPath","blockedAt","lineClear","nearestFree","setTapTarget","pathQueue","pathReplans",
@@ -215,8 +215,8 @@ console.log("city-of-kindness v4.9 live-defect-fix tests OK");
  "crossing","crossText","crossFill","updateCrossingBanner","escortProgress",
  "lookBoth","onRoad","safeSide","zebraStripes","escort.onRoad","escort.safeSide",
  "for(let hz=11.9;hz<=29.5;hz+=3.4)","x:-13.5,z:12.5",
- "points:[[3.8,16],[-3.8,20],[4.2,28.5]]","version:'5.0'"]
-.forEach(x=>assert(h.includes(x),"missing v5.0 "+x));
+ "points:[[3.8,16],[-3.8,20],[4.2,28.5]]","version:'5.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7))"]
+.forEach(x=>assert(h.includes(x),"missing v5.1 "+x));
 assert(!h.includes('follow:"עקבו אחרי הניצוצות ✨",choose:'),"duplicate choose key must not overwrite hero-choice text");
 assert(!h.includes("targetAge>14"),"tap-to-move must pathfind/replan, not silently time out stuck");
 assert(!h.includes("x:-12,z:18"),"Mom must not stand behind hedge/planter");
@@ -255,5 +255,115 @@ assert(!h.includes("clamp(camPitch+dy*.0035,.28,.60)"),"camera pitch must keep s
   // Mom + flowers stand in open space, not inside hedge/planter/stall
   for(const[x,z]of[[-13.5,12.5],[3.8,16],[-3.8,20],[4.2,28.5]])
     assert(!ctx.blockedAt(x,z),"Mom/flower point must be open: "+x+","+z);
-  console.log("city-of-kindness v5.0 pathfinding simulation OK");}
-console.log("city-of-kindness v5.0 live-defect-fix tests OK");
+  console.log("city-of-kindness v5.1 pathfinding simulation OK");}
+console.log("city-of-kindness v5.1 live-defect-fix tests OK");
+
+// v5.1 — rounded chibi character redesign: no boxes/cubes in characters,
+// big eyes + lashes + brows, cheeks, nose, ears, volumetric hair,
+// rounded outfits/shoes/backpacks, 8 distinct kids, distinct NPCs,
+// blink / head-tilt / hair-bounce / squash-stretch animation.
+{const kid=h.slice(h.indexOf("function makeKid"),h.indexOf("function animateKid"));
+ assert(!kid.includes("BoxGeometry")&&!/\bbox\(/.test(kid),"characters must contain no boxes/cubes");
+ ["Rounded chibi","eyelashes","rosy cheeks","small nose","inner ear","scallop fringe",
+  "puff sleeve","rounded shoe","toe cap","shoulder straps","heart emblem","pleats",
+  "NPCSTYLE","animateKid","blink","squash","headphones","headband","freckles","glasses",
+  "mbrow","mnose"].forEach(s=>assert(h.includes(s),"missing v5.1 "+s));
+ assert((h.match(/acc:"/g)||[]).length===8,"8 kids each need a distinct accessory");
+ assert((h.match(/eye:"#(?:[0-9a-f]{6})"/g)||[]).length>=8,"kids need distinct eye colours");
+ const styles=["spiky","curly","cap","pigtails","bob","bun","waves","long","flat"];
+ styles.forEach(s=>assert(h.includes('"'+s+'"')||h.includes("'"+s+"'"),"missing hair style "+s));
+ console.log("city-of-kindness v5.1 rounded-character tests OK");}
+
+// v5.2 live v5.0 defects: collect items in collision/unreachable,
+// auto-walk stalls, button text clipped, guidance contradiction,
+// collision traps, mouth moustache, welcome sign clipped, gem
+// inconsistency. v5.1 rounded characters + harder age missions preserved.
+{
+  const vm=require("vm");
+  const src=h.match(/const MISSIONS=(\[[\s\S]*?\]);\nconst NPCDEF/)[1];
+  const MISSIONS=vm.runInNewContext(src);
+  // Colliders exactly as built in v5.2 (visual-shaped boxes/trunks).
+  const colliders=[];const C=(x,z,r)=>colliders.push({x,z,r});
+  const B=(x,z,hw,hd,rot=0)=>colliders.push({x,z,r:Math.hypot(hw,hd),box:{hw,hd,rot}});
+  C(0,0,5.9);[-5.9,5.9].forEach(x=>C(x,8.2,.82));[-4,4].forEach(x=>C(x,-20,.65));
+  [[-20,-16,.5],[20,-18,-.5],[-24,16,2.6],[24,17,-2.6],[-42,-34,.8],[42,-34,-.8],
+   [-42,34,2.3],[42,34,-2.3],[0,-48,0]].forEach(p=>B(p[0],p[1],4.75,4.25,p[2]));
+  [[-15,-8],[15,-8],[-19,9],[19,9],[-30,-24],[30,-24],[-30,26],[30,26],[-52,0],[52,0],
+   [0,-62],[-58,-44],[58,44]].forEach((p,i)=>C(p[0],p[1],.78*(1+((i*7)%4)*.14)));
+  [[-8,-8],[8,-8],[-8,8],[8,8],[-24,0],[24,0],[-11,25],[11,25]].forEach(p=>C(p[0],p[1],.35));
+  [[-12,22,.4],[12,22,-.4],[-12,-24,-.3]].forEach(p=>B(p[0],p[1],2.65,1.55,p[2]));
+  B(28,3.2,2.45,1.25,0);B(-30,-3.2,2.45,1.25,Math.PI);B(3.2,-30,4.65,1.65,Math.PI/2);
+  [[-10.8,15,.6],[10.8,15,-.6],[-15,-13,2.2],[15,-13,-2.2],[-10.5,30,.25]]
+    .forEach(p=>B(p[0],p[1],1.25,.55,p[2]));
+  [[-10.8,19],[10.8,19],[-19,7],[19,7],[-19,-7],[19,-7],[0,-19]].forEach(p=>C(p[0],p[1],.88));
+  for(const bx of[-7.4,7.4])for(let hz=11.9;hz<=29.5;hz+=3.4)B(bx,hz,1.75,1.85);
+  for(let i=-60;i<=60;i+=4){C(i,-60,1.7);C(i,60,1.7);C(-60,i,1.7);C(60,i,1.7)}
+  const pathSrc=h.match(/let pathQueue=[\s\S]*?function setTapTarget/)[0]
+    .replace(/function setTapTarget$/,"");
+  const ctx={colliders,PLAYER_BOUND:57.4};vm.createContext(ctx);vm.runInContext(pathSrc,ctx);
+  // Every NPC and every step point stands on open ground.
+  let checked=0;
+  for(const m of MISSIONS){
+    assert(!ctx.blockedAt(m.x,m.z,.78),"NPC in collision: "+m.en+" "+m.x+","+m.z);checked++;
+    for(const st of m.steps){
+      if(st.x!==undefined){assert(!ctx.blockedAt(st.x,st.z,.78),
+        "step target in collision: "+st.en);checked++}
+      if(st.points)for(const pt of st.points){
+        assert(!ctx.blockedAt(pt[0],pt[1],.78),
+          "collect/route point in collision: "+st.en+" "+pt);checked++}}}
+  assert(checked>=80,"checked all mission targets, got "+checked);
+  // Sequential auto-walk through the whole game: every leg has a clear
+  // path and no segment crosses a collider.
+  let pos=[0,13],legs=0,totalLen=0;
+  const leg=(x,z,reach,label)=>{
+    const path=ctx.findPath(pos[0],pos[1],x,z,reach);
+    assert(path&&path.length,"auto-walk leg has no path: "+label);
+    let px=pos[0],pz=pos[1];
+    for(const pt of path){totalLen+=Math.hypot(pt[0]-px,pt[1]-pz);
+      assert(ctx.lineClear(px,pz,pt[0],pt[1]),"auto-walk segment blocked: "+label);
+      px=pt[0];pz=pt[1]}
+    assert(Math.hypot(px-x,pz-z)<=Math.max(reach,.01)+.01,
+      "auto-walk ends within interaction reach: "+label);
+    pos=[px,pz];legs++};
+  for(const m of MISSIONS)for(const st of m.steps){
+    if(st.points)st.points.forEach(pt=>leg(pt[0],pt[1],st.type==="collect"?2.4:3,st.en));
+    else if(st.x!==undefined)leg(st.x,st.z,3.8,st.en)}
+  assert(legs>=70&&totalLen>700,"full auto-walk journey "+legs+" legs "+totalLen.toFixed(0)+"m");
+  // Harder age missions preserved: counts, timers, mechanics.
+  assert.strictEqual(MISSIONS.reduce((a,m)=>a+m.steps.length,0),38,"38 harder steps preserved");
+  assert.strictEqual(JSON.stringify(MISSIONS.flatMap(m=>m.steps).filter(s=>s.time).map(s=>s.time)),
+    "[80,90,100]","timed missions preserved");
+  // Guidance is one consistent story everywhere.
+  ["routeToTarget","guideRoute","ensureMissionPointsOpen","nearestFreeWithin",
+   "pathBestDist","pathStuckT","pathSide","passed=wpDist<1.7",
+   "Iterative depenetration with wall sliding","for(let iter=0;iter<3;iter++)",
+   "marker.visible=personStep","edgeIcon","helpCollect","helpRoute",
+   "t.collecting","t.checkpoint","return 'walk'","return 'clear'",
+   "setTapTarget(q.x,q.z,personStep?HELP_RANGE",
+   "hideDist=st&&st.points?(st.type==='collect'?2.4:3):HELP_RANGE",
+   // button text cannot clip
+   "width:114px;height:114px","width:98px;height:98px",
+   "flex:1 1 44%;min-height:44px;white-space:normal",
+   "max-height:44dvh;overflow:auto",
+   // mouth is a low thin smile, sign fits its backing
+   "tor(.145,.026,0xa34a3c,0,-.38,.62","never a moustache","top:49px",
+   "PlaneGeometry(8.9,1.34)","box(11.8,1.55,.55,0x00897b,0,7.05,0,arch)",
+   "x.roundRect(12,12,744,104,30)","measureText(label).width>596",
+   // gems: reconciled total, labelled reward, no double award
+   "S.diamonds=MISSIONS.slice(0,S.mission).reduce",
+   "🎁 ${t.reward} +${m.d}💎","completingMission",
+   "toast(`💎 ${T[lang].done} +${m.d} · ${T[lang].total} ${S.diamonds}`)",
+   // visual-shaped colliders, no invisible giant circles
+   "addBoxCollider(x,z,4.75,4.25,rot,10.5)","addCollider(x,z,.78*s,8.2*s)",
+   "addBoxCollider(x,z,2.65,1.55,rot,4.4,g)",
+   "addBoxCollider(x,z,bus?4.65:2.45,bus?1.65:1.25,rot",
+   "version:'5.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7))"].forEach(x=>assert(h.includes(x),"missing v5.2 "+x));
+  assert(!h.includes("addCollider(x,z,6.6,10.5)"),"house must not use invisible giant circle");
+  assert(!h.includes("addCollider(x,z,2.7*s,8.2*s)"),"tree canopy must not block walking");
+  assert(!h.includes("toast(T[lang].far+' · '"),"far Help must auto-walk, not contradict guidance");
+  assert(!h.includes("tor(.17,.038,0x8d3b2f,0,-.3,.6"),"thick high mouth (moustache) must be gone");
+  assert(!h.includes("PlaneGeometry(9.6,1.55)"),"welcome sign must fit its backing");
+  assert(!/diamonds\s*-=/.test(h),"diamonds are never subtracted");
+  console.log(`city-of-kindness v5.2 defect-fix tests OK: ${checked} open targets, `+
+    `${legs} auto-walk legs, ${totalLen.toFixed(0)}m clear route`);
+}
