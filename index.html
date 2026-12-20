@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v4.8</title>
+<title>עיר החסד — City of Kindness v4.9</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -65,7 +65,7 @@ h1{margin:4px 0 0;font-size:clamp(40px,8vw,68px);font-weight:950;letter-spacing:
 #quest b{font-size:15px}.card{padding:14px 10px;border-radius:26px}h1{font-size:36px}.sub{font-size:14px}.chips span{font-size:11px;padding:4px 9px}.mini{transform:scale(.72);transform-origin:top center;height:110px;margin:0 auto}.char{padding:7px 2px 7px;border-radius:18px}.char b{font-size:14px;margin-top:8px}
 #chars{gap:8px}#joy{width:106px;height:106px;bottom:16px;inset-inline-start:16px}
 #act{width:82px;height:82px;bottom:26px;inset-inline-end:16px}#enter{font-size:20px;padding:13px 34px}}
-#act.ready{outline:4px solid #ffd54f;transform:scale(1.06);box-shadow:0 0 0 6px rgba(255,213,79,.35),0 14px 34px rgba(0,0,0,.35)}
+#quest .steps{letter-spacing:2px;color:#8be9c5;font-weight:950}#quest .timer{color:#ffcc80;font-weight:950}#quest .choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#quest .choices button{padding:7px 10px;font-size:13px;background:linear-gradient(145deg,#ff8a3d,#ffb300);color:#4a2400;border-color:#fff3cf}#act.ready{outline:4px solid #ffd54f;transform:scale(1.06);box-shadow:0 0 0 6px rgba(255,213,79,.35),0 14px 34px rgba(0,0,0,.35)}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
 </head><body class="start-open"><canvas id="c"></canvas>
@@ -88,19 +88,62 @@ const CHARS=[
 {name:"תמר",en:"Tamar",shirt:0x8bc34a,pants:0x33691e,hair:"#8a5a24",skin:"#f7d7ae",girl:1,style:"bun",pack:0xff8a65,shoe:0x8bc34a},
 {name:"ליאן",en:"Lian",shirt:0xffd54f,pants:0xe65100,hair:"#a33b20",skin:"#e8b184",girl:1,style:"waves",pack:0x4fc3f7,shoe:0xff7043}];
 const MISSIONS=[
-{he:"ללוות סבתא במעבר החציה",en:"Help Grandma cross the street",x:4.2,z:6.8,d:5},
-{he:"סל אוכל לשכן",en:"Bring a food basket to a neighbor",x:-18,z:6,d:5},
-{he:"ארוחה למשפחה",en:"Deliver a meal to a family",x:-10,z:-20,d:6},
-{he:"להאכיל את החתול",en:"Feed the cat",x:20,z:-14,d:4},
-{he:"לשתול פרחים בגינה",en:"Plant flowers in the garden",x:6,z:-28,d:6},
-{he:"לעזור למורה לסחוב ספרים",en:"Help the teacher carry books",x:-26,z:-8,d:7},
-{he:"פינה יפה להורים",en:"Build a lovely corner for parents",x:14,z:27,d:10}];
-const NPCDEF=[["סבתא","Grandma",0x9c27b0],["שכן","Neighbor",0x607d8b],["אמא","Mom",0xff5c8a],["אורי","Ori",0xff9800],["גננת","Gardener",0x35c759],["מורה","Teacher",0x3f51b5],["אבא","Dad",0x795548]];
+{age:5,he:"ללוות סבתא במעבר החציה",en:"Help Grandma cross the street",x:4.2,z:6.8,d:5,steps:[{type:"escort",he:"גשו לסבתא ולחצו עזרה",en:"Go to Grandma and press Help",x:4.2,z:6.8}]},
+{age:5,he:"זר פרחים לאמא",en:"A flower bouquet for Mom",x:-12,z:18,d:6,steps:[
+{type:"collect",he:"אספו 3 פרחים זוהרים",en:"Collect 3 glowing flowers",points:[[6,16],[-6,20],[10,24]]},
+{type:"goto",he:"הביאו את הזר לאמא ולחצו עזרה",en:"Bring the bouquet to Mom and press Help",x:-12,z:18}]},
+{age:7,he:"סל אוכל לשכן",en:"Food basket for a neighbor",x:-18,z:6,d:8,steps:[
+{type:"goto",he:"קחו סל מהשוק",en:"Pick up a basket at the market",x:-24,z:-18},
+{type:"collect",he:"אספו לחם, פירות וחלב",en:"Collect bread, fruit and milk",points:[[-16,-10],[-14,-16],[-24,-6]]},
+{type:"goto",he:"מסרו את הסל לשכן",en:"Deliver the basket to the neighbor",x:-18,z:6}]},
+{age:7,he:"גינה נקייה ופורחת",en:"A clean, blooming garden",x:6,z:-28,d:9,steps:[
+{type:"collect",he:"אספו 4 בקבוקים מהגינה",en:"Collect 4 bottles from the garden",points:[[0,-24],[10,-24],[2,-34],[12,-32]]},
+{type:"choice",he:"לאן זורקים בקבוק פלסטיק?",en:"Where does a plastic bottle go?",x:6,z:-28,answer:1,choices:[{he:"🍌 פח אורגני",en:"🍌 Organic bin"},{he:"♻️ פח מחזור",en:"♻️ Recycling bin"},{he:"🌸 בערוגה",en:"🌸 In the flower bed"}]},
+{type:"goto",he:"שתלו פרחים עם הגננת",en:"Plant flowers with the gardener",x:6,z:-28}]},
+{age:9,he:"ארוחה חמה בזמן",en:"A warm meal on time",x:-10,z:-20,d:12,steps:[
+{type:"goto",he:"גשו למטבח וקחו מגש",en:"Go to the kitchen and take a tray",x:24,z:25},
+{type:"collect",he:"אספו 3 מנות מהמטבח",en:"Collect 3 dishes from the kitchen",points:[[18,26],[30,24],[24,30]]},
+{type:"timed",time:80,he:"עברו בנקודות והגיעו לפני שהאוכל מתקרר!",en:"Follow the checkpoints before the food gets cold!",points:[[12,8],[0,-4],[-10,-20]]}]},
+{age:9,he:"ספרי המורה בסדר הנכון",en:"The teacher's books in order",x:-26,z:-8,d:12,steps:[
+{type:"goto",he:"גשו למורה וזכרו את סדר הספרים",en:"Go to the teacher and remember the book order",x:-26,z:-8},
+{type:"sequence",he:"לחצו על הספרים באותו סדר",en:"Tap the books in the same order",x:-26,z:-8,sequence:["📕","📗","📘","📙"]},
+{type:"route",he:"חלקו ספרים ל־3 כיתות לפי הסדר",en:"Deliver books to 3 classrooms in order",points:[[-20,-2],[-28,4],[-18,12]]}]},
+{age:11,he:"שרשרת עזרה: החתול האבוד",en:"Help chain: the lost cat",x:20,z:-14,d:16,steps:[
+{type:"collect",he:"אספו 3 רמזים: קולר, צעצוע ועקבות",en:"Collect 3 clues: collar, toy and paw prints",points:[[14,-8],[24,-6],[14,-22]]},
+{type:"choice",he:"העקבות מובילות לאן?",en:"Where do the paw prints lead?",x:20,z:-14,answer:0,choices:[{he:"🌳 אל העץ",en:"🌳 To the tree"},{he:"🏠 אל הגג",en:"🏠 To the roof"},{he:"💧 אל המזרקה",en:"💧 To the fountain"}]},
+{type:"route",he:"עקבו אחרי המסלול בלי לדלג",en:"Follow the trail without skipping",points:[[27,-22],[18,-26],[20,-11]]},
+{type:"goto",he:"האכילו את החתול עם אורי",en:"Feed the cat with Ori",x:20,z:-14}]},
+{age:12,he:"ספרייה לכולם",en:"A library for everyone",x:-34,z:18,d:18,steps:[
+{type:"collect",he:"אספו 6 ספרי תרומה ברחבי העיר",en:"Collect 6 donated books around the city",points:[[-28,10],[-18,22],[-6,28],[8,20],[18,28],[-30,26]]},
+{type:"choice",he:"איך מסדרים את הספרים?",en:"How should the books be sorted?",x:-34,z:18,answer:2,choices:[{he:"🎲 באקראי",en:"🎲 Randomly"},{he:"🌈 רק לפי צבע",en:"🌈 Only by color"},{he:"🔤 לפי נושא וגיל",en:"🔤 By topic and age"}]},
+{type:"resource",he:"יש 20 אסימונים. מה התוכנית החכמה?",en:"You have 20 tokens. What is the smart plan?",x:-34,z:18,answer:1,choices:[{he:"🪑 כיסא זהב אחד (20)",en:"🪑 One golden chair (20)"},{he:"📚 מדפים 12 + פינת קריאה 8",en:"📚 Shelves 12 + reading corner 8"},{he:"🎈 בלונים 20",en:"🎈 Balloons for 20"}]},
+{type:"goto",he:"פתחו את הספרייה עם הספרנית",en:"Open the library with the librarian",x:-34,z:18}]},
+{age:13,he:"מטבח קהילתי",en:"Community kitchen",x:24,z:27,d:20,steps:[
+{type:"collect",he:"אספו 5 מצרכים מספקים שונים",en:"Collect 5 ingredients from different suppliers",points:[[34,8],[20,8],[12,18],[30,30],[16,32]]},
+{type:"choice",he:"איזה סל מאוזן ובריא?",en:"Which basket is balanced and healthy?",x:24,z:27,answer:0,choices:[{he:"🥗 ירקות, לחם וחלבון",en:"🥗 Vegetables, bread and protein"},{he:"🍬 רק ממתקים",en:"🍬 Only sweets"},{he:"🥤 רק שתייה מתוקה",en:"🥤 Only sweet drinks"}]},
+{type:"timed",time:90,he:"חלקו ארוחות ל־3 בתים לפני השקיעה",en:"Deliver meals to 3 homes before sunset",points:[[18,10],[6,2],[24,27]]}]},
+{age:15,he:"פרויקט הפארק",en:"The park project",x:34,z:-20,d:24,steps:[
+{type:"route",he:"בדקו 4 נקודות בפארק לפי הסדר",en:"Inspect 4 park spots in order",points:[[26,-26],[34,-30],[42,-22],[34,-14]]},
+{type:"collect",he:"אספו כלים וחומרים",en:"Collect tools and materials",points:[[28,-18],[38,-16],[30,-32],[40,-28]]},
+{type:"resource",he:"תקציב 30: מה יעזור להכי הרבה אנשים?",en:"Budget 30: what helps the most people?",x:34,z:-20,answer:2,choices:[{he:"🗿 פסל ענק (30)",en:"🗿 A giant statue (30)"},{he:"🎡 גלגל ענק (30)",en:"🎡 A Ferris wheel (30)"},{he:"🌳 צל 12 + ספסלים 10 + מים 8",en:"🌳 Shade 12 + benches 10 + water 8"}]},
+{type:"goto",he:"בנו את הפארק עם המאמן",en:"Build the park with the coach",x:34,z:-20}]},
+{age:16,he:"פסטיבל החסד",en:"Kindness festival",x:0,z:-38,d:28,steps:[
+{type:"route",he:"הזמינו מתנדבים מ־3 מקומות",en:"Invite volunteers from 3 places",points:[[-24,-28],[0,-24],[24,-28]]},
+{type:"sequence",he:"סדרו את לוח הפסטיבל",en:"Arrange the festival schedule",x:0,z:-38,sequence:["🎵","🎨","🍲","💃"]},
+{type:"choice",he:"איזה מסלול נגיש לכולם?",en:"Which route is accessible to everyone?",x:0,z:-38,answer:1,choices:[{he:"🪜 רק מדרגות תלולות",en:"🪜 Only steep stairs"},{he:"♿ רמפה רחבה וצל",en:"♿ A wide ramp with shade"},{he:"🪨 דרך אבנים",en:"🪨 Over the rocks"}]},
+{type:"timed",time:100,he:"הביאו ציוד ל־3 דוכנים בזמן",en:"Bring supplies to 3 stalls on time",points:[[-14,-34],[14,-34],[0,-38]]}]},
+{age:18,he:"פינה יפה להורים ולקהילה",en:"A lovely corner for parents and community",x:14,z:27,d:32,steps:[
+{type:"collect",he:"אספו 5 זיכרונות ותמונות מהשכנים",en:"Collect 5 memories and photos from neighbors",points:[[-20,24],[-6,34],[8,36],[24,30],[30,12]]},
+{type:"resource",he:"תקציב 40: תוכנית שמחזיקה שנים",en:"Budget 40: a plan that lasts for years",x:14,z:27,answer:0,choices:[{he:"🌳 עצים 16 + ספסלים 14 + תאורה 10",en:"🌳 Trees 16 + benches 14 + lights 10"},{he:"🎆 זיקוקים לערב אחד (40)",en:"🎆 Fireworks for one evening (40)"},{he:"🪧 שלט ענק בלבד (40)",en:"🪧 Only a giant sign (40)"}]},
+{type:"route",he:"הזמינו שכנים מ־3 רחובות",en:"Invite neighbors from 3 streets",points:[[-14,16],[0,24],[14,18]]},
+{type:"goto",he:"בנו וחנכו את הפינה עם אבא",en:"Build and open the corner with Dad",x:14,z:27}]}];
+const NPCDEF=[["סבתא","Grandma",0x9c27b0],["אמא","Mom",0xff5c8a],["שכן","Neighbor",0x607d8b],["גננת","Gardener",0x35c759],["דודה","Aunt",0xff7043],["מורה","Teacher",0x3f51b5],["אורי","Ori",0xff9800],["ספרנית","Librarian",0x5e35b1],["אופה","Baker",0x8d6e63],["מאמן","Coach",0x00897b],["ראש העיר","Mayor",0x3949ab],["אבא","Dad",0x795548]];
 let lang=localStorage.getItem('city-kindness-lang')||'he';
 let sel=+localStorage.getItem('city-kindness-char')||0;
-let S=JSON.parse(localStorage.getItem('city-kindness-v4')||'{"diamonds":0,"age":5,"mission":0}');
-const T={he:{title:"עיר החסד",sub:"גרפיקה בינלאומית תלת־ממדית · עולם פתוח של מעשים טובים",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛"},
-en:{title:"City of Kindness",sub:"International 3D graphics · An open world of good deeds",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛"}};
+let S=JSON.parse(localStorage.getItem('city-kindness-v4')||'{"diamonds":0,"age":5,"mission":0,"step":0,"gotList":[],"seq":0}');
+S.mission=Math.min(Math.max(0,S.mission|0),MISSIONS.length);S.step=Math.max(0,S.step|0);S.gotList=Array.isArray(S.gotList)?S.gotList:[];S.seq=Math.max(0,S.seq|0);if(MISSIONS[S.mission]){S.age=MISSIONS[S.mission].age;if(S.step>=MISSIONS[S.mission].steps.length)S.step=0}
+const T={he:{title:"עיר החסד",sub:"גרפיקה בינלאומית תלת־ממדית · עולם פתוח של מעשים טובים",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛",step:"שלב",ageMission:"משימה לגיל",collected:"נאספו",tryAgain:"לא נורא, נסו שוב — לא איבדתם יהלומים 💛",stepDone:"מעולה! לשלב הבא ⭐",timeUp:"הזמן נגמר, מתחילים את השלב מחדש בלי לאבד יהלומים 💛",follow:"עקבו אחרי הניצוצות ✨",choose:"בחרו תשובה 👇",sequence:"הסדר לזכור"},
+en:{title:"City of Kindness",sub:"International 3D graphics · An open world of good deeds",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛",step:"Step",ageMission:"Mission for age",collected:"Collected",tryAgain:"No worries, try again — no diamonds lost 💛",stepDone:"Great! Next step ⭐",timeUp:"Time is up — restart this step with no diamonds lost 💛",follow:"Follow the sparkles ✨",choose:"Choose an answer 👇",sequence:"Order to remember"}};
 function save(){localStorage.setItem('city-kindness-v4',JSON.stringify(S))}
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -165,14 +208,14 @@ let roadLevel=0;
 function road(w,d,x,z,rot=0){const lv=roadLevel++*.012,vert=d>w;
 const walk=box(vert?w+2.6:w,.07,vert?d:d+2.6,0xf7e3b0,x,.035+lv,z);walk.receiveShadow=true;walk.castShadow=false;
 const r=box(w,.07,d,0x7d93a8,x,.075+lv,z);r.rotation.y=rot;r.castShadow=false;
-[-1,1].forEach(s=>{const edge=box(vert?.38:w,.035,vert?d:.38,s<0?0xff8fab:0x35c4b5,
+[-1,1].forEach(s=>{const edge=box(vert?.38:w,.035,vert?d:.38,s<0?0xffd54f:0x35c4b5,
 vert?x+s*(w/2-.3):x,.125+lv,vert?z:z+s*(d/2-.3));edge.castShadow=false});
 for(let i=-4;i<=4;i++){const s=box(vert?.28:2.2,.03,vert?2.2:.28,0xfff8e1,vert?x:x+i*7,.13+lv,vert?z+i*7:z);s.castShadow=false}return r}
 road(130,9,0,0);road(9,130,0,0);road(110,8,0,-34);road(110,8,0,34);road(8,110,-34,0);road(8,110,34,0);
 // zebra crossing used by the Grandma escort sequence (x=9, across z=0 road)
 for(let i=0;i<7;i++){const stripe=box(3.4,.045,.58,0xffffff,9,.17,-3.6+i*1.2);stripe.castShadow=false}
-[-1,1].forEach(s=>{const kerb=box(3.8,.16,.42,s<0?0xff8fab:0x35c4b5,9,.16,s*5.05);kerb.castShadow=false});
-const plazaRim=new THREE.Mesh(new THREE.TorusGeometry(17,.2,10,72),M(0xff8fab,.6));
+[-1,1].forEach(s=>{const kerb=box(3.8,.16,.42,s<0?0xffd54f:0x35c4b5,9,.16,s*5.05);kerb.castShadow=false});
+const plazaRim=new THREE.Mesh(new THREE.TorusGeometry(17,.2,10,72),M(0xffd54f,.6));
 plazaRim.rotation.x=Math.PI/2;plazaRim.scale.z=.45;plazaRim.position.y=.23;plazaRim.receiveShadow=true;scene.add(plazaRim);
 const pendingSigns=[];
 // warm tiled spawn promenade: the foreground at spawn is never a grey road deck
@@ -185,7 +228,7 @@ x.fillStyle=['#ffd9a0','#fff0c9','#ffc9d6','#bdeee8'][(i+j+8)%4];x.fill();
 x.strokeStyle='rgba(217,169,79,.75)';x.lineWidth=3;x.stroke()}
 const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
 t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2.2,5);deck.material.map=t;deck.material.needsUpdate=true})();
-[-5.25,5.25].forEach((x,i)=>{const b=box(.55,.06,25,i?0x35c4b5:0xff8fab,x,.15,18.5);b.castShadow=false});
+[-5.25,5.25].forEach((x,i)=>{const b=box(.55,.06,25,i?0x35c4b5:0xffd54f,x,.15,18.5);b.castShadow=false});
 for(let i=0;i<9;i++){[-4.35,4.35].forEach((x,j)=>{const dot=cyl(.62,.62,.035,[0xff8fab,0x35c4b5,0xffd54f][(i+j)%3],x,.155,8.6+i*2.55,scene,22);dot.castShadow=false})}
 // flower beds + low hedges flanking the promenade: colourful foreground, no plain beige
 [-7.4,7.4].forEach((bx,side)=>{const bed=box(3.1,.34,24,0x5d4037,bx,.17,18.5);bed.castShadow=false;
@@ -206,7 +249,7 @@ welcomeSign.position.set(0,7.35,.34);welcomeSign.renderOrder=4;arch.add(welcomeS
 pendingSigns.push({mesh:welcomeSign,he:'ברוכים הבאים לעיר החסד',en:'Welcome to the City of Kindness',bg:'#00897b'});
 [-5.9,5.9].forEach(px=>addCollider(px,8.2,.8,8.6));registerFader(arch,0,8.2,6.6,8.6);
 // No bunting over the spawn promenade: foreground cones blocked the
-// welcome sign and the player in the arriving camera view (v4.8).
+// welcome sign and the player in the arriving camera view (v4.9).
 })();
 // fountain + heart gate
 (function fountain(){const g=new THREE.Group();scene.add(g);cyl(5.2,5.8,1,0xb0bec5,0,.5,0,g,28);
@@ -287,7 +330,7 @@ box(bus?8.4:2.6,1.1,bus?3.06:2.24,0xb3e5fc,bus?0:-.2,bus?2.75:2,0,g);
 [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(p=>{const w=cyl(.55,.55,.4,0x263238,p[0]*(bus?3.2:1.55),.55,p[1]*(bus?1.45:1.05),g,18);w.rotation.x=Math.PI/2});
 if(bus){box(6.5,1.25,.14,0xffffff,0,1.5,1.54,g);
 const sm=new THREE.Mesh(new THREE.PlaneGeometry(5.9,.98),new THREE.MeshBasicMaterial({map:signTexture("אוטובוס החסד","Kindness Bus",'#fb8c00'),transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));
-sm.position.set(0,1.45,1.66);sm.renderOrder=4;g.add(sm);signMeshes.push({mesh:sm,he:"אוטובוס החסד",en:"Kindness Bus",bg:'#fb8c00'})}addCollider(x,z,bus?5.2:2.8,bus?4:3,g)}
+sm.position.set(0,1.5,1.66);sm.renderOrder=4;g.add(sm);signMeshes.push({mesh:sm,he:"אוטובוס החסד",en:"Kindness Bus",bg:'#fb8c00'})}addCollider(x,z,bus?5.2:2.8,bus?4:3,g)}
 vehicle(28,3.2,0,0xff5252);vehicle(-30,-3.2,Math.PI,0x42a5f5);vehicle(3.2,-30,Math.PI/2,0xffca28,1);
 // visible world bounds: hedge + fence ring
 const WORLD_BOUND=60,PLAYER_BOUND=57.4;
@@ -322,22 +365,22 @@ s.material=new THREE.MeshBasicMaterial({color:0xfff59d,transparent:true,opacity:
 // group so its string and cones raycast-fade like trees/houses.
 for(let s=1;s<4;s++){const a=s*Math.PI/2+Math.PI/4,b=a+Math.PI/2,pts=[];
 const bg=new THREE.Group();scene.add(bg);
-const p0=new THREE.Vector3(Math.cos(a)*15.5,10.6,Math.sin(a)*15.5),p1=new THREE.Vector3(Math.cos(b)*15.5,10.6,Math.sin(b)*15.5);
-for(let i=0;i<=20;i++){const t=i/20,q=p0.clone().lerp(p1,t);q.y=10.6-Math.sin(t*Math.PI)*.9;pts.push(q)}
+const p0=new THREE.Vector3(Math.cos(a)*19,12.2,Math.sin(a)*19),p1=new THREE.Vector3(Math.cos(b)*19,12.2,Math.sin(b)*19);
+for(let i=0;i<=20;i++){const t=i/20,q=p0.clone().lerp(p1,t);q.y=12.2-Math.sin(t*Math.PI)*.9;pts.push(q)}
 const string=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.035,6),M(0xffffff,.5));
 string.castShadow=false;bg.add(string);
 for(let i=1;i<10;i++){const t=i/10,q=p0.clone().lerp(p1,t);
-const f=cone(.4,.82,[0xff4081,0xffeb3b,0x40c4ff,0x69f0ae][i%4],q.x,10.05-Math.sin(t*Math.PI)*.9,q.z,bg);
+const f=cone(.32,.68,[0xff4081,0xffeb3b,0x40c4ff,0x69f0ae][i%4],q.x,11.65-Math.sin(t*Math.PI)*.9,q.z,bg);
 f.rotation.x=Math.PI;f.castShadow=false}
 const mid=p0.clone().add(p1).multiplyScalar(.5);
-const bf=registerFader(bg,mid.x,mid.z,8.4,11);bf.points=pts.concat(pts.map(q=>new THREE.Vector3(q.x,q.y-.55,q.z)));bf.isBunting=true}
+const bf=registerFader(bg,mid.x,mid.z,10.5,13);bf.points=pts.concat(pts.map(q=>new THREE.Vector3(q.x,q.y-.55,q.z)));bf.isBunting=true}
 function labelSprite(text){const cv=document.createElement('canvas');cv.width=384;cv.height=96;const x=cv.getContext('2d');
 x.fillStyle='rgba(255,255,255,.94)';x.beginPath();x.roundRect(52,14,280,68,34);x.fill();
 x.fillStyle='#17324f';let fs=40;x.font='900 '+fs+'px Arial';
 while(x.measureText(text).width>248&&fs>20){fs-=2;x.font='900 '+fs+'px Arial'}
 x.textAlign='center';x.textBaseline='middle';x.fillText(text,192,50);
 const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
-const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,sizeAttenuation:false}));s.scale.set(.145,.036,1);s.renderOrder=1005;return s}
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:true,depthWrite:false,sizeAttenuation:false}));s.scale.set(.145,.036,1);s.renderOrder=20;return s}
 function makeKid(cfg,scale=1){const g=new THREE.Group();const skin=new THREE.Color(cfg.skin),hair=new THREE.Color(cfg.hair);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.54,.72,8,18),M(cfg.shirt,.65));body.position.y=1.22;body.castShadow=true;g.add(body);
 const stripe=new THREE.Mesh(new THREE.TorusGeometry(.53,.075,8,24),M(0xffffff,.55));stripe.position.y=1.28;stripe.rotation.x=Math.PI/2;stripe.scale.z=.72;g.add(stripe);
@@ -393,12 +436,12 @@ function characterBaseY(x,z,scale){return surfaceHeightAt(x,z)+.915*scale-.02}
 let player=makeKid(CHARS[sel],.82+S.age*.018);
 player.position.set(0,characterBaseY(0,13,.82+S.age*.018),13);scene.add(player);
 let playerBaseY=player.position.y;
-let playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.85;player.add(playerLabel);
+let playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.62;player.add(playerLabel);
 const npcs=MISSIONS.map((m,i)=>{const cfg={shirt:NPCDEF[i][2],pants:0x455a64,hair:i===0?'#e8eef2':'#4a2c14',skin:'#f2c79b',girl:i%2,style:i===0?'bun':i%2?'bob':'curly',pack:0x90a4ae,shoe:0xffffff};
 const npcScale=i===0?.92:1,g=makeKid(cfg,npcScale);
 const baseY=characterBaseY(m.x,m.z,npcScale);
 g.position.set(m.x,baseY,m.z);g.rotation.y=Math.atan2(-m.x,-m.z);scene.add(g);
-const lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);lab.position.y=3.55;g.add(lab);
+const lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);lab.position.y=3.38;g.add(lab);
 registerFader(g,m.x,m.z,1.25,3.7);
 return{g,lab,phase:i*1.7,baseY,fader:faders[faders.length-1]}});
 const marker=new THREE.Group();scene.add(marker);
@@ -409,38 +452,98 @@ x.beginPath();x.arc(96,96,86,0,7);x.fillStyle='#ff7043';x.fill();x.lineWidth=13;
 x.fillStyle='#ffffff';x.beginPath();if(x.roundRect)x.roundRect(82,30,28,78,14);else x.rect(82,30,28,78);x.fill();
 x.beginPath();x.arc(96,140,17,0,7);x.fill();
 const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
-const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,sizeAttenuation:false}));
-s.scale.set(.078,.078,1);s.position.y=.32;s.renderOrder=999;return s})();marker.add(bang);
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:true,depthWrite:false,sizeAttenuation:false}));
+s.scale.set(.078,.078,1);s.position.y=.32;s.renderOrder=21;return s})();marker.add(bang);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,.11,10,36),new THREE.MeshBasicMaterial({color:0xffd54f}));
 ring.rotation.x=Math.PI/2;ring.position.y=.12;scene.add(ring);
+const stepMarkers=new THREE.Group();scene.add(stepMarkers);let stepTimeLeft=null,questSig='';
 // UI
 function renderChars(){$('chars').innerHTML=CHARS.map((c,i)=>
 `<div class="char ${i===sel?'sel':''}" data-i="${i}"><div class="mini ${c.girl?'girl':''}" style="--hair:${c.hair}"><div class="mhead" style="background:${c.skin}"><div class="mhair"></div>${c.girl?'<div class="mbow">🎀</div>':''}<div class="meye l"></div><div class="meye r"></div><div class="mcheek l"></div><div class="mcheek r"></div><div class="msmile"></div></div><div class="mneck" style="background:${c.skin}"></div><div class="mbody" style="background:#${c.shirt.toString(16).padStart(6,'0')}"><div class="marm l" style="background:#${c.shirt.toString(16).padStart(6,'0')}"></div><div class="marm r" style="background:#${c.shirt.toString(16).padStart(6,'0')}"></div></div>${c.girl?`<div class="mskirt" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div>`:''}<div class="mlegs"><div class="mleg" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div><div class="mleg" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div></div></div><b>${lang==='he'?c.name:c.en}</b></div>`).join('');
 document.querySelectorAll('.char').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;localStorage.setItem('city-kindness-char',sel);
 const pos=player.position.clone(),rot=player.rotation.y;scene.remove(player);
 player=makeKid(CHARS[sel],.82+S.age*.018);player.position.copy(pos);player.rotation.y=rot;scene.add(player);
-playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.85;player.add(playerLabel);renderChars()})}
+playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.62;player.add(playerLabel);renderChars()})}
 function toast(msg){$('toast').textContent=msg;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2600)}
 function refresh(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=lang==='he'?'עיר החסד — City of Kindness v4.8':'City of Kindness v4.8';
+document.title=lang==='he'?'עיר החסד — City of Kindness v4.9':'City of Kindness v4.9';
 $('title').textContent=t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;$('enter').textContent=t.enter;$('hint').textContent=t.hint;
 $('logo').textContent='🌈 '+t.title;$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent=lang==='he'?'🌐 English':'🌐 עברית';
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent='🎂 '+S.age;
 signMeshes.forEach(s=>{s.mesh.material.map=signTexture(s.he,s.en,s.bg||'#e91e63');s.mesh.material.needsUpdate=true});
-npcs.forEach((n,i)=>{const old=n.lab;n.g.remove(old);n.lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);n.lab.position.y=3.55;n.g.add(n.lab)});
-player.remove(playerLabel);playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.85;player.add(playerLabel);
-renderChars();updateQuest()}
-const HELP_RANGE=3.4; // centre-to-centre; bodies are ~0.65m radius each
-function missionTarget(m){const n=npcs[S.mission];return n?{x:n.g.position.x,z:n.g.position.z}:m}
+npcs.forEach((n,i)=>{const old=n.lab;n.g.remove(old);n.lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);n.lab.position.y=3.38;n.g.add(n.lab)});
+player.remove(playerLabel);playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.62;player.add(playerLabel);
+renderChars();questSig='';buildStepMarkers();updateQuest()}
+const HELP_RANGE=3.8; // centre-to-centre in world units; bodies are ~0.65 radius each
+const METERS_PER_UNIT=.6; // character height ~3 units, so display metres at this scale
+function currentStep(){const m=MISSIONS[S.mission];return m?m.steps[Math.min(S.step,m.steps.length-1)]:null}
+function stepPoints(st){return st&&st.points?st.points:[]}
+function nextPointIndex(st){if(!st||!st.points)return -1;
+if(st.type==='collect'){for(let i=0;i<st.points.length;i++)if(!S.gotList.includes(i))return i;return -1}
+return Math.min(S.gotList.length,st.points.length-1)}
+function missionTarget(m){const st=currentStep();
+if(st&&st.points&&st.points.length){const i=nextPointIndex(st);if(i>=0)return{x:st.points[i][0],z:st.points[i][1]}}
+// Person steps track the NPC's actual position (Grandma moves during the
+// escort), never a stale fixed coordinate.
+const n=npcs[S.mission];
+if(n&&st&&['goto','escort','choice','resource','sequence'].includes(st.type))return{x:n.g.position.x,z:n.g.position.z};
+if(st&&st.x!==undefined)return{x:st.x,z:st.z};
+return n?{x:n.g.position.x,z:n.g.position.z}:m}
 function missionDistance(m){const q=missionTarget(m);return Math.hypot(player.position.x-q.x,player.position.z-q.z)}
-function formatDistance(d){return (d<10?d.toFixed(1):Math.round(d))+'m'}
+function formatDistance(d){const meters=d*METERS_PER_UNIT;return (meters<10?meters.toFixed(1):Math.round(meters))+'m'}
+function buildStepMarkers(){while(stepMarkers.children.length)stepMarkers.remove(stepMarkers.children[0]);
+const st=currentStep();if(!st||!st.points)return;
+st.points.forEach((pt,i)=>{const done=st.type==='collect'?S.gotList.includes(i):i<S.gotList.length;
+if(done)return;const next=i===nextPointIndex(st);
+const g=new THREE.Group();g.position.set(pt[0],0,pt[1]);
+const orb=sph(next?.55:.38,next?0xffd54f:0x69f0ae,0,1.55,0,g);
+orb.material=new THREE.MeshBasicMaterial({color:next?0xffd54f:0x69f0ae});orb.castShadow=false;
+const halo=new THREE.Mesh(new THREE.TorusGeometry(next?1.25:.9,.09,8,32),new THREE.MeshBasicMaterial({color:next?0xff8a3d:0x00bcd4}));
+halo.rotation.x=Math.PI/2;halo.position.y=.18;g.add(halo);g.userData.phase=i*1.3;stepMarkers.add(g)})}
+function resetStepProgress(){S.gotList=[];S.seq=0;const st=currentStep();stepTimeLeft=st&&st.time?st.time:null;buildStepMarkers();save()}
+function advanceStep(){const m=MISSIONS[S.mission];if(!m)return;
+if(S.step>=m.steps.length-1){completeMission(m);return}
+S.step++;resetStepProgress();toast(T[lang].stepDone);questSig='';updateQuest()}
+window.__missionChoice=function(i){const st=currentStep();if(!st)return;
+if(st.type==='sequence'){if(st.sequence[S.seq]===st.sequence[i]&&i===S.seq){S.seq++;save();
+if(S.seq>=st.sequence.length){advanceStep();return}toast('⭐ '+S.seq+'/'+st.sequence.length)}
+else{S.seq=0;save();toast(T[lang].tryAgain)}questSig='';updateQuest();return}
+if(st.type==='choice'||st.type==='resource'){
+if(i===st.answer)advanceStep();else toast(T[lang].tryAgain)}}
+function updateMissionPlay(dt,t){const st=currentStep();if(!st||escort||document.body.classList.contains('start-open'))return;
+stepMarkers.children.forEach(g=>{g.position.y=Math.sin(t*3+g.userData.phase)*.18;g.rotation.y+=dt*1.6});
+if(st.time){if(stepTimeLeft===null)stepTimeLeft=st.time;stepTimeLeft-=dt;
+if(stepTimeLeft<=0){resetStepProgress();toast(T[lang].timeUp);questSig='';updateQuest();return}}
+if(st.points&&st.points.length){const i=nextPointIndex(st);if(i<0)return;
+const pt=st.points[i],d=Math.hypot(player.position.x-pt[0],player.position.z-pt[1]);
+const radius=st.type==='collect'?2.4:3;
+if(d<=radius){if(st.type==='collect'){if(!S.gotList.includes(i))S.gotList.push(i)}
+else if(S.gotList.length===i)S.gotList.push(i);
+save();buildStepMarkers();if(window.__cheer)__cheer();
+toast('✨ '+S.gotList.length+'/'+st.points.length);questSig='';
+if(S.gotList.length>=st.points.length)advanceStep();else updateQuest()}}}
 function updateQuest(){const t=T[lang],m=MISSIONS[S.mission];
-if(!m){$('quest').innerHTML=`<b>🏆 ${t.all}</b>`;marker.visible=ring.visible=false;return}
-const d=missionDistance(m),q=missionTarget(m);
-const stage=typeof escort!=='undefined'&&escort?(escort.phase==='greet'?t.greet:escort.phase==='walk'?t.crossing:t.thanks):(d<=HELP_RANGE?t.ready:'');
-$('quest').innerHTML=`<b>💛 ${t.quest}</b><br>${lang==='he'?m.he:m.en}<br><span class="dist">${formatDistance(d)}</span> · 💎 ${m.d}${stage?'<br>'+stage:''}`;
-$('act').classList.toggle('ready',d<=HELP_RANGE&&!escort);
-marker.visible=ring.visible=true;marker.position.set(q.x,5.55+Math.sin(performance.now()/300)*.18,q.z);ring.position.set(q.x,.12,q.z)}
+if(!m){$('quest').innerHTML=`<b>🏆 ${t.all}</b>`;marker.visible=ring.visible=false;stepMarkers.visible=false;$('act').style.display='none';return}
+const st=currentStep(),d=missionDistance(m),q=missionTarget(m);
+const escortStage=typeof escort!=='undefined'&&escort?(escort.phase==='greet'?t.greet:escort.phase==='walk'?t.crossing:t.thanks):'';
+const near=d<=HELP_RANGE;
+let extra='';
+if(st.points)extra+=`<br>✨ ${t.collected}: <b>${S.gotList.length}/${st.points.length}</b>`;
+if(st.time)extra+=`<br><span class="timer">⏱️ ${Math.max(0,Math.ceil(stepTimeLeft===null?st.time:stepTimeLeft))}s</span>`;
+if(st.type==='sequence')extra+=`<br>${t.sequence}: ${st.sequence.join(' ')}<br>⭐ ${S.seq}/${st.sequence.length}`;
+const canChoose=near&&(st.type==='choice'||st.type==='resource'||st.type==='sequence');
+if(canChoose){const opts=st.type==='sequence'?st.sequence.map(x=>({he:x,en:x})):st.choices;
+extra+=`<br>${t.choose}<div class="choices">`+opts.map((c,i)=>`<button onclick="window.__missionChoice(${i})">${lang==='he'?c.he:c.en}</button>`).join('')+'</div>'}
+else if(st.type==='collect'||st.type==='route'||st.type==='timed')extra+=`<br>${t.follow}`;
+else if(near&&!escortStage)extra+=`<br>${t.ready}`;
+const dots=m.steps.map((_,i)=>i<S.step?'●':i===S.step?'◉':'○').join(' ');
+const sig=[lang,S.mission,S.step,S.gotList.join(','),S.seq,canChoose,Math.ceil(stepTimeLeft||0),escortStage,near,d.toFixed(1)].join('|');
+if(sig!==questSig){questSig=sig;
+$('quest').innerHTML=`<b>💛 ${t.quest} · 🎂 ${m.age}</b><br>${lang==='he'?m.he:m.en}<br><span class="steps">${dots}</span> ${t.step} ${S.step+1}/${m.steps.length}<br>${lang==='he'?st.he:st.en}<br><span class="dist">${formatDistance(d)}</span> · 💎 ${m.d}${escortStage?'<br>'+escortStage:''}${extra}`}
+const act=$('act');act.classList.toggle('ready',near&&!escort&&(st.type==='goto'||st.type==='escort'));
+act.disabled=!!escort;act.style.opacity=escort?.45:1;act.style.display='';
+stepMarkers.visible=true;
+marker.visible=ring.visible=true;marker.position.set(q.x,4.85+Math.sin(performance.now()/300)*.18,q.z);ring.position.set(q.x,.12,q.z)}
 function resetJoystick(){joyId=null;joyVec={x:0,y:0};const st=$('stick');
 if(st){st.style.transition='transform .14s ease-out';st.style.transform='translate(-50%,-50%)'}}
 function clearMovement(){target=null;vel.set(0,0,0);resetJoystick()}
@@ -452,30 +555,45 @@ $('enter').onclick=()=>{clearMovement();$('start').style.display='none';document
 document.querySelectorAll('.hud,#start').forEach(el=>{['pointerdown','pointerup','pointercancel'].forEach(ev=>
 el.addEventListener(ev,e=>e.stopPropagation()))});
 let escort=null;
-function completeMission(m){const q=missionTarget(m);
-S.diamonds+=m.d;S.mission++;if(S.mission%2===0&&S.age<18)S.age++;
-player.scale.setScalar(.82+S.age*.018);save();if(window.__cheer)__cheer();toast(`💎 ${T[lang].done} ${m.d}`);refresh();
+function completeMission(m){const n=npcs[S.mission],q=n?{x:n.g.position.x,z:n.g.position.z}:m;
+S.diamonds+=m.d;S.mission++;S.step=0;S.gotList=[];S.seq=0;stepTimeLeft=null;
+if(MISSIONS[S.mission])S.age=MISSIONS[S.mission].age;
+player.scale.setScalar(.82+S.age*.018);save();buildStepMarkers();questSig='';
+if(window.__cheer)__cheer();toast(`💎 ${T[lang].done} ${m.d}`);refresh();
 for(let i=0;i<24;i++){const h=sph(.16,[0xff4081,0xffd54f,0x69f0ae][i%3],q.x+(Math.random()-.5)*3,2+Math.random()*2,q.z+(Math.random()-.5)*3);
 h.material=new THREE.MeshBasicMaterial({color:h.material.color});setTimeout(()=>scene.remove(h),1400)}}
 function startEscort(m){clearMovement();
-escort={phase:'greet',t:0,seg:0,path:[[4.2,6.8],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]]};
+escort={phase:'greet',t:0,seg:0,lastDist:1e9,stuckT:0,path:[[4.2,6.8],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]]};
 toast(T[lang].greet);updateQuest()}
-function doHelp(){const m=MISSIONS[S.mission];if(!m||escort)return;
-if(missionDistance(m)>HELP_RANGE){toast(T[lang].far);return}
-if(S.mission===0){startEscort(m);return}
-completeMission(m)}
+let lastHelpAt=0;
+function doHelp(){const now=performance.now();
+if(now-lastHelpAt<450)return false; // pointerdown+click / double-tap = one help
+const m=MISSIONS[S.mission],st=currentStep();if(!m||!st||escort)return false;
+if(missionDistance(m)>HELP_RANGE){toast(T[lang].far+' · '+formatDistance(missionDistance(m)));return false}
+lastHelpAt=now;
+if(st.type==='escort'){startEscort(m);return true}
+if(st.type==='goto'){advanceStep();return true}
+if(st.type==='choice'||st.type==='resource'||st.type==='sequence'){toast(T[lang].choose);questSig='';updateQuest();return true}
+toast(T[lang].follow);return false}
 function updateEscort(dt,t){if(!escort)return;const m=MISSIONS[0],n=npcs[0];escort.t+=dt;
 const face=(o,x,z)=>o.rotation.y=Math.atan2(x-o.position.x,z-o.position.z);
 if(escort.phase==='greet'){face(player,n.g.position.x,n.g.position.z);face(n.g,player.position.x,player.position.z);
 const nl=n.g.userData.limbs;nl.ar.rotation.z=-2.4+Math.sin(t*10)*.35;nl.ar.rotation.x=0;
 if(escort.t>1.25){escort.phase='walk';escort.t=0;toast(T[lang].crossing);updateQuest()}return}
-if(escort.phase==='walk'){const target=escort.path[escort.seg+1];
+if(escort.phase==='walk'){let target=escort.path[escort.seg+1];
 if(!target){escort.phase='thanks';escort.t=0;toast(T[lang].thanks);updateQuest();return}
-const dx=target[0]-n.g.position.x,dz=target[1]-n.g.position.z,d=Math.hypot(dx,dz),step=Math.min(d,dt*1.55);
-n.g.position.x+=dx/d*step;n.g.position.z+=dz/d*step;
+let dx=target[0]-n.g.position.x,dz=target[1]-n.g.position.z,d=Math.hypot(dx,dz);
+// Stall watchdog: if progress stops (collision/tab hitch), nudge onward.
+if(d<escort.lastDist-.01){escort.lastDist=d;escort.stuckT=0}else escort.stuckT+=dt;
+if(escort.stuckT>2&&d<1.6){escort.seg++;escort.stuckT=0;escort.lastDist=1e9;
+target=escort.path[escort.seg+1];if(!target){escort.phase='thanks';escort.t=0;updateQuest();return}
+dx=target[0]-n.g.position.x;dz=target[1]-n.g.position.z;d=Math.hypot(dx,dz)}
+const step=Math.min(d,dt*1.55),ux=d>.001?dx/d:0,uz=d>.001?dz/d:0;
+n.g.position.x+=ux*step;n.g.position.z+=uz*step;
 n.baseY=characterBaseY(n.g.position.x,n.g.position.z,n.g.scale.x);
 n.g.position.y=n.baseY+Math.abs(Math.sin(t*7))*.07;face(n.g,target[0],target[1]);
-const px=target[0]-1.25,pz=n.g.position.z+.25;
+// Player walks beside Grandma (1.5 units away: no character overlap).
+const px=n.g.position.x+uz*1.5,pz=n.g.position.z-ux*1.5;
 player.position.x+=(px-player.position.x)*Math.min(1,dt*3.2);
 player.position.z+=(pz-player.position.z)*Math.min(1,dt*3.2);
 playerBaseY=characterBaseY(player.position.x,player.position.z,player.scale.x);
@@ -484,14 +602,20 @@ const sw=Math.sin(t*7)*.65,L=player.userData.limbs,nl=n.g.userData.limbs;
 L.al.rotation.x=sw;L.ar.rotation.x=-.55;L.ll.rotation.x=-sw;L.lr.rotation.x=sw;
 nl.al.rotation.x=-sw*.7;nl.ar.rotation.x=.55;nl.ll.rotation.x=sw*.7;nl.lr.rotation.x=-sw*.7;
 vel.set(0,0,0);
-if(d<.12)escort.seg++;
-if(escort.seg>=escort.path.length-1){escort.phase='thanks';escort.t=0;toast(T[lang].thanks);updateQuest()}
+// Arrive at each waypoint before advancing; finish only at the final
+// point, after actually crossing the road (z<-4.5).
+if(d<=Math.max(.12,step)){n.g.position.x=target[0];n.g.position.z=target[1];
+escort.seg++;escort.lastDist=1e9;escort.stuckT=0}
+if(escort.seg>=escort.path.length-1&&n.g.position.z<-4.5){
+escort.phase='thanks';escort.t=0;toast(T[lang].thanks);updateQuest()}
 return}
 if(escort.phase==='thanks'){face(player,n.g.position.x,n.g.position.z);face(n.g,player.position.x,player.position.z);
 const nl=n.g.userData.limbs;nl.al.rotation.z=2.4;nl.ar.rotation.z=-2.4+Math.sin(t*10)*.3;
-if(escort.t>1.5){escort=null;completeMission(m)}}
+if(escort.t>1.5){escort=null;advanceStep()}}
 }
-$('act').onclick=()=>{clearMovement();doHelp()};addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyE')doHelp()});
+const helpTap=e=>{e.preventDefault();e.stopPropagation();if(doHelp())clearMovement()};
+$('act').addEventListener('pointerdown',helpTap);$('act').addEventListener('click',helpTap);
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyE'){if(doHelp())clearMovement()}});
 // movement: keys, joystick, click-to-move, camera drag
 const keys={},vel=new THREE.Vector3();let target=null,targetAge=0,camYaw=0,camPitch=.40,joyVec={x:0,y:0};camera.position.set(0,10.6,31.5);camera.lookAt(0,1.8,10.4);
 addEventListener('keydown',e=>keys[e.code]=1);addEventListener('keyup',e=>keys[e.code]=0);
@@ -549,6 +673,12 @@ if(px<pz)lx=(lx<0?-ew:ew);else lz=(lz<0?-ed:ed);
 player.position.x=c.x+cs*lx+sn*lz;player.position.z=c.z-sn*lx+cs*lz}continue}
 const d=Math.hypot(dx,dz),min=c.r+.68;
 if(d<min&&d>.001){player.position.x=c.x+dx/d*min;player.position.z=c.z+dz/d*min}}
+// Characters never overlap: keep a body-width gap from every NPC
+// (escort side-walking already maintains 1.5 from Grandma).
+if(!escort)for(const n of npcs){const dx=player.position.x-n.g.position.x,dz=player.position.z-n.g.position.z;
+const d=Math.hypot(dx,dz),min=1.35;
+if(d<min){const ux=d>.01?dx/d:1,uz=d>.01?dz/d:0;
+player.position.x=n.g.position.x+ux*min;player.position.z=n.g.position.z+uz*min}}
 const hitBound=Math.abs(player.position.x)>PLAYER_BOUND||Math.abs(player.position.z)>PLAYER_BOUND;
 player.position.x=THREE.MathUtils.clamp(player.position.x,-PLAYER_BOUND,PLAYER_BOUND);
 player.position.z=THREE.MathUtils.clamp(player.position.z,-PLAYER_BOUND,PLAYER_BOUND);
@@ -556,7 +686,7 @@ if(hitBound&&(vel.x||vel.z)){if(Math.abs(player.position.x)>=PLAYER_BOUND)vel.x=
 if(Math.abs(player.position.z)>=PLAYER_BOUND)vel.z=0;target=null;
 if(t-(animate.edgeT||-9)>4){animate.edgeT=t;toast(T[lang].edge)}}
 if(joyId===null&&(joyVec.x||joyVec.y))resetJoystick();
-updateEscort(dt,t);
+updateEscort(dt,t);updateMissionPlay(dt,t);
 const moving=!escort&&vel.length()>.6;
 if(moving){walkT+=dt*vel.length()*1.55;player.rotation.y=Math.atan2(vel.x,vel.z)}
 const L=player.userData.limbs,sw=moving?Math.sin(walkT)*.75:Math.sin(t*2)*.06;
@@ -636,10 +766,11 @@ let pointBlock=false;
 if(f.points){for(const pt of f.points){const vx=pt.x-head.x,vy=pt.y-head.y,vz=pt.z-head.z;
 const uu=(vx*_ab.x+vy*_ab.y+vz*_ab.z)/_len2;
 if(uu>.02&&uu<1.08){const qx=head.x+_ab.x*uu-pt.x,qy=head.y+_ab.y*uu-pt.y,qz=head.z+_ab.z*uu-pt.z;
-if(qx*qx+qy*qy+qz*qz<1.7){pointBlock=true;break}}
+if(qx*qx+qy*qy+qz*qz<2.6){pointBlock=true;break}}
 const pd=camera.position.distanceTo(pt);
 if(pd<camHeadDist){const pr=pt.clone().project(camera);
-if(pr.z<1&&pr.z>-1&&Math.hypot(pr.x-playerNDC.x,(pr.y-playerNDC.y)*.8)<.42){pointBlock=true;break}}}}
+if(pr.z<1&&pr.z>-1&&Math.hypot(pr.x-playerNDC.x,(pr.y-playerNDC.y)*.8)<.68){pointBlock=true;break}
+if(f.isBunting&&pr.z<1&&pr.z>-1&&pr.y>.55&&Math.abs(pr.x)<1.05){pointBlock=true;break}}}}
 const blocking=pointBlock||rayBlock||(uRaw>-.02&&uRaw<1.3&&(px*px+py*py+pz*pz)<radius*radius)||nearCam||screenBlock;
 const goal=blocking?0:1;
 // Snap most of the way immediately so a canopy/cone never stays opaque
@@ -684,10 +815,10 @@ $('edgeDist').textContent=formatDistance(d);
 $('edgeArrow').style.transform='rotate('+(Math.atan2(ey-innerHeight/2,ex-innerWidth/2)*180/Math.PI).toFixed(0)+'deg)'}
 else em.style.display='none'}}
 renderer.render(scene,camera)}
-window.__cityDebug={version:'4.8',camera,scene,faders,colliders,
+window.__cityDebug={version:'4.9',camera,scene,faders,colliders,
 player:()=>player,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 // Final collect: groups registered before all meshes were added
 // (bench, fountain jets/drops) must fade/raycast as a whole.
-faders.forEach(collectFader);
+faders.forEach(collectFader);buildStepMarkers();
 animate();
 </script></body></html>
