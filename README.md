@@ -1,6 +1,6 @@
-# עיר החסד — City of Kindness v4.1
+# עיר החסד — City of Kindness v4.2
 
-Real-time 3D Three.js open-world kindness game: detailed houses/shops, fountain, market, bus, rainbow, castle, selectable cute child characters (8), NPCs, missions, diamonds, age growth, Hebrew/English toggle, WASD/joystick/click-to-move, camera drag, shadows and mobile layout.
+Real-time 3D Three.js open-world kindness game: detailed houses/shops, fountain, market, bus, rainbow, castle, 8 redesigned cute childlike characters with big expressive eyes, rosy cheeks, varied hairstyles, outfits, backpacks and accessories, NPCs, missions, diamonds, age growth, Hebrew/English toggle, WASD/joystick/click-to-move, camera drag, shadows and mobile layout.
 
 No violence, no religious markers, no free chat. Previous 2.5D version preserved at `/2d` (`index-2d.html`).
 
