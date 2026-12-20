@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v6.0</title>
+<title>עיר החסד — City of Kindness v6.1</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -13,8 +13,13 @@
 button{font:inherit;font-weight:900;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:9px 16px;background:linear-gradient(160deg,rgba(13,38,76,.9),rgba(23,50,79,.8));color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(8,30,60,.32);transition:transform .15s,filter .15s}
 button:hover{transform:translateY(-1px);filter:brightness(1.12)}
 body.start-open .hud{display:none!important}
-#quest{top:calc(64px + env(safe-area-inset-top));inset-inline-start:10px;max-width:min(340px,76vw);max-height:44dvh;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;background:linear-gradient(165deg,rgba(13,38,76,.92),rgba(21,74,110,.86));backdrop-filter:blur(12px);border:1px solid rgba(255,217,102,.55);border-radius:22px;padding:14px 18px;box-shadow:0 16px 40px rgba(8,30,60,.4);line-height:1.45}
-#quest b{font-size:19px;color:#ffe9a8}#quest .dist{color:#ffd54f;font-weight:900;font-size:20px}
+#quest{top:calc(58px + env(safe-area-inset-top));inset-inline-start:8px;width:min(212px,54vw);max-height:38dvh;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;background:linear-gradient(165deg,rgba(13,38,76,.88),rgba(21,74,110,.8));backdrop-filter:blur(10px);border:1px solid rgba(255,217,102,.55);border-radius:16px;padding:8px 11px;box-shadow:0 10px 26px rgba(8,30,60,.35);line-height:1.32;font-size:13px;cursor:pointer}
+#quest.expanded{width:min(300px,78vw)}
+#quest .qhead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#quest .qtoggle{flex:0 0 auto;width:26px;height:26px;padding:0;border-radius:50%;font-size:14px;line-height:1}
+#quest.collapsed .qbody{display:none}
+#quest .collectWhat{display:inline-block;background:rgba(255,213,79,.22);border:1px solid rgba(255,213,79,.65);border-radius:999px;padding:2px 8px;font-weight:950;color:#ffe9a8}
+#quest b{font-size:14px;color:#ffe9a8}#quest .dist{color:#ffd54f;font-weight:900;font-size:15px}
 #arrow{bottom:168px;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffe082,#ffb300 60%,#ff8a3d);border:3px solid #fff3cf;box-shadow:0 14px 34px rgba(255,143,0,.5);display:flex;align-items:center;justify-content:center;pointer-events:none}
 #arrow span{display:block;font-size:30px;line-height:1;color:#5b2c00;transition:transform .12s linear}
 #toast{unicode-bidi:plaintext;bottom:122px;left:50%;transform:translateX(-50%);max-width:min(92vw,560px);background:linear-gradient(135deg,#0d2a52,#155e8a);border:1px solid #ffd54f;color:#fff;border-radius:24px;padding:11px 22px;font-weight:900;opacity:0;transition:.3s;pointer-events:none;white-space:normal;text-align:center;line-height:1.35;box-shadow:0 14px 34px rgba(0,0,0,.35)}
@@ -57,12 +62,12 @@ h1{margin:2px 0 0;font-size:clamp(38px,6.5vw,56px);font-weight:950;letter-spacin
 #startLang{position:absolute;top:16px;inset-inline-end:16px;z-index:2}
 #enter{max-width:100%;white-space:normal;overflow-wrap:anywhere;background:linear-gradient(145deg,#35c759,#0f9d58);color:#fff;font-size:24px;padding:15px 42px;border:3px solid #d9ffe4;box-shadow:0 18px 42px rgba(15,157,88,.45)}
 #hint{margin-top:13px;color:#33506e;font-weight:800}
-@media(max-width:560px){#top{top:calc(6px + env(safe-area-inset-top));inset-inline:6px;gap:5px;row-gap:5px;max-width:calc(100vw - 12px);flex-wrap:wrap}#logo{order:1;flex:1 1 55%;max-width:none;text-align:center;font-size:15px;white-space:nowrap;overflow:visible;text-overflow:clip}#charBtn{order:2}#diam{order:3}#age{order:4}#langBtn{order:5;margin-inline-start:auto}#camBtn{order:6}#resetBtn{order:7}.pill,button{padding:6px 9px;font-size:12px}
-#arrow{bottom:148px;width:48px;height:48px}#arrow span{font-size:24px}#quest{top:calc(104px + env(safe-area-inset-top));inset-inline-start:6px;max-width:min(248px,64vw);padding:9px 12px;border-radius:16px;font-size:13px}
-#quest b{font-size:15px}.card{padding:14px 10px;border-radius:26px}h1{font-size:36px}.sub{font-size:14px}.chips span{font-size:11px;padding:4px 9px}.mini{transform:scale(.64);transform-origin:top center;height:106px;margin:2px auto 0}.char img.thumb{height:106px}.char{padding:7px 2px 7px;border-radius:18px}.char b{font-size:14px;margin-top:8px}
+@media(max-width:560px){#top{top:calc(6px + env(safe-area-inset-top));inset-inline:6px;gap:5px;row-gap:5px;max-width:calc(100vw - 12px);flex-wrap:wrap}#logo{order:1;flex:1 1 55%;max-width:none;text-align:center;font-size:15px;white-space:nowrap;overflow:visible;text-overflow:clip}#charBtn{order:2}#diam{order:3}#age{order:4}#langBtn{order:5;margin-inline-start:auto}#camBtn{order:6}#soundBtn{order:7}#resetBtn{order:8}.pill,button{padding:6px 9px;font-size:12px}
+#arrow{bottom:148px;width:48px;height:48px}#arrow span{font-size:24px}#quest{top:calc(96px + env(safe-area-inset-top));inset-inline-start:6px;width:min(176px,50vw);padding:7px 9px;border-radius:14px;font-size:12px}#quest.expanded{width:min(264px,76vw)}#logo{display:none}
+#quest b{font-size:13px}.card{padding:14px 10px;border-radius:26px}h1{font-size:36px}.sub{font-size:14px}.chips span{font-size:11px;padding:4px 9px}.mini{transform:scale(.64);transform-origin:top center;height:106px;margin:2px auto 0}.char img.thumb{height:106px}.char{padding:7px 2px 7px;border-radius:18px}.char b{font-size:14px;margin-top:8px}
 #chars{gap:6px}.card{max-height:calc(100dvh - 12px)}#start{padding:6px}#joy{width:106px;height:106px;bottom:16px;inset-inline-start:16px}
 #act{width:98px;height:98px;bottom:22px;inset-inline-end:14px;font-size:14px;padding:10px}#enter{font-size:20px;padding:13px 34px}}
-#quest .steps{letter-spacing:2px;color:#8be9c5;font-weight:950}#quest .timer{color:#ffcc80;font-weight:950}#quest .choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#quest .choices button{flex:1 1 44%;min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:8px 10px;font-size:13px;background:linear-gradient(145deg,#ff8a3d,#ffb300);color:#4a2400;border-color:#fff3cf}#crossing{top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;display:none;flex-direction:column;gap:6px;align-items:center;background:linear-gradient(160deg,rgba(13,38,76,.92),rgba(21,74,110,.88));border:2px solid #ffd54f;border-radius:20px;padding:10px 18px;font-weight:950;text-align:center;max-width:min(92vw,440px);box-shadow:0 16px 40px rgba(8,30,60,.4)}
+#quest .steps{letter-spacing:2px;color:#8be9c5;font-weight:950}#quest .timer{color:#ffcc80;font-weight:950}#quest .choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#quest .choices button{flex:1 1 44%;min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:8px 10px;font-size:13px;background:linear-gradient(145deg,#ff8a3d,#ffb300);color:#4a2400;border-color:#fff3cf}#crossing{top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;display:none;flex-direction:column;gap:6px;align-items:center;background:linear-gradient(160deg,rgba(13,38,76,.92),rgba(21,74,110,.88));border:2px solid #ffd54f;border-radius:20px;padding:10px 18px;font-weight:950;text-align:center;max-width:min(92vw,440px);box-shadow:0 16px 40px rgba(8,30,60,.4)}
 #crossBar{width:min(72vw,320px);height:12px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}#crossFill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#35c759,#ffd54f);transition:width .25s}
 #act{white-space:normal;overflow-wrap:anywhere;line-height:1.18;padding:12px;font-size:16px}
 @media(max-height:720px){h1{font-size:34px}.card{padding:12px 14px}.mini{transform:scale(.78);transform-origin:top center;height:128px}#chars{margin:8px 0;gap:8px}.char{padding-top:12px}#enter{font-size:20px;padding:11px 30px}}
@@ -72,7 +77,7 @@ h1{margin:2px 0 0;font-size:clamp(38px,6.5vw,56px);font-weight:950;letter-spacin
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 </head><body class="start-open"><canvas id="c"></canvas>
-<div class="hud" id="top"><span class="pill" id="logo">🌈 עיר החסד</span><span class="pill" id="diam">💎 0</span><span class="pill" id="age">🎂 5</span><button id="langBtn">🌐 English</button><button id="charBtn">🧒</button><button id="camBtn">🎥</button><button id="resetBtn" title="Reset">🔄</button></div><div class="hud" id="crossing"><div id="crossText"></div><div id="crossBar"><div id="crossFill"></div></div></div>
+<div class="hud" id="top"><span class="pill" id="logo">🌈 עיר החסד</span><span class="pill" id="diam">💎 0</span><span class="pill" id="age">🎂 5</span><button id="langBtn">🌐 English</button><button id="charBtn">🧒</button><button id="camBtn">🎥</button><button id="soundBtn" title="Music">🔊</button><button id="resetBtn" title="Reset">🔄</button></div><div class="hud" id="crossing"><div id="crossText"></div><div id="crossBar"><div id="crossFill"></div></div></div>
 <div class="hud" id="quest"></div><div class="hud" id="arrow"><span id="arrowGlyph">⬆</span></div><div class="hud" id="edgeMarker"><span id="edgeArrow">➤</span><b id="edgeIcon">!</b><span id="edgeDist"></span></div><div class="hud" id="toast"></div>
 <div class="hud" id="joy"><div id="stick"></div></div><button class="hud" id="act">💛 עזרה</button>
 <div id="start"><div class="card"><button id="startLang">🌐 English</button><div style="font-size:34px">🌈🏡💛</div><h1 id="title">עיר החסד</h1>
@@ -96,41 +101,41 @@ const CHARS=[
 const MISSIONS=[
 {age:5,he:"ללוות סבתא במעבר החציה",en:"Help Grandma cross the street",x:4.2,z:6.8,d:5,steps:[{type:"escort",he:"גשו לסבתא ולחצו עזרה",en:"Go to Grandma and press Help",x:4.2,z:6.8}]},
 {age:5,he:"זר פרחים לאמא",en:"A flower bouquet for Mom",x:-13.5,z:12.5,d:6,steps:[
-{type:"collect",he:"אספו 3 פרחים זוהרים",en:"Collect 3 glowing flowers",points:[[3.8,16],[-3.8,20],[4.2,28.5]]},
+{type:"collect",he:"אספו 3 פרחים זוהרים",en:"Collect 3 glowing flowers",points:[[3.8,16],[-3.8,20],[4.2,28.5]],items:[["🌸","פרח","Flower"],["🌼","פרח","Flower"],["🌷","פרח","Flower"]]},
 {type:"goto",he:"הביאו את הזר לאמא ולחצו עזרה",en:"Bring the bouquet to Mom and press Help",x:-13.5,z:12.5}]},
 {age:7,he:"סל אוכל לשכן",en:"Food basket for a neighbor",x:-16.8,z:5.2,d:8,steps:[
 {type:"goto",he:"קחו סל מהשוק",en:"Pick up a basket at the market",x:-15,z:-20.5},
-{type:"collect",he:"אספו לחם, פירות וחלב",en:"Collect bread, fruit and milk",points:[[-16,-10],[-12.8,-14.2],[-24,-6]]},
+{type:"collect",he:"אספו לחם, פירות וחלב",en:"Collect bread, fruit and milk",points:[[-16,-10],[-12.8,-14.2],[-24,-6]],items:[["🍞","לחם","Bread"],["🍎","פירות","Fruit"],["🥛","חלב","Milk"]]},
 {type:"goto",he:"מסרו את הסל לשכן",en:"Deliver the basket to the neighbor",x:-16.8,z:5.2}]},
 {age:7,he:"גינה נקייה ופורחת",en:"A clean, blooming garden",x:6,z:-28,d:9,steps:[
-{type:"collect",he:"אספו 4 בקבוקים מהגינה",en:"Collect 4 bottles from the garden",points:[[0,-24],[10,-24],[-2.2,-34],[12,-32]]},
+{type:"collect",he:"אספו 4 בקבוקים מהגינה",en:"Collect 4 bottles from the garden",points:[[0,-24],[10,-24],[-2.2,-34],[12,-32]],items:[["♻️","בקבוק","Bottle"],["♻️","בקבוק","Bottle"],["♻️","בקבוק","Bottle"],["♻️","בקבוק","Bottle"]]},
 {type:"choice",he:"לאן זורקים בקבוק פלסטיק?",en:"Where does a plastic bottle go?",x:6,z:-28,answer:1,choices:[{he:"🍌 פח אורגני",en:"🍌 Organic bin"},{he:"♻️ פח מחזור",en:"♻️ Recycling bin"},{he:"🌸 בערוגה",en:"🌸 In the flower bed"}]},
 {type:"goto",he:"שתלו פרחים עם הגננת",en:"Plant flowers with the gardener",x:6,z:-28}]},
 {age:9,he:"ארוחה חמה בזמן",en:"A warm meal on time",x:-10,z:-20,d:12,steps:[
 {type:"goto",he:"גשו למטבח וקחו מגש",en:"Go to the kitchen and take a tray",x:24,z:25},
-{type:"collect",he:"אספו 3 מנות מהמטבח",en:"Collect 3 dishes from the kitchen",points:[[18,26],[30,24],[24,30]]},
+{type:"collect",he:"אספו 3 מנות מהמטבח",en:"Collect 3 dishes from the kitchen",points:[[18,26],[30,24],[24,30]],items:[["🍲","מנה","Dish"],["🥗","מנה","Dish"],["🍰","מנה","Dish"]]},
 {type:"timed",time:80,he:"עברו בנקודות והגיעו לפני שהאוכל מתקרר!",en:"Follow the checkpoints before the food gets cold!",points:[[12,8],[0,-8.5],[-10,-20]]}]},
 {age:9,he:"ספרי המורה בסדר הנכון",en:"The teacher's books in order",x:-26,z:-8,d:12,steps:[
 {type:"goto",he:"גשו למורה וזכרו את סדר הספרים",en:"Go to the teacher and remember the book order",x:-26,z:-8},
 {type:"sequence",he:"לחצו על הספרים באותו סדר",en:"Tap the books in the same order",x:-26,z:-8,sequence:["📕","📗","📘","📙"]},
 {type:"route",he:"חלקו ספרים ל־3 כיתות לפי הסדר",en:"Deliver books to 3 classrooms in order",points:[[-20,-2],[-28,4],[-18,12]]}]},
 {age:11,he:"שרשרת עזרה: החתול האבוד",en:"Help chain: the lost cat",x:16.5,z:-11.5,d:16,steps:[
-{type:"collect",he:"אספו 3 רמזים: קולר, צעצוע ועקבות",en:"Collect 3 clues: collar, toy and paw prints",points:[[12.8,-6.8],[24,-6],[14,-22]]},
+{type:"collect",he:"אספו 3 רמזים: קולר, צעצוע ועקבות",en:"Collect 3 clues: collar, toy and paw prints",points:[[12.8,-6.8],[24,-6],[14,-22]],items:[["🔎","קולר","Collar"],["🧸","צעצוע","Toy"],["🐾","עקבות","Paw prints"]]},
 {type:"choice",he:"העקבות מובילות לאן?",en:"Where do the paw prints lead?",x:16.5,z:-11.5,answer:0,choices:[{he:"🌳 אל העץ",en:"🌳 To the tree"},{he:"🏠 אל הגג",en:"🏠 To the roof"},{he:"💧 אל המזרקה",en:"💧 To the fountain"}]},
 {type:"route",he:"עקבו אחרי המסלול בלי לדלג",en:"Follow the trail without skipping",points:[[27,-22],[18,-26],[20,-11]]},
 {type:"goto",he:"האכילו את החתול עם אורי",en:"Feed the cat with Ori",x:16.5,z:-11.5}]},
 {age:12,he:"ספרייה לכולם",en:"A library for everyone",x:-34,z:18,d:18,steps:[
-{type:"collect",he:"אספו 6 ספרי תרומה ברחבי העיר",en:"Collect 6 donated books around the city",points:[[-28,10],[-18,22],[-4.6,28],[4.6,20],[18,28],[-27.8,24.2]]},
+{type:"collect",he:"אספו 6 ספרי תרומה ברחבי העיר",en:"Collect 6 donated books around the city",points:[[-28,10],[-18,22],[-4.6,28],[4.6,20],[18,28],[-27.8,24.2]],items:[["📕","ספר","Book"],["📗","ספר","Book"],["📘","ספר","Book"],["📙","ספר","Book"],["📚","ספר","Book"],["📖","ספר","Book"]]},
 {type:"choice",he:"איך מסדרים את הספרים?",en:"How should the books be sorted?",x:-34,z:18,answer:2,choices:[{he:"🎲 באקראי",en:"🎲 Randomly"},{he:"🌈 רק לפי צבע",en:"🌈 Only by color"},{he:"🔤 לפי נושא וגיל",en:"🔤 By topic and age"}]},
 {type:"resource",he:"יש 20 אסימונים. מה התוכנית החכמה?",en:"You have 20 tokens. What is the smart plan?",x:-34,z:18,answer:1,choices:[{he:"🪑 כיסא זהב אחד (20)",en:"🪑 One golden chair (20)"},{he:"📚 מדפים 12 + פינת קריאה 8",en:"📚 Shelves 12 + reading corner 8"},{he:"🎈 בלונים 20",en:"🎈 Balloons for 20"}]},
 {type:"goto",he:"פתחו את הספרייה עם הספרנית",en:"Open the library with the librarian",x:-34,z:18}]},
 {age:13,he:"מטבח קהילתי",en:"Community kitchen",x:24,z:27,d:20,steps:[
-{type:"collect",he:"אספו 5 מצרכים מספקים שונים",en:"Collect 5 ingredients from different suppliers",points:[[34,8],[21.5,6.5],[13.8,16.8],[30,30],[16,32]]},
+{type:"collect",he:"אספו 5 מצרכים מספקים שונים",en:"Collect 5 ingredients from different suppliers",points:[[34,8],[21.5,6.5],[13.8,16.8],[30,30],[16,32]],items:[["🥕","מצרך","Ingredient"],["🧀","מצרך","Ingredient"],["🍅","מצרך","Ingredient"],["🥚","מצרך","Ingredient"],["🧺","מצרך","Ingredient"]]},
 {type:"choice",he:"איזה סל מאוזן ובריא?",en:"Which basket is balanced and healthy?",x:24,z:27,answer:0,choices:[{he:"🥗 ירקות, לחם וחלבון",en:"🥗 Vegetables, bread and protein"},{he:"🍬 רק ממתקים",en:"🍬 Only sweets"},{he:"🥤 רק שתייה מתוקה",en:"🥤 Only sweet drinks"}]},
 {type:"timed",time:90,he:"חלקו ארוחות ל־3 בתים לפני השקיעה",en:"Deliver meals to 3 homes before sunset",points:[[20.5,11],[8,-2],[24,27]]}]},
 {age:15,he:"פרויקט הפארק",en:"The park project",x:34,z:-20,d:24,steps:[
 {type:"route",he:"בדקו 4 נקודות בפארק לפי הסדר",en:"Inspect 4 park spots in order",points:[[26,-26],[34,-30],[42,-22],[34,-14]]},
-{type:"collect",he:"אספו כלים וחומרים",en:"Collect tools and materials",points:[[28,-18],[38,-16],[30,-32],[40,-28]]},
+{type:"collect",he:"אספו כלים וחומרים",en:"Collect tools and materials",points:[[28,-18],[38,-16],[30,-32],[40,-28]],items:[["🔧","כלי","Tool"],["🪵","חומר","Material"],["🔨","כלי","Tool"],["🪣","חומר","Material"]]},
 {type:"resource",he:"תקציב 30: מה יעזור להכי הרבה אנשים?",en:"Budget 30: what helps the most people?",x:34,z:-20,answer:2,choices:[{he:"🗿 פסל ענק (30)",en:"🗿 A giant statue (30)"},{he:"🎡 גלגל ענק (30)",en:"🎡 A Ferris wheel (30)"},{he:"🌳 צל 12 + ספסלים 10 + מים 8",en:"🌳 Shade 12 + benches 10 + water 8"}]},
 {type:"goto",he:"בנו את הפארק עם המאמן",en:"Build the park with the coach",x:34,z:-20}]},
 {age:16,he:"פסטיבל החסד",en:"Kindness festival",x:0,z:-38,d:28,steps:[
@@ -139,7 +144,7 @@ const MISSIONS=[
 {type:"choice",he:"איזה מסלול נגיש לכולם?",en:"Which route is accessible to everyone?",x:0,z:-38,answer:1,choices:[{he:"🪜 רק מדרגות תלולות",en:"🪜 Only steep stairs"},{he:"♿ רמפה רחבה וצל",en:"♿ A wide ramp with shade"},{he:"🪨 דרך אבנים",en:"🪨 Over the rocks"}]},
 {type:"timed",time:100,he:"הביאו ציוד ל־3 דוכנים בזמן",en:"Bring supplies to 3 stalls on time",points:[[-14,-34],[14,-34],[0,-38]]}]},
 {age:18,he:"פינה יפה להורים ולקהילה",en:"A lovely corner for parents and community",x:14,z:27,d:32,steps:[
-{type:"collect",he:"אספו 5 זיכרונות ותמונות מהשכנים",en:"Collect 5 memories and photos from neighbors",points:[[-20,24],[-6,34],[8,36],[24,30],[30,12]]},
+{type:"collect",he:"אספו 5 זיכרונות ותמונות מהשכנים",en:"Collect 5 memories and photos from neighbors",points:[[-20,24],[-6,34],[8,36],[24,30],[30,12]],items:[["📸","תמונה","Photo"],["💌","זיכרון","Memory"],["🖼️","תמונה","Photo"],["💛","זיכרון","Memory"],["📷","תמונה","Photo"]]},
 {type:"resource",he:"תקציב 40: תוכנית שמחזיקה שנים",en:"Budget 40: a plan that lasts for years",x:14,z:27,answer:0,choices:[{he:"🌳 עצים 16 + ספסלים 14 + תאורה 10",en:"🌳 Trees 16 + benches 14 + lights 10"},{he:"🎆 זיקוקים לערב אחד (40)",en:"🎆 Fireworks for one evening (40)"},{he:"🪧 שלט ענק בלבד (40)",en:"🪧 Only a giant sign (40)"}]},
 {type:"route",he:"הזמינו שכנים מ־3 רחובות",en:"Invite neighbors from 3 streets",points:[[-14,16],[0,24],[14,18]]},
 {type:"goto",he:"בנו וחנכו את הפינה עם אבא",en:"Build and open the corner with Dad",x:14,z:27}]}];
@@ -156,7 +161,7 @@ const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd3f7);scene.fog=new THREE.Fog(0xcfeaff,95,245);
-const camera=new THREE.PerspectiveCamera(55,1,.3,520);
+const camera=new THREE.PerspectiveCamera(55,1,.1,520);
 scene.add(new THREE.HemisphereLight(0xd8f2ff,0x86d65e,1.35));
 const sun=new THREE.DirectionalLight(0xfff0c2,2.7);sun.position.set(45,65,30);sun.castShadow=true;
 sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-70;sun.shadow.camera.right=70;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;scene.add(sun);
@@ -576,8 +581,10 @@ function makeKid(cfg,height=3.3){
       action.enabled=true;u.actions[name]=action};
     addAction('idle',idle);addAction('walk',walk);addAction('run',run);
     addAction('wave',wave);addAction('cheer',cheer);
-    u.loaded=true;
-    if(u.fallback){g.remove(u.fallback);u.fallback=null}
+    u.loaded=true;g.visible=true;model.visible=true;
+    // No pop-out: fallback stays until the real model has rendered.
+    if(u.fallback){const fb=u.fallback;u.fallback=null;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{if(fb.parent)g.remove(fb)}))}
     const mode=u.mode;u.mode=null;setCharMode(g,mode||'idle',u.speed);
     if(u.onLoad)u.onLoad();
   }).catch(()=>{/* fallback person stays; game keeps working offline */});
@@ -660,10 +667,10 @@ const baseY=characterBaseY(m.x,m.z);
 g.position.set(m.x,baseY,m.z);g.rotation.y=Math.atan2(-m.x,-m.z);scene.add(g);
 const lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);
 lab.position.y=cfg.height+.55;g.add(lab);
-registerFader(g,m.x,m.z,1.25,3.7);
-const npc={g,lab,phase:i*1.7,baseY,fader:faders[faders.length-1]};
-// once the real model streams in, refresh its fader materials
-g.userData.onLoad=()=>collectFader(npc.fader);
+// v6.1: NPCs (Grandma!) are NEVER occlusion-faders — reaching Grandma
+// must never make her (or the player beside her) disappear.
+g.visible=true;
+const npc={g,lab,phase:i*1.7,baseY,fader:null};
 return npc});
 const marker=new THREE.Group();scene.add(marker);
 const markerCone=cone(.28,.66,0xffd54f,0,-.78,0,marker);markerCone.rotation.x=Math.PI;
@@ -739,13 +746,63 @@ async function buildCharThumbs(){
     if(Object.keys(charThumbs).length)renderChars();
   }catch(e){/* CSS mini fallback stays */}}
 buildCharThumbs();
+
+// v6.1 music & sounds: original gentle procedural WebAudio melody loop
+// (low volume, not annoying), tasteful event chimes, 🔊/🔇 mute saved.
+// Audio starts only after the first user interaction (browser policy).
+let audioCtx=null,masterGain=null,musicGain=null,sfxGain=null,musicTimer=null,musicStep=0,nextNoteAt=0;
+let soundMuted=localStorage.getItem('city-kindness-muted')==='1';
+function updateSoundBtn(){const b=$('soundBtn');if(b){b.textContent=soundMuted?'🔇':'🔊';
+b.title=lang==='he'?(soundMuted?'הפעל מוזיקה':'השתק מוזיקה'):(soundMuted?'Unmute music':'Mute music')}}
+function ensureAudio(){if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return true}
+try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
+masterGain=audioCtx.createGain();masterGain.gain.value=soundMuted?0:1;masterGain.connect(audioCtx.destination);
+musicGain=audioCtx.createGain();musicGain.gain.value=.16;musicGain.connect(masterGain);
+sfxGain=audioCtx.createGain();sfxGain.gain.value=.5;sfxGain.connect(masterGain);
+nextNoteAt=audioCtx.currentTime+.1;startMusicLoop();return true}
+function tone(freq,at,dur,vol,dest,type='sine'){if(!audioCtx)return;
+const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+o.type=type;o.frequency.value=freq;
+g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.03);
+g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+o.connect(g);g.connect(dest||musicGain);o.start(at);o.stop(at+dur+.05)}
+// Pleasant original melody in C major pentatonic, soft music-box + warm pad.
+const MELODY=[523.25,587.33,659.25,783.99,659.25,587.33,523.25,440,
+493.88,523.25,587.33,659.25,587.33,523.25,493.88,392,
+440,523.25,587.33,659.25,783.99,880,783.99,659.25,
+587.33,659.25,587.33,523.25,493.88,440,392,440];
+const CHORDS=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+function scheduleMusic(){if(!audioCtx)return;
+while(nextNoteAt<audioCtx.currentTime+1.2){
+const i=musicStep%MELODY.length,bar=Math.floor(musicStep/8)%CHORDS.length;
+tone(MELODY[i],nextNoteAt,.62,.5,musicGain,'sine');
+tone(MELODY[i]*2,nextNoteAt,.3,.07,musicGain,'sine'); // music-box sparkle
+if(musicStep%8===0)CHORDS[bar].forEach(f=>tone(f,nextNoteAt,3.6,.16,musicGain,'triangle'));
+if(musicStep%4===2)tone(CHORDS[bar][0]/2,nextNoteAt,1.4,.22,musicGain,'sine');
+nextNoteAt+=.46;musicStep++}}
+function startMusicLoop(){if(musicTimer)return;scheduleMusic();
+musicTimer=setInterval(scheduleMusic,400)}
+function sfx(name){if(soundMuted||!ensureAudio())return;const t=audioCtx.currentTime+.01;
+if(name==='collect'){[880,1174.66,1567.98].forEach((f,i)=>tone(f,t+i*.07,.45,.32,sfxGain,'sine'))}
+else if(name==='success'){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,t+i*.11,.7,.3,sfxGain,'triangle'))}
+else if(name==='step'){[659.25,783.99].forEach((f,i)=>tone(f,t+i*.09,.5,.26,sfxGain,'sine'))}
+else if(name==='click'){tone(740,t,.14,.16,sfxGain,'sine')}
+else if(name==='escort'){[440,523.25,659.25].forEach((f,i)=>tone(f,t+i*.13,.6,.24,sfxGain,'triangle'))}
+else if(name==='gentle'){tone(392,t,.4,.18,sfxGain,'sine');tone(493.88,t+.12,.45,.16,sfxGain,'sine')}}
+window.__citySfx=sfx;
+function toggleSound(){soundMuted=!soundMuted;
+localStorage.setItem('city-kindness-muted',soundMuted?'1':'0');updateSoundBtn();
+if(!soundMuted&&ensureAudio()){if(masterGain)masterGain.gain.linearRampToValueAtTime(1,audioCtx.currentTime+.25);sfx('click')}
+else if(masterGain&&audioCtx)masterGain.gain.linearRampToValueAtTime(0,audioCtx.currentTime+.15)}
+['pointerdown','keydown','touchstart'].forEach(ev=>
+addEventListener(ev,()=>{if(!soundMuted)ensureAudio()},{once:false,passive:true}));
 function toast(msg){$('toast').dir=lang==='he'?'rtl':'ltr';$('toast').textContent=msg;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2600)}
 function refresh(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=lang==='he'?'עיר החסד — City of Kindness v6.0':'City of Kindness v6.0';
+document.title=lang==='he'?'עיר החסד — City of Kindness v6.1':'City of Kindness v6.1';
 $('title').textContent=t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;$('enter').textContent=t.enter;$('hint').textContent=t.hint;
 $('logo').textContent='🌈 '+t.title;$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent=lang==='he'?'🌐 English':'🌐 עברית';
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent='🎂 '+S.age;
-$('resetBtn').title=t.reset;$('resetStart').textContent=t.reset;
+$('resetBtn').title=t.reset;updateSoundBtn();$('resetStart').textContent=t.reset;
 signMeshes.forEach(s=>{s.mesh.material.map=signTexture(s.he,s.en,s.bg||'#e91e63');s.mesh.material.needsUpdate=true});
 npcs.forEach((n,i)=>{const old=n.lab;n.g.remove(old);n.lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);n.lab.position.y=NPCSTYLE[i].height+.55;n.g.add(n.lab)});
 player.remove(playerLabel);playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=playerHeightForAge(S.age)+.55;player.add(playerLabel);
@@ -767,25 +824,48 @@ if(st&&st.x!==undefined)return{x:st.x,z:st.z};
 return n?{x:n.g.position.x,z:n.g.position.z}:m}
 function missionDistance(m){const q=missionTarget(m);return Math.hypot(player.position.x-q.x,player.position.z-q.z)}
 function formatDistance(d){const meters=d*METERS_PER_UNIT;return (meters<10?meters.toFixed(1):Math.round(meters))+'m'}
+function collectItemMeta(st,i){
+if(st&&st.items&&st.items[i])return{icon:st.items[i][0],label:lang==='he'?st.items[i][1]:st.items[i][2]};
+if(st&&st.type==='timed')return{icon:'⏱️',label:lang==='he'?'נקודה':'Checkpoint'};
+return{icon:'⭐',label:lang==='he'?'נקודה':'Point'}}
+function collectLabelSprite(text){const cv=document.createElement('canvas');cv.width=512;cv.height=160;
+const x=cv.getContext('2d');x.beginPath();
+if(x.roundRect)x.roundRect(56,18,400,112,56);else x.rect(56,18,400,112);
+x.fillStyle='rgba(13,42,82,.92)';x.fill();x.lineWidth=8;x.strokeStyle='#ffd54f';x.stroke();
+x.font='900 58px "Segoe UI",system-ui,Arial,sans-serif';x.fillStyle='#ffffff';
+x.textAlign='center';x.textBaseline='middle';x.fillText(text,256,76,380);
+const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:true}));
+s.scale.set(3.4,1.06,1);s.renderOrder=24;return s}
 function buildStepMarkers(){while(stepMarkers.children.length)stepMarkers.remove(stepMarkers.children[0]);
 const st=currentStep();if(!st||!st.points)return;
 st.points.forEach((pt,i)=>{const done=st.type==='collect'?S.gotList.includes(i):i<S.gotList.length;
 if(done)return;const next=i===nextPointIndex(st);
+const meta=collectItemMeta(st,i);
 const g=new THREE.Group();g.position.set(pt[0],0,pt[1]);
-const orb=sph(next?.55:.38,next?0xffd54f:0x69f0ae,0,1.55,0,g);
-orb.material=new THREE.MeshBasicMaterial({color:next?0xffd54f:0x69f0ae});orb.castShadow=false;
-const halo=new THREE.Mesh(new THREE.TorusGeometry(next?1.25:.9,.09,8,32),new THREE.MeshBasicMaterial({color:next?0xff8a3d:0x00bcd4}));
-halo.rotation.x=Math.PI/2;halo.position.y=.18;g.add(halo);g.userData.phase=i*1.3;stepMarkers.add(g)})}
+// Tall glowing beam so the target is visible from far / behind scenery.
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(next?.34:.24,next?.55:.4,7.5,18,1,true),
+new THREE.MeshBasicMaterial({color:next?0xffd54f:0x69f0ae,transparent:true,opacity:next?.34:.22,depthWrite:false,side:THREE.DoubleSide}));
+beam.position.y=3.75;beam.castShadow=false;beam.renderOrder=15;g.add(beam);
+const orb=sph(next?.62:.44,next?0xffd54f:0x69f0ae,0,1.65,0,g);
+orb.material=new THREE.MeshBasicMaterial({color:next?0xffd54f:0x69f0ae,depthTest:false,transparent:true,opacity:.96});
+orb.castShadow=false;orb.renderOrder=16;
+const halo=new THREE.Mesh(new THREE.TorusGeometry(next?1.45:1.05,.12,8,36),new THREE.MeshBasicMaterial({color:next?0xff8a3d:0x00bcd4}));
+halo.rotation.x=Math.PI/2;halo.position.y=.18;g.add(halo);
+// Icon + name label: exactly WHAT to collect, floating above the item.
+const lab=collectLabelSprite(meta.icon+' '+meta.label);
+lab.position.y=next?3.55:3.15;if(!next)lab.scale.multiplyScalar(.82);g.add(lab);
+g.userData.phase=i*1.3;g.userData.next=next;stepMarkers.add(g)})}
 function resetStepProgress(){S.gotList=[];S.seq=0;armSequence();const st=currentStep();stepTimeLeft=st&&st.time?st.time:null;buildStepMarkers();save()}
 function advanceStep(){const m=MISSIONS[S.mission];if(!m)return;
 if(S.step>=m.steps.length-1){completeMission(m);return}
-S.step++;resetStepProgress();toast(T[lang].stepDone);questSig='';updateQuest()}
+S.step++;resetStepProgress();sfx('step');toast(T[lang].stepDone);questSig='';updateQuest()}
 window.__missionChoice=function(i){const st=currentStep();if(!st)return;
-if(st.type==='sequence'){if(i===S.seq){S.seq++;save();
+if(st.type==='sequence'){if(i===S.seq){S.seq++;save();sfx('collect');
 if(S.seq>=st.sequence.length){advanceStep();return}toast('⭐ '+S.seq+'/'+st.sequence.length)}
 else{S.seq=0;save();armSequence(3500);toast(T[lang].tryAgain)}questSig='';updateQuest();return}
 if(st.type==='choice'||st.type==='resource'){
-if(i===st.answer)advanceStep();else toast(T[lang].tryAgain)}}
+if(i===st.answer)advanceStep();else{sfx('gentle');toast(T[lang].tryAgain)}}}
 function updateMissionPlay(dt,t){const st=currentStep();if(!st||escort||document.body.classList.contains('start-open'))return;
 stepMarkers.children.forEach(g=>{g.position.y=Math.sin(t*3+g.userData.phase)*.18;g.rotation.y+=dt*1.6});
 if(st.time){if(stepTimeLeft===null)stepTimeLeft=st.time;stepTimeLeft-=dt;
@@ -795,7 +875,7 @@ const pt=st.points[i],d=Math.hypot(player.position.x-pt[0],player.position.z-pt[
 const radius=st.type==='collect'?2.4:3;
 if(d<=radius){if(st.type==='collect'){if(!S.gotList.includes(i))S.gotList.push(i)}
 else if(S.gotList.length===i)S.gotList.push(i);
-save();buildStepMarkers();if(window.__cheer)__cheer();
+sfx('collect');save();buildStepMarkers();if(window.__cheer)__cheer();
 toast('✨ '+S.gotList.length+'/'+st.points.length);questSig='';
 if(S.gotList.length>=st.points.length)advanceStep();else updateQuest()}}}
 function updateQuest(){const t=T[lang],m=MISSIONS[S.mission];
@@ -804,7 +884,9 @@ const st=currentStep(),d=missionDistance(m),q=missionTarget(m);
 const escortStage=typeof escort!=='undefined'&&escort?(escort.phase==='greet'?t.greet:escort.phase==='walk'?t.crossing:t.thanks):'';
 const near=d<=HELP_RANGE;
 let extra='';
-if(st.points)extra+=`<br>✨ ${t.collected}: <b><bdi>${S.gotList.length}/${st.points.length}</bdi></b>`;
+if(st.points){const ni=nextPointIndex(st),meta=ni>=0?collectItemMeta(st,ni):null;
+extra+=`<br>✨ ${t.collected}: <b><bdi>${S.gotList.length}/${st.points.length}</bdi></b>`+
+(meta?`<br><span class="collectWhat">${meta.icon} ${lang==='he'?'לאסוף':'Collect'}: ${meta.label}</span>`:'')}
 if(st.time)extra+=`<br><span class="timer">⏱️ ${Math.max(0,Math.ceil(stepTimeLeft===null?st.time:stepTimeLeft))}s</span>`;
 const seqVisible=st.type==='sequence'&&Date.now()<seqShowUntil;
 if(st.type==='sequence')extra+=seqVisible?`<br>${t.memorize}<br><span dir="ltr">${st.sequence.join(' ')}</span><br>⭐ <bdi>${S.seq}/${st.sequence.length}</bdi>`
@@ -820,7 +902,8 @@ else if(!escortStage)extra+=`<br>${t.follow} · ${t.far}`;
 const dots=m.steps.map((_,i)=>i<S.step?'●':i===S.step?'◉':'○').join(' ');
 const sig=[lang,S.mission,S.step,S.gotList.join(','),S.seq,seqVisible,canChoose,Math.ceil(stepTimeLeft||0),escortStage,near,d.toFixed(1),S.diamonds,m.d].join('|');
 if(sig!==questSig){questSig=sig;
-$('quest').innerHTML=`<b>💛 ${t.quest} · 🎂 <bdi>${m.age}</bdi></b><br>${lang==='he'?m.he:m.en}<br><span class="steps">${dots}</span> ${t.step} <bdi>${S.step+1}/${m.steps.length}</bdi><br>${lang==='he'?st.he:st.en}<br><span class="dist" dir="ltr">${formatDistance(d)}</span> · 🎁 ${t.reward} <bdi>+${m.d}💎</bdi>${escortStage?'<br>'+escortStage:''}${extra}`}
+$('quest').classList.toggle('expanded',!!canChoose||st.type==='sequence');
+$('quest').innerHTML=`<div class="qhead"><b>💛 ${lang==='he'?m.he:m.en}</b><button class="qtoggle" aria-label="toggle">${$('quest').classList.contains('collapsed')?'▾':'▴'}</button></div><div class="qbody"><span class="steps">${dots}</span> ${t.step} <bdi>${S.step+1}/${m.steps.length}</bdi> · 🎂 <bdi>${m.age}</bdi><br>${lang==='he'?st.he:st.en}<br><span class="dist" dir="ltr">${formatDistance(d)}</span> · 🎁 ${t.reward} <bdi>+${m.d}💎</bdi>${escortStage?'<br>'+escortStage:''}${extra}</div>`}
 const act=$('act');
 const personStep=['goto','escort','choice','resource','sequence'].includes(st.type);
 act.textContent=escort?t.crossing:canChoose?(st.type==='sequence'?t.helpOrder:t.helpChoose):
@@ -840,9 +923,10 @@ function clearMovement(){target=null;pathQueue=[];tapMarker.visible=false;vel.se
 function toggleLang(){clearMovement();lang=lang==='he'?'en':'he';localStorage.setItem('city-kindness-lang',lang);refresh()}
 $('langBtn').onclick=toggleLang;$('startLang').onclick=toggleLang;
 $('charBtn').onclick=()=>{clearMovement();$('start').style.display='flex';document.body.classList.add('start-open')};
-$('enter').onclick=()=>{clearMovement();$('start').style.display='none';document.body.classList.remove('start-open')};
+$('enter').onclick=()=>{if(!soundMuted)ensureAudio();sfx('step');clearMovement();$('start').style.display='none';document.body.classList.remove('start-open')};
 function resetCamera(){camResetT=1;toast(T[lang].camReset)}
-$('camBtn').onclick=()=>resetCamera();
+$('camBtn').onclick=()=>{sfx('click');resetCamera()};
+$('soundBtn').onclick=()=>toggleSound();updateSoundBtn();
 let resetArmUntil=0;
 function resetProgress(){if(Date.now()>resetArmUntil){resetArmUntil=Date.now()+4000;toast(T[lang].resetConfirm);return}
 resetArmUntil=0;escort=null;completingMission=false;clearMovement();
@@ -860,6 +944,8 @@ refresh();toast(T[lang].resetDone)}
 window.__resetProgress=resetProgress;
 $('resetBtn').onclick=resetProgress;$('resetStart').onclick=resetProgress;
 // HUD taps must never reach the canvas click-to-move / camera drag
+$('quest').addEventListener('click',e=>{if(e.target.closest('.choices button'))return;
+if(e.target.closest('.qtoggle')||e.target.closest('.qhead')){$('quest').classList.toggle('collapsed');questSig='';updateQuest()}});
 document.querySelectorAll('.hud,#start').forEach(el=>{['pointerdown','pointerup','pointercancel'].forEach(ev=>
 el.addEventListener(ev,e=>e.stopPropagation()))});
 let escort=null,completingMission=false;
@@ -868,13 +954,13 @@ S.diamonds+=m.d;S.mission++;S.step=0;S.gotList=[];S.seq=0;stepTimeLeft=null;
 if(MISSIONS[S.mission])S.age=MISSIONS[S.mission].age;
 rebuildPlayer();save();buildStepMarkers();questSig=''; // grows taller with age; teen model from 15
 $('diam').textContent='💎 '+S.diamonds;
-if(window.__cheer)__cheer();toast(lang==='he'?`💎 ${T.he.done} +${m.d} יהלומים · ${T.he.total}: ${S.diamonds}`:`💎 ${T.en.done} +${m.d} · ${T.en.total} ${S.diamonds}`);refresh();completingMission=false;
+sfx('success');if(window.__cheer)__cheer();toast(lang==='he'?`💎 ${T.he.done} +${m.d} יהלומים · ${T.he.total}: ${S.diamonds}`:`💎 ${T.en.done} +${m.d} · ${T.en.total} ${S.diamonds}`);refresh();completingMission=false;
 for(let i=0;i<24;i++){const h=sph(.16,[0xff4081,0xffd54f,0x69f0ae][i%3],q.x+(Math.random()-.5)*3,2+Math.random()*2,q.z+(Math.random()-.5)*3);
 h.material=new THREE.MeshBasicMaterial({color:h.material.color});setTimeout(()=>scene.remove(h),1400)}}
 function startEscort(m){clearMovement();
 const gn=npcs[0].g.position;
 escort={phase:'greet',t:0,seg:0,lastDist:1e9,stuckT:0,onRoad:false,safeSide:false,path:[[gn.x,gn.z],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]]};
-toast(T[lang].greet);updateQuest()}
+sfx('escort');toast(T[lang].greet);updateQuest()}
 let lastHelpAt=0;
 function doHelp(){const now=performance.now();
 if(now-lastHelpAt<450)return false; // pointerdown+click / double-tap = one help
@@ -1244,7 +1330,7 @@ function applyLabel(sprite,maxDist){const o=labelOpacity(sprite,maxDist);
 sprite.visible=o>.03;sprite.material.opacity=o*.98}
 applyLabel(playerLabel,999);
 if(camera.position.distanceTo(head)<9.5)playerLabel.visible=false;
-npcs.forEach((n,i)=>{applyLabel(n.lab,30);if(n.fader)n.lab.material.opacity*=n.fader.opacity;
+npcs.forEach((n,i)=>{applyLabel(n.lab,30);if(n.fader)
 for(let j=0;j<npcs.length;j++){if(j===i)continue;const o=npcs[j];
 if(Math.hypot(o.g.position.x-n.g.position.x,o.g.position.z-n.g.position.z)<4.6&&
 camera.position.distanceTo(o.g.position)<camera.position.distanceTo(n.g.position)-.4)
@@ -1306,9 +1392,11 @@ s.material.opacity=.35+Math.abs(Math.sin(t*5+i))*.45})}
 if(tapMarker.visible){const pulse=1+Math.sin(t*6)*.16;tapMarker.scale.set(pulse,pulse,1)}
 zebraStripes.forEach((s,i)=>{s.material.color.setHex(escort&&escort.phase==='walk'?
 (Math.sin(t*7+i)>.15?0xffe082:0xffffff):0xffffff)});
+player.visible=true;if(player.userData.model)player.userData.model.visible=true;
+npcs.forEach(n=>{n.g.visible=true;if(n.g.userData.model)n.g.userData.model.visible=true});
 renderer.render(scene,camera)}
-window.__cityDebug={version:'6.0',camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
-player:()=>player,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
+window.__cityDebug={version:'6.1',camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
+player:()=>player,collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 // Final collect: groups registered before all meshes were added
 // (bench, fountain jets/drops) must fade/raycast as a whole.
 faders.forEach(collectFader);buildStepMarkers();
