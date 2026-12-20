@@ -1,6 +1,6 @@
 const fs=require("fs"),assert=require("assert");
 const h=fs.readFileSync(__dirname+"/index.html","utf8");
-["עיר החסד","v3.0","procedural textures","soft shadows","parallax layers","vignette","color grade","curtains","flower boxes","fireflies","petals","NO bunny teeth","half-size realistic beautiful characters","closer camera","heroChar","drawHero","shingle","detailedFlower","leafCluster","makeTexture","city-kindness-v1","ללוות סבתא במעבר החציה","סל אוכל לשכן","ארוחה למשפחה","יהלומי חסד","הבית שלי","גיל 5","בלי אלימות","בלי צ'אט חופשי","פינה יפה להורים","עולם פתוח","ג'ויסטיק","אוטובוס החסד","requestAnimationFrame","drawChar","cam.x","smooth acceleration","toggleMusic","panelOpen","player.scale","bus.v","dotted kindness route","חצי פרס","realistic kids","endless open world chunks","שכונה חדשה","getChunk","checkChunkEntry","pendingChunk","chunkMission","hairStyle","blink","freckles","backpack","visibleChunks","click/tap-to-move","roundRect polyfill","adaptive quality","drawRichScenery","drawForeground","rainbow","market stalls","pond ducks","heart gate","moveHint","NO watchdog banner","watchdog","ensurePlayerVisible","safeDest","stuck detection","ensurePlayerVisible","schedule FIRST","clearInput","safeMode"].forEach(s=>assert(h.includes(s),"missing "+s));
+["עיר החסד","v3.1","procedural textures","soft shadows","parallax layers","vignette","color grade","curtains","flower boxes","fireflies","petals","NO bunny teeth","half-size realistic beautiful characters","closer camera","heroChar","drawHero","shingle","detailedFlower","leafCluster","makeTexture","city-kindness-v1","ללוות סבתא במעבר החציה","סל אוכל לשכן","ארוחה למשפחה","יהלומי חסד","הבית שלי","גיל 5","בלי אלימות","בלי צ'אט חופשי","פינה יפה להורים","עולם פתוח","ג'ויסטיק","אוטובוס החסד","requestAnimationFrame","drawChar","cam.x","smooth acceleration","toggleMusic","panelOpen","player.scale","bus.v","dotted kindness route","חצי פרס","realistic kids","endless open world chunks","שכונה חדשה","getChunk","checkChunkEntry","pendingChunk","chunkMission","hairStyle","blink","freckles","backpack","visibleChunks","click/tap-to-move","roundRect polyfill","adaptive quality","drawRichScenery","drawForeground","rainbow","market stalls","pond ducks","heart gate","moveHint","NO watchdog banner","watchdog","ensurePlayerVisible","safeDest","stuck detection","ensurePlayerVisible","schedule FIRST","clearInput","safeMode"].forEach(s=>assert(h.includes(s),"missing "+s));
 ["כיפה","תפילין","מגן דוד","חרב","נשק"].forEach(s=>assert(!h.includes(s),"forbidden "+s));
 assert((h.match(/\{id:"/g)||[]).length>=19,"missions+shop");
 assert((h.match(/makeChar\(/g)||[]).length>=13,"player+npcs");
@@ -24,10 +24,10 @@ assert(fs.existsSync(path.join(__dirname,"assets","city-atlas.webp")),"atlas exi
 const atlasSize=fs.statSync(path.join(__dirname,"assets","city-atlas.webp")).size;
 assert(atlasSize>200000&&atlasSize<3000000,"atlas size "+atlasSize);
 assert(fs.readFileSync(path.join(__dirname,"assets","CREDITS.md"),"utf8").includes("CC0"),"credits CC0");
-assert(server.includes("/assets/city-atlas.webp")&&server.includes("image/webp")&&server.includes('version:"3.0"'),"server atlas/version");
+assert(server.includes("/assets/city-atlas.webp")&&server.includes("image/webp")&&server.includes('version:"3.1"'),"server atlas/version");
 assert((h.match(/kind:"boy"/g)||[]).length>=4&&(h.match(/kind:"girl"/g)||[]).length>=4,"8 characters boy/girl");
 assert(h.includes('?"walk2":"walk1"'),"walk frames");
-console.log("city-of-kindness v3.0 tests OK");
+console.log("city-of-kindness v3.1 tests OK");
 
 /* v2.1 live-defect fixes */
 ["player depth-sorted by feet","sort by sprite base","drawPendingLabels","queueLabel","label anchored to head","NPC_VARIANT","drawAccessory","heroChar2","questDistance","single source: HUD + arrow distance match","drawMarketStall","drawFountain","drawHeartGate","מכנס טורקיז","חולצה חרדל","חולצה צהובה · שיער אדמדם"].forEach(s=>assert(h.includes(s),"missing v2.1 fix "+s));
@@ -57,7 +57,7 @@ assert(h.includes("#quest{pointer-events:none;top:124px"),"quest card below logo
 console.log("city-of-kindness v2.3 polish tests OK");
 
 /* v2.4 label/HUD polish */
-["City of Kindness v3.0","frameLabelBlockers","frameSigns","hudZonesWorld","labelSpotClean","layoutSigns","drawSigns","labels never under top menu/HUD/minimap","never over stall sign/balloon/speech bubble/HUD/top edge","hide if no clean spot near head","balloon + basket: labels never overlap","opaque hint pill above scenery","minimap bottom-left","pink triangle tight between אני label and head","deferred signs drawn once, above foliage, fully readable (גינה/בית/חנות/שוק החסד/מרפאה)"].forEach(s=>assert(h.includes(s),"missing v2.4 polish "+s));
+["City of Kindness v3.1","frameLabelBlockers","frameSigns","hudZonesWorld","labelSpotClean","layoutSigns","drawSigns","labels never under top menu/HUD/minimap","never over stall sign/balloon/speech bubble/HUD/top edge","hide if no clean spot near head","balloon + basket: labels never overlap","opaque hint pill above scenery","minimap bottom-left","pink triangle tight between אני label and head","deferred signs drawn once, above foliage, fully readable (גינה/בית/חנות/שוק החסד/מרפאה)"].forEach(s=>assert(h.includes(s),"missing v2.4 polish "+s));
 assert(!h.includes("-52,52"),"labels must not displace 52px from head");
 assert(!h.includes("dy of[0,-24,12]"),"labels must not stagger 24px up onto signs");
 assert(h.includes("if(!best)continue"),"no clean spot -> label hidden");
@@ -100,3 +100,9 @@ console.log("city-of-kindness v2.6 minor tests OK");
 ["v3.0 international graphics","drawV3Sky","drawV3BuildingDetails","drawV3TreeDetails","drawV3Plaza","rainbow arc + distant castle","warm god-ray shafts","horizon depth fog","striped shop awning","chimney smoke","warm window glow","blossom/fruit","hanging lanterns","bunting flags + string lights","confetti petals","squash-and-stretch walk","idle breathing","warm rim glow","beautiful start hero scene","גרפיקה בינלאומית חדשה","cinematic glass panels"].forEach(s=>assert(h.includes(s),"missing v3.0 "+s));
 assert(h.includes("drawV3Sky(t);")&&h.includes("drawV3Plaza(t);"),"v3 layers drawn");
 console.log("city-of-kindness v3.0 international graphics tests OK");
+
+/* v3.1 Hebrew + English + mobile portrait */
+["v3.1 Hebrew + English","city-kindness-lang","function setLang","function toggleLang","HE_EN","translateDOM","MutationObserver","document.documentElement.dir","City of Kindness v3.1","עיר החסד — City of Kindness v3.1","langBtn","data-lang=\"en\"","data-lang=\"he\"","Walk Grandma Across the Crosswalk","Kindness Market","Choose a cute character","Graphics Credits","mobile portrait","@media(max-width:430px)","_mob?1:3","_bs=_mob?.55:1"].forEach(s=>assert(h.includes(s),"missing v3.1 "+s));
+assert((h.match(/data-lang="en"/g)||[]).length>=2,"English toggle on start + character panels");
+assert(h.includes('id="langBtn"'),"in-game language toggle");
+console.log("city-of-kindness v3.1 Hebrew+English mobile tests OK");

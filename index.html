@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v3.0</title>
+<title>עיר החסד — City of Kindness v3.1</title>
 <meta name="description" content="עולם פתוח רגוע לכל המשפחה: דמויות זזות בעיר חיה, עוזרים, אוספים יהלומי חסד ומשדרגים את הבית. בלי אלימות, בלי צ'אט חופשי לילדים.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -115,6 +115,40 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
 .logo,.pill{box-shadow:0 10px 26px rgba(24,58,130,.28),inset 0 1px 0 #fff}
 .hbtn{background:linear-gradient(180deg,#ffc46b,#ff8a3d 60%,#f97316);box-shadow:0 6px 0 #c75b12,0 14px 28px rgba(249,115,22,.38),inset 0 2px 0 rgba(255,255,255,.7)}
 #quest{background:linear-gradient(165deg,rgba(255,255,255,.97),rgba(255,247,237,.94));box-shadow:0 18px 42px rgba(24,58,130,.34)}
+
+/* v3.1 language toggle + mobile portrait */
+.langRow{display:flex;gap:8px;justify-content:center;flex:none;margin:4px 0}
+.langBtn{cursor:pointer;border:3px solid #dbeafe;background:#fff;color:#24304d;font-weight:1000;font-size:16px;border-radius:999px;padding:7px 18px}
+.langBtn.sel{border-color:#e6517a;background:#fff1f5;color:#be185d}
+#langBtn{pointer-events:auto}
+html[dir=ltr] .credits{text-align:left}
+html[dir=ltr] #quest{right:auto;left:12px}
+@media(max-width:700px){
+ #topbar{top:6px;right:6px;left:6px;gap:5px;flex-wrap:wrap;justify-content:center}
+ .logo{font-size:16px;padding:5px 10px}.pill{font-size:13px;padding:4px 8px}
+ .hbtn{font-size:12px;padding:7px 9px;max-width:31vw;overflow:hidden;text-overflow:ellipsis}
+ #quest{top:112px!important;max-width:calc(100vw - 20px);width:auto;padding:9px 12px;border-radius:18px}
+ #quest h3{font-size:16px}#quest p{font-size:13px;line-height:1.35}#quest .dist{font-size:14px}
+ #toast{top:104px;font-size:15px;padding:9px 14px;max-width:94vw}
+ #prompt{bottom:158px}#prompt button{font-size:19px;padding:12px 24px}
+ #joy{width:104px;height:104px;right:14px;bottom:16px}#joyKnob{width:46px;height:46px;font-size:22px}
+ #actions{left:14px;bottom:20px;gap:9px}.abtn{width:62px;height:62px;font-size:14px}
+ #moveHint{bottom:132px;font-size:12px;padding:8px 12px;max-width:94vw}
+ #startPanel .ladder{flex-wrap:wrap;overflow:visible;justify-content:center;gap:5px}
+ #startPanel .age{font-size:11px;padding:4px 6px;white-space:normal;text-align:center;flex:1 1 21%}
+ #startPanel .charCard small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
+ #startPanel .sub,#characterPanel .sub{overflow:visible}
+ .grid{grid-template-columns:1fr;gap:10px}.card{padding:13px}.card p{min-height:0}
+ .credits{font-size:14px;line-height:1.55}
+}
+@media(max-width:430px){
+ .hbtn{font-size:11px;padding:6px 7px}
+ #quest{top:128px!important}
+ #toast{top:118px}
+ #startPanel h1{font-size:clamp(30px,9vw,44px)}
+ #heroChar,#heroChar2{height:clamp(44px,9dvh,76px)}
+ #startPanel .charCard canvas,#characterPanel .charCard canvas{height:clamp(36px,7dvh,58px)!important}
+}
 </style>
 </head>
 <body>
@@ -125,6 +159,7 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
  <div class="pill">💎 <span id="diamonds">0</span></div>
  <div class="pill">🎂 גיל <span id="age">5</span></div>
  <div class="sp"></div>
+ <button class="hbtn" id="langBtn" onclick="toggleLang()">🌐 English</button>
  <button class="hbtn" id="musicBtn" onclick="toggleMusic()">🎵 מוזיקה</button>
  <button class="hbtn" onclick="openPanel('missionsPanel')">💗 משימות</button>
  <button class="hbtn" onclick="openPanel('homePanel')">🏡 הבית שלי</button>
@@ -141,6 +176,7 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
 <div class="overlay" id="startPanel">
  <div class="panel">
   <h1>עיר החסד</h1>
+  <div class="langRow"><button class="langBtn" data-lang="he" onclick="setLang('he')">🇮🇱 עברית</button><button class="langBtn" data-lang="en" onclick="setLang('en')">🌐 English</button></div>
   <div class="sub">🌈 גרפיקה בינלאומית חדשה! עולם פתוח אינסופי! הולכים, מגלים שכונות חדשות, פוגשים ילדים ואנשים ועושים טוב 💎</div>
   <canvas id="heroChar" width="360" height="235" aria-label="הדמות שלי"></canvas>
   <div class="sub">בחרו דמות ילדותית יפה 👇</div>
@@ -172,7 +208,7 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
 </div></div>
 
 <div class="overlay hidden" id="characterPanel"><div class="panel">
- <h2>🧒 בוחרים דמות</h2><div class="sub">דמויות ילדותיות יפות — הבחירה נשמרת, והדמות גדלה מגיל 5 עד 18</div>
+ <h2>🧒 בוחרים דמות</h2><div class="langRow"><button class="langBtn" data-lang="he" onclick="setLang('he')">🇮🇱 עברית</button><button class="langBtn" data-lang="en" onclick="setLang('en')">🌐 English</button></div><div class="sub">דמויות ילדותיות יפות — הבחירה נשמרת, והדמות גדלה מגיל 5 עד 18</div>
  <canvas id="heroChar2" width="360" height="235" aria-label="תצוגת הדמות הנבחרת"></canvas>
  <div class="charGrid" id="charGrid2"></div><div class="sub" id="selectedCharLabel2"></div>
  <button class="big close" onclick="closePanels()">▶ חזרה לעיר</button>
@@ -193,6 +229,59 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
 
 <script>
 "use strict";
+
+/* v3.1 Hebrew + English: full toggle, saved choice, RTL/LTR */
+let LANG=localStorage.getItem("city-kindness-lang")||"he";if(LANG!=="en")LANG="he";
+const HE_EN={"עיר החסד": "City of Kindness", "החסד": "Kindness", "עיר": "City", "אני": "Me", "אמא": "Mom", "אבא": "Dad", "סבא": "Grandpa", "סבתא": "Grandma", "השכן": "Neighbor", "המוכר": "Shopkeeper", "המורה": "Teacher", "הגנן": "Gardener", "האחות": "Nurse", "המתנדבת": "Volunteer", "נועם": "Noam", "איתי": "Itay", "יונתן": "Yonatan", "עומר": "Omer", "מיה": "Mia", "נועה": "Noa", "תמר": "Tamar", "ליאן": "Lian", "אורי": "Uri", "ליאור": "Lior", "הילה": "Hila", "שירה": "Shira", "איתן": "Eitan", "מאיה": "Maya", "רוני": "Roni", "אלמה": "Alma", "נדב": "Nadav", " המבוגר": " the Elder", " הילד": " the Kid", "חולצה ירוקה · מכנס כחול": "Green shirt · blue pants", "חולצה ירוקה · מכנס טורקיז": "Green shirt · turquoise pants", "חולצה חרדל · מכנס ירוק": "Mustard shirt · green pants", "חולצה סגולה · מכנס אדום": "Purple shirt · red pants", "חולצה כחולה": "Blue shirt", "חולצה ירוקה": "Green shirt", "חולצה ליים · שיער בהיר": "Lime shirt · light hair", "חולצה צהובה · שיער אדמדם": "Yellow shirt · reddish hair", "הבית והחצר": "Home & Yard", "הרחוב שלנו": "Our Street", "השכונה": "The Neighborhood", "העיר": "The City", "עיר גדולה": "Big City", "עולמות חדשים": "New Worlds", "מובילים חסד בעולם": "Leading Kindness Worldwide", "לסדר את הצעצועים": "Tidy the Toys", "אספו את הצעצועים בחצר הבית והחזירו לקופסה": "Collect the toys in the yard and put them back in the box", "החצר מסודרת! אמא ואבא שמחים 😊": "The yard is tidy! Mom and Dad are happy 😊", "כוס מים לסבא": "A Glass of Water for Grandpa", "קחו כוס מים מהבית והביאו לסבא בגינה": "Take a glass of water from home to Grandpa in the garden", "סבא שותה ומחייך: תודה רבה! 💗": "Grandpa drinks and smiles: Thank you! 💗", "להשקות את הפרחים": "Water the Flowers", "עברו ליד כל הפרחים הצמאים בגינה": "Visit every thirsty flower in the garden", "הפרחים פורחים ויפים! 🌻": "The flowers are blooming beautifully! 🌻", "ללוות סבתא במעבר החציה": "Walk Grandma Across the Crosswalk", "הגיעו לסבתא ולוו אותה יד ביד לצד השני": "Reach Grandma and walk her hand in hand to the other side", "סבתא חצתה בבטחה. כל הכבוד! 💗": "Grandma crossed safely. Well done! 💗", "להרים קניות שנפלו": "Pick Up Fallen Groceries", "אספו את המצרכים שנפלו ליד החנות": "Collect the groceries that fell near the shop", "כל הקניות בסל. השכן אומר תודה!": "All the groceries are in the basket. The neighbor says thanks!", "להאכיל את החתול": "Feed the Cat", "הביאו אוכל ומים לחתול הקטן בפארק": "Bring food and water to the little cat in the park", "החתול שבע ומגרגר 😻": "The cat is full and purring 😻", "סל אוכל לשכן": "Food Basket for a Neighbor", "אספו מצרכים לסל נתינה והביאו לשכן": "Collect food for a giving basket and bring it to the neighbor", "הסל מלא! נתינה מכל הלב 💗": "The basket is full! Giving from the heart 💗", "לעזור לסבא בתחנה": "Help Grandpa at the Bus Stop", "לוו את סבא לתחנת האוטובוס ועזרו לו לשבת": "Walk Grandpa to the bus stop and help him sit", "סבא יושב בנחת. כבוד למבוגר!": "Grandpa sits comfortably. Respect for elders!", "לנקות את הפארק": "Clean the Park", "אספו את הלכלוך בפארק ושמרו על הטבע": "Collect litter in the park and protect nature", "הפארק נקי וירוק! 🌳": "The park is clean and green! 🌳", "להחזיר ארנק שאבד": "Return a Lost Wallet", "מצאו את הארנק בכיכר והחזירו לבעלים": "Find the wallet in the square and return it to its owner", "הבעלים שמח מאוד. השבת אבדה! 💗": "The owner is so happy. Lost and found! 💗", "לתקן גדר של שכנה": "Fix a Neighbor's Fence", "אספו קרשים וברגים ליד ביתה של השכנה": "Collect planks and screws near the neighbor's home", "הגדר חזקה ויפה כמו חדשה!": "The fence is strong and beautiful, like new!", "ארוחה למשפחה": "A Meal for the Family", "אספו מצרכים מהשוק ובשלו להורים — כיבוד אב ואם": "Collect market food and cook for your parents — honoring Mom and Dad", "המשפחה יושבת יחד. איזה ריח טוב!": "The family sits together. What a lovely smell!", "פינה יפה להורים בגינה": "A Beautiful Corner for Parents", "בנו להורים פינה יפה: פרחים, ספסל וצל": "Build your parents a lovely corner: flowers, a bench and shade", "ההורים מתרגשים. זו המתנה הכי יפה 💗": "Your parents are moved. This is the loveliest gift 💗", "גינה פורחת": "Blooming Garden", "פרחים צבעוניים סביב הבית בעיר": "Colorful flowers around your city home", "חדר יפה": "Beautiful Room", "חלונות מוארים ויפים בבית": "Bright, beautiful windows at home", "בית עם גינה": "House with a Garden", "בית גדול יותר לכל המשפחה": "A bigger home for the whole family", "כלב חבר": "Dog Friend", "כלב נאמן שהולך אחריכם בעיר": "A loyal dog who follows you around the city", "פינה להורים": "Parents' Corner", "ספסל, פרחים וצל להורים בחצר": "A bench, flowers and shade for your parents", "חנות חסד": "Kindness Shop", "שלט לב גדול על החנות בעיר": "A big heart sign on the city shop", "🏠 הבית שלנו": "🏠 Our Home", "🍞 מאפייה": "🍞 Bakery", "🏫 בית ספר": "🏫 School", "🛒 חנות": "🛒 Shop", "📚 ספרייה": "📚 Library", "🎨 מרכז יצירה": "🎨 Art Center", "🏥 מרפאה": "🏥 Clinic", "💗 בית החסד": "💗 Kindness House", "🌻 גינה": "🌻 Garden", "🎨 יצירה": "🎨 Art", "🏠 בית": "🏠 Home", "🛒 חנות קטנה": "🛒 Small Shop", "🚌 אוטובוס החסד": "🚌 Kindness Bus", "שוק החסד": "Kindness Market", "שכונת הלב": "Heart Neighborhood", "שכונת המזרקה": "Fountain Neighborhood", "שכונת העצים": "Tree Neighborhood", "שכונת הקשת": "Rainbow Neighborhood", "גבעת הפרחים": "Flower Hill", "גינת הידידות": "Friendship Garden", "רחוב השמש": "Sun Street", "כיכר החיוך": "Smile Square", "עמק השלום": "Peace Valley", "גבעת הציפורים": "Bird Hill", "רחוב הידיים הטובות": "Helping Hands Street", "גינת הכוכבים": "Star Garden", "העיר שלנו": "Our City", "איזה ילד טוב! 💗": "What a kind kid! 💗", "גאה בך!": "Proud of you!", "תודה שבאת לבקר": "Thanks for visiting", "אפשר יד לחצות? 💗": "May I hold your hand to cross? 💗", "שכנים טובים זה אוצר": "Good neighbors are a treasure", "בוקר טוב! ☀️": "Good morning! ☀️", "בוא נשחק בפארק!": "Let's play in the park!", "הפארק הכי יפה נקי 🌳": "The prettiest park is clean 🌳", "מעשה טוב אחד ביום!": "One good deed a day!", "הפרחים אוהבים מים 🌻": "Flowers love water 🌻", "בריאות לכולם 💗": "Health for everyone 💗", "מתנדבים מכל הלב!": "Volunteering from the heart!", "ברוכים הבאים לשכונה! 💗": "Welcome to the neighborhood! 💗", "איזה כיף שבאתם!": "So glad you came!", "כאן עוזרים אחד לשני": "Here we help each other", "פרחים ל": "Flowers for ", "אספו פרחים בשכונה החדשה והביאו ל": "Collect flowers in the new neighborhood and bring them to ", "סל טוב ב": "Kind Basket in ", "אספו מצרכים לסל והביאו ל": "Collect food for a basket and bring it to ", "ספרים לילדי ": "Books for the Kids of ", "אספו ספרים וצעצועים לילדי השכונה": "Collect books and toys for the neighborhood kids", "ללוות ב": "Walk Together in ", "לוו את ": "Walk ", " יד ביד לכיכר השכונה": " hand in hand to the neighborhood square", "השכונה החדשה מחייכת בזכותכם! 💗": "The new neighborhood is smiling thanks to you! 💗", "🌈 גרפיקה בינלאומית חדשה! עולם פתוח אינסופי! הולכים, מגלים שכונות חדשות, פוגשים ילדים ואנשים ועושים טוב 💎": "🌈 New international graphics! An endless open world! Walk, discover new neighborhoods, meet kids and people, and do good 💎", "בחרו דמות ילדותית יפה 👇": "Choose a cute character 👇", "הדמות שלי": "My character", "הדמות שלי: ": "My character: ", "👦 אני בן": "👦 I'm a boy", "👧 אני בת": "👧 I'm a girl", "▶ נכנסים לעיר!": "▶ Enter the City!", "משחק רגוע לכל המשפחה, בלי אלימות ובלי צ'אט חופשי לילדים.": "A calm game for the whole family, with no violence and no free chat for kids.", "מתחילים בגיל 5 בבית ובחצר, גדלים עד גיל 18 — עוזרים לסבתא לחצות, נותנים סל אוכל לשכן, מכבדים אב ואם, אוספים יהלומי חסד ומשדרגים את הבית למשפחה. 💗": "Start at age 5 at home, grow to 18 — help Grandma cross, give a food basket to a neighbor, honor your parents, collect kindness diamonds and upgrade the family home. 💗", "🎮 מחשב: חצים / WASD ללכת · Shift לרוץ · רווח לקפוץ · E לעזור &nbsp;|&nbsp; 📱 טלפון: ג'ויסטיק וכפתורים": "🎮 Computer: Arrows / WASD to walk · Shift to run · Space to jump · E to help &nbsp;|&nbsp; 📱 Phone: joystick and buttons", "💗 מי צריך עזרה היום?": "💗 Who needs help today?", "בחרו משימה — החץ בעיר יוביל אתכם אליה": "Choose a mission — the arrow in the city will lead you there", "🏡 הבית שלי": "🏡 My Home", "ביהלומי החסד משדרגים את הבית — השדרוגים מופיעים בעיר!": "Use kindness diamonds to upgrade your home — upgrades appear in the city!", "🧒 בוחרים דמות": "🧒 Choose a Character", "דמויות ילדותיות יפות — הבחירה נשמרת, והדמות גדלה מגיל 5 עד 18": "Cute characters — your choice is saved, and your character grows from age 5 to 18", "תצוגת הדמות הנבחרת": "Selected character preview", "▶ חזרה לעיר": "▶ Back to the City", "🎨 קרדיטים לגרפיקה": "🎨 Graphics Credits", "הגרפיקה האמיתית במשחק מבוססת על ערכות חינמיות ברישיון": "The game's real graphics are based on free kits licensed under", "מאת": "by", "CC0 מאפשר שימוש אישי ומסחרי, שינוי והפצה של המשחק. הקרדיט אינו חובה, אבל ניתן באהבה. חלק מהמודלים רונדרו לספרייטים ושונו בצבעי גגות/עצים/בגדים כדי ליצור עיר צבעונית ודמויות לבחירה.": "CC0 allows personal and commercial use, modification and distribution. Credit is not required, but given with love. Some models were rendered as sprites and recolored (roofs, trees, clothes) to create a colorful city and selectable characters.", "אין במשחק נכסי Roblox/Fortnite, אין סממנים דתיים ואין אלימות.": "The game has no Roblox/Fortnite assets, no religious symbols and no violence.", "👆 לחצו על מקום בעיר והדמות תלך לשם · או חצים / WASD · הרמז ייעלם כשתתחילו ללכת": "👆 Tap a place in the city and your character will walk there · or use Arrows / WASD · This hint disappears when you start walking", "סגירת הרמז": "Close hint", "🎂 גיל": "🎂 Age", "🎵 מוזיקה": "🎵 Music", "🎵 מוזיקה: פועלת": "🎵 Music: On", "💗 משימות": "💗 Missions", "🧒 החלפת דמות": "🧒 Change Character", "🎨 גרפיקה": "🎨 Graphics", "💗 לעזור!": "💗 Help!", "קפיצה": "Jump", "ריצה": "Run", "גיל ": "Age ", "יהלומי חסד": "kindness diamonds", "✔ עשיתם טוב! אפשר שוב": "✔ You did good! Play again", "עוד לא": "Not yet", "▶ ללכת לעזור": "▶ Go Help", "✔ כבר בבית שלכם": "✔ Already in your home", "צריך עוד יהלומים": "Need more diamonds", "לקנות ביהלומים": "Buy with Diamonds", "עשו מעשים טובים, אספו יהלומים ושדרגו את הבית": "Do good deeds, collect diamonds and upgrade your home", "🌈 ברוכים הבאים לעיר החסד!": "🌈 Welcome to City of Kindness!", "🎵 מוזיקה רגועה פועלת": "🎵 Calm music is playing", "🔇 המוזיקה כבויה": "🔇 Music is off", "👆 לחצו על מקום פנוי בעיר": "👆 Tap an open place in the city", "🧒 בחרתם את ": "🧒 You chose ", "בחירת ": "Choose ", "🗺️ שכונה חדשה: ": "🗺️ New neighborhood: ", " — לכו אל ": " — go to ", " (עקבו אחרי החץ)": " (follow the arrow)", "🤝 מחזיקים יד — לוו את ": "🤝 Holding hands — walk ", " לנקודה הזוהרת": " to the glowing point", "✨ אספו את כל הפריטים הזוהרים (": "✨ Collect all the glowing items (", " (שוב — חצי פרס)": " (again — half reward)", "🎂 גדלתם! עכשיו גיל ": "🎂 You grew up! Now age ", " נפתח!": " is unlocked!", "🧺 עכשיו הביאו הכול אל ": "🧺 Now bring everything to ", "✨ יפה! נשארו ": "✨ Nice! Left: ", " — מופיע עכשיו בעיר!": " — now appears in the city!", "💗 לעזור ל": "💗 Help ", "💗 לתת ל": "💗 Give to ", " מטר · 💎 ": " m · 💎 ", " מ׳": " m", "עולם פתוח רגוע לכל המשפחה: דמויות זזות בעיר חיה, עוזרים, אוספים יהלומי חסד ומשדרגים את הבית. בלי אלימות, בלי צ'אט חופשי לילדים.": "A calm open world for the whole family: characters move in a living city, help others, collect kindness diamonds and upgrade their home. No violence, no free chat for kids."};
+const HE_KEYS=Object.keys(HE_EN).sort((a,b)=>b.length-a.length);
+function tr(s){
+ if(LANG!=="en"||typeof s!=="string"||!/[֐-׿]/.test(s))return s;
+ if(HE_EN[s])return HE_EN[s];
+ let out=s;
+ out=out.replace(/נפתח בגיל (\d+) — (.+)/,(m,a,w)=>"Unlocks at age "+a+" — "+tr(w));
+ out=out.replace(/אספו פריטים זוהרים: (\d+)\/(\d+)/,"Collect glowing items: $1/$2");
+ out=out.replace(/לכו אל (.+) ולחצו E \/ לעזור/,(m,n)=>"Go to "+tr(n)+" and press E / Help");
+ out=out.replace(/הביאו הכול אל (.+) ולחצו E/,(m,n)=>"Bring everything to "+tr(n)+" and press E");
+ out=out.replace(/הבית שלכם גדל ויפה יותר \((\d+) שדרוגים\) 💗/,"Your home is bigger and prettier ($1 upgrades) 💗");
+ out=out.replace(/💎 (\d+) יהלומי חסד/,"💎 $1 kindness diamonds");
+ out=out.replace(/גיל (\d+)/g,"Age $1");
+ for(const k of HE_KEYS){if(out.includes(k))out=out.split(k).join(HE_EN[k])}
+ return out;
+}
+const _fillText=CanvasRenderingContext2D.prototype.fillText,_strokeText=CanvasRenderingContext2D.prototype.strokeText,_measureText=CanvasRenderingContext2D.prototype.measureText;
+CanvasRenderingContext2D.prototype.fillText=function(t,...a){return _fillText.call(this,tr(String(t)),...a)};
+CanvasRenderingContext2D.prototype.strokeText=function(t,...a){return _strokeText.call(this,tr(String(t)),...a)};
+CanvasRenderingContext2D.prototype.measureText=function(t){return _measureText.call(this,tr(String(t)))};
+function translateDOM(root){
+ const walker=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const n of nodes){
+  if(n._he===undefined){if(/[֐-׿]/.test(n.nodeValue))n._he=n.nodeValue;else continue}
+  const val=LANG==="en"?tr(n._he):n._he;
+  if(n.nodeValue!==val)n.nodeValue=val;
+ }
+ document.querySelectorAll("[aria-label],[title]").forEach(el=>{
+  for(const at of["aria-label","title"]){const v=el.getAttribute(at);if(!v)continue;
+   const key="_he_"+at;if(el[key]===undefined){if(/[֐-׿]/.test(v))el[key]=v;else continue}
+   el.setAttribute(at,LANG==="en"?tr(el[key]):el[key])}
+ });
+}
+let _trBusy=false;
+new MutationObserver(()=>{if(_trBusy)return;_trBusy=true;requestAnimationFrame(()=>{_trBusy=false;translateDOM()})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+function setLang(l){
+ LANG=l==="en"?"en":"he";localStorage.setItem("city-kindness-lang",LANG);
+ document.documentElement.lang=LANG;document.documentElement.dir=LANG==="en"?"ltr":"rtl";
+ document.title=LANG==="en"?"City of Kindness v3.1":"עיר החסד — City of Kindness v3.1";
+ const lb=document.getElementById("langBtn");if(lb)lb.textContent=LANG==="en"?"🌐 עברית":"🌐 English";
+ document.querySelectorAll(".langBtn").forEach(b=>b.classList.toggle("sel",b.dataset.lang===LANG));
+ translateDOM();
+ if(typeof refresh==="function")refresh();
+ if(typeof applyCharacter==="function")applyCharacter();
+ if(typeof updateHUD==="function")updateHUD();
+ translateDOM();
+}
+function toggleLang(){setLang(LANG==="en"?"he":"en")}
+
 /* v0.6 reliability: roundRect polyfill (older Safari/Android), silent recovery instead of a frozen blank game */
 if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){
  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r||0,w/2,h/2);
@@ -755,7 +844,7 @@ function drawSigns(){ /* v2.5 deferred signs drawn once, above foliage, fully re
  framePlacedSigns=[];
 }
 
-/* ===== v3.0 international graphics layer =====
+/* ===== v3.1 international graphics layer =====
    Rich layered sky, warm cinematic lighting, detailed houses/trees,
    bunting + string lights, blossom/fruit, character glow + squash.
    Existing Kenney CC0 atlas + painterly procedural layers; stylized 2.5D. */
@@ -851,7 +940,7 @@ function drawChar(c,t){
  const name=(c.old?"old":"char")+variant+"_"+frame;
  softShadow(c.x,c.y+6,30*c.scale,9,Math.max(.12,.30-jumpY*.003));
  const r=spriteRect(name),w=baseH*r[2]/r[3]*(age>=16?.92:1);
- /* v3.0 squash-and-stretch walk/idle breathing + warm rim glow */
+ /* v3.1 squash-and-stretch walk/idle breathing + warm rim glow */
  const squash=c.moving?1+Math.sin(c.phase*2)*.035:1+Math.sin(t*2.2+c.phase)*.018;
  glowDot(c.x,c.y-baseH*.48,baseH*.62,c===player?"rgba(255,209,102,.95)":"rgba(255,240,200,.95)",c===player?.30:.16);
  ctx.save();ctx.translate(c.x,c.y-bob-jumpY+4);ctx.scale(2-squash,squash);ctx.translate(-c.x,-(c.y-bob-jumpY+4));
@@ -1424,9 +1513,9 @@ function drawForeground(t){
    ctx.fillStyle=lg;ctx.beginPath();ctx.ellipse(lx,ly,54,25,a,0,7);ctx.fill();
    if(i%4===0)detailedFlower(lx,ly,["#f9a8d4","#fde68a","#fff"][i%3],1.5,t)}
   ctx.restore()}
- for(let i=0;i<3;i++){const bx=((i*520+t*24-cam.x*.06)%(VW+420)+(VW+420))%(VW+420)-210;
-  const by=118+i*64+Math.sin(t*.8+i*2)*16,c=["#e6517a","#0ea5e9","#f59e0b"][i];
-  ctx.save();ctx.translate(bx,by);
+ const _mob=VW<700,_bn=_mob?1:3,_bs=_mob?.55:1;for(let i=0;i<_bn;i++){const bx=((i*520+t*24-cam.x*.06)%(VW+420)+(VW+420))%(VW+420)-210;
+  const by=(_mob?86:118)+i*64+Math.sin(t*.8+i*2)*16,c=["#e6517a","#0ea5e9","#f59e0b"][i];
+  ctx.save();ctx.translate(bx,by);ctx.scale(_bs,_bs);ctx.globalAlpha=_mob?.85:1;
   const bg=ctx.createRadialGradient(-16,-22,8,0,0,62);bg.addColorStop(0,"#ffffff");bg.addColorStop(.28,c);bg.addColorStop(1,shade(c,-55));
   ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(0,0,48,58,0,0,7);ctx.fill();
   ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.ellipse(-18,-24,13,24,-.35,0,7);ctx.fill();
@@ -1439,8 +1528,8 @@ function draw(t){
  frameLabelBlockers=[];frameSigns=[]; /* v2.4 per-frame sign/balloon blockers for labels */
  positionQuestCard(); /* v2.6 quest card steps aside from fountain top when feasible */
  if(QUALITY>=.6&&!safeMode){const fz=currentZoom(); /* v2.6 foreground balloons drawn over labels: register as label blockers so המורה/סבא labels are never covered by a balloon */
-  for(let i=0;i<3;i++){const bx=((i*520+t*24-cam.x*.06)%(VW+420)+(VW+420))%(VW+420)-210;
-   const by=118+i*64+Math.sin(t*.8+i*2)*16;
+  for(let i=0;i<(VW<700?1:3);i++){const bx=((i*520+t*24-cam.x*.06)%(VW+420)+(VW+420))%(VW+420)-210;
+   const by=(VW<700?86:118)+i*64+Math.sin(t*.8+i*2)*16;
    frameLabelBlockers.push({x0:cam.x+(bx-52-VW/2)/fz,x1:cam.x+(bx+52-VW/2)/fz,
     y0:cam.y+(by-62-VH/2)/fz,y1:cam.y+(by+104-VH/2)/fz})}}
  ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -1861,20 +1950,20 @@ let toastTimer=null,hintDone=false; /* v2.5 hint persistent or clearly dismissib
 function showMoveHint(){if(!hintDone)document.getElementById("moveHint").style.display="flex"}
 function dismissMoveHint(){hintDone=true;document.getElementById("moveHint").style.display="none"}
 document.getElementById("hintClose").onclick=dismissMoveHint;
-function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",3400)}
+function toast(msg){const el=document.getElementById("toast");el.textContent=tr(msg);el.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",3400)}
 function updateHUD(){
  const q=document.getElementById("quest"),pr=document.getElementById("prompt");
  if(started&&quest){q.style.display="block";
-  document.getElementById("qTitle").textContent=quest.m.ic+" "+quest.m.t;
-  document.getElementById("qText").textContent=
+  document.getElementById("qTitle").textContent=quest.m.ic+" "+tr(quest.m.t);
+  document.getElementById("qText").textContent=tr(
    quest.stage==="collect"?`אספו פריטים זוהרים: ${quest.points.filter(p=>p.got).length}/${quest.points.length}`:
    quest.stage==="go"?`לכו אל ${quest.target.name} ולחצו E / לעזור`:
    quest.stage==="deliver"?`הביאו הכול אל ${quest.target.name} ולחצו E`:
-   `לוו יד ביד אל הלב הזוהר — לאט ובבטחה`;
-  const tp=questTargetPos();document.getElementById("qDist").textContent=tp?"📍 "+(frameQuestDist===null?refreshQuestDistance():frameQuestDist)+" מטר · 💎 "+quest.m.r:"";
+   `לוו יד ביד אל הלב הזוהר — לאט ובבטחה`);
+  const tp=questTargetPos();document.getElementById("qDist").textContent=tp?"📍 "+(frameQuestDist===null?refreshQuestDistance():frameQuestDist)+tr(" מטר · 💎 ")+quest.m.r:"";
   const near=tp&&(quest.stage==="go"||quest.stage==="deliver")&&Math.hypot(player.x-tp.x,player.y-tp.y)<120;
   pr.style.display=near?"block":"none";
-  document.getElementById("promptBtn").textContent=quest.stage==="deliver"?"💗 לתת ל"+quest.target.name:"💗 לעזור ל"+quest.target.name+"  (E)";
+  document.getElementById("promptBtn").textContent=quest.stage==="deliver"?tr("💗 לתת ל")+tr(quest.target.name):tr("💗 לעזור ל")+tr(quest.target.name)+"  (E)";
  }else{q.style.display="none";pr.style.display="none"}
 }
 function drawMinimap(){
@@ -1949,7 +2038,7 @@ function drawHero(){ /* large preview in BOTH start + החלפת דמות panels
   const hc=document.getElementById(id);if(!hc)continue;
   ctx=hc.getContext("2d");
   ctx.clearRect(0,0,hc.width,hc.height);
-  /* v3.0 beautiful start hero scene: sky, sun, rainbow, hills, houses, trees */
+  /* v3.1 beautiful start hero scene: sky, sun, rainbow, hills, houses, trees */
   const hg=ctx.createLinearGradient(0,0,0,235);
   hg.addColorStop(0,"#5ec8ff");hg.addColorStop(.55,"#c9efff");hg.addColorStop(.78,"#fff0c2");hg.addColorStop(1,"#8fe388");
   ctx.fillStyle=hg;ctx.fillRect(0,0,360,235);
@@ -1977,6 +2066,7 @@ function drawHero(){ /* large preview in BOTH start + החלפת דמות panels
  ctx=mainCtx;pendingLabels=[];
 }
 if(S.char===undefined||S.char===null)S.char=S.who==="girl"?4:0;applyCharacter();refresh();drawHero();
+setLang(LANG);
 </script>
 </body>
 </html>

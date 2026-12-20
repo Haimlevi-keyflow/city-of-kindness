@@ -1,4 +1,4 @@
-# עיר החסד — City of Kindness v3.0
+# עיר החסד — City of Kindness v3.1
 
 עולם פתוח חי בסגנון דמויות ילדים ואנשים ממשיות יותר זזות: הולכים בעיר צבעונית, מצלמה עוקבת,
 תושבים מסתובבים ומדברים, אוטובוס נוסע, מזרקה, פרפרים ופרחים.
@@ -73,9 +73,12 @@
 - Procedural fallback if atlas fails to load; in-game credits panel.
 
 
-## v3.0 international graphics
+## v3.1 international graphics
 - Rich layered sky: rainbow, fairytale castle silhouette, god-ray light shafts, horizon depth fog, sun/clouds/birds/mountains/skyline/hills parallax.
 - Detailed houses/shops: striped awnings with scalloped edges, warm window glow, flower boxes, chimney smoke, stepping-stone paths, glowing lanterns; trees with blossom/fruit, hanging lanterns and dappled light.
 - Festive plaza: bunting flags, string lights, confetti petals, fountain/heart gate/market stalls, textured roads/sidewalks, benches/planters/lamps/cars/bus.
 - Characters: squash-and-stretch walk, idle breathing, cheer hearts/stars, warm rim glow, accessories; beautiful start hero scene with sky/rainbow/houses/trees behind the selected character.
 - Assets: existing Kenney CC0 atlas (see assets/CREDITS.md) + painterly procedural layers. Free only. Honest limit: stylized 2.5D canvas, not Roblox 3D/photorealistic.
+
+
+v3.1: Full Hebrew + English language toggle (saved, RTL/LTR) and mobile portrait fixes.
