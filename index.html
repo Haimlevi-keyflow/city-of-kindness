@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v4.7</title>
+<title>עיר החסד — City of Kindness v4.8</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -65,6 +65,7 @@ h1{margin:4px 0 0;font-size:clamp(40px,8vw,68px);font-weight:950;letter-spacing:
 #quest b{font-size:15px}.card{padding:14px 10px;border-radius:26px}h1{font-size:36px}.sub{font-size:14px}.chips span{font-size:11px;padding:4px 9px}.mini{transform:scale(.72);transform-origin:top center;height:110px;margin:0 auto}.char{padding:7px 2px 7px;border-radius:18px}.char b{font-size:14px;margin-top:8px}
 #chars{gap:8px}#joy{width:106px;height:106px;bottom:16px;inset-inline-start:16px}
 #act{width:82px;height:82px;bottom:26px;inset-inline-end:16px}#enter{font-size:20px;padding:13px 34px}}
+#act.ready{outline:4px solid #ffd54f;transform:scale(1.06);box-shadow:0 0 0 6px rgba(255,213,79,.35),0 14px 34px rgba(0,0,0,.35)}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
 </head><body class="start-open"><canvas id="c"></canvas>
@@ -98,8 +99,8 @@ const NPCDEF=[["סבתא","Grandma",0x9c27b0],["שכן","Neighbor",0x607d8b],["�
 let lang=localStorage.getItem('city-kindness-lang')||'he';
 let sel=+localStorage.getItem('city-kindness-char')||0;
 let S=JSON.parse(localStorage.getItem('city-kindness-v4')||'{"diamonds":0,"age":5,"mission":0}');
-const T={he:{title:"עיר החסד",sub:"גרפיקה בינלאומית תלת־ממדית · עולם פתוח של מעשים טובים",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈"},
-en:{title:"City of Kindness",sub:"International 3D graphics · An open world of good deeds",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈"}};
+const T={he:{title:"עיר החסד",sub:"גרפיקה בינלאומית תלת־ממדית · עולם פתוח של מעשים טובים",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛"},
+en:{title:"City of Kindness",sub:"International 3D graphics · An open world of good deeds",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛"}};
 function save(){localStorage.setItem('city-kindness-v4',JSON.stringify(S))}
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -126,12 +127,13 @@ const c=m.clone();c.userData.__faderCloned=true;
 c.userData.baseOpacity=m.opacity;c.userData.baseTransparent=m.transparent;
 mats.add(c);return c};
 o.material=Array.isArray(o.material)?o.material.map(prep):prep(o.material)}});
-f.mats=[...mats];f.meshes=meshes;f.childCount=count;return f}
+f.mats=[...mats];f.meshes=meshes;f.childCount=count;meshes.forEach(m=>{if(m.userData.__baseShadow===undefined)m.userData.__baseShadow=m.castShadow});return f}
 function registerFader(group,x,z,r,h){const f={x,z,r:Math.max(r,1.2),h,mats:[],opacity:1,group,meshes:[],childCount:-1};
 collectFader(f);faders.push(f);return f}
 function refreshFader(f){let count=0;f.group.traverse(()=>count++);
 if(count!==f.childCount||f.meshes.some(m=>!m.parent))collectFader(f);return f}
-function setFaderOpacity(f,o){if(Math.abs(f.opacity-o)<.005)return;f.opacity=o;
+function setFaderOpacity(f,o){if(Math.abs(f.opacity-o)<.005&&o>.015)return;f.opacity=o;f.group.visible=o>.015;
+f.meshes.forEach(m=>m.castShadow=o>.2&&!!m.userData.__baseShadow);
 f.mats.forEach(m=>{const base=m.userData.baseOpacity??1;m.opacity=base*o;
 const tr=o<.999||!!m.userData.baseTransparent;
 if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.depthWrite=o>=.999})}
@@ -167,6 +169,9 @@ const r=box(w,.07,d,0x7d93a8,x,.075+lv,z);r.rotation.y=rot;r.castShadow=false;
 vert?x+s*(w/2-.3):x,.125+lv,vert?z:z+s*(d/2-.3));edge.castShadow=false});
 for(let i=-4;i<=4;i++){const s=box(vert?.28:2.2,.03,vert?2.2:.28,0xfff8e1,vert?x:x+i*7,.13+lv,vert?z+i*7:z);s.castShadow=false}return r}
 road(130,9,0,0);road(9,130,0,0);road(110,8,0,-34);road(110,8,0,34);road(8,110,-34,0);road(8,110,34,0);
+// zebra crossing used by the Grandma escort sequence (x=9, across z=0 road)
+for(let i=0;i<7;i++){const stripe=box(3.4,.045,.58,0xffffff,9,.17,-3.6+i*1.2);stripe.castShadow=false}
+[-1,1].forEach(s=>{const kerb=box(3.8,.16,.42,s<0?0xff8fab:0x35c4b5,9,.16,s*5.05);kerb.castShadow=false});
 const plazaRim=new THREE.Mesh(new THREE.TorusGeometry(17,.2,10,72),M(0xff8fab,.6));
 plazaRim.rotation.x=Math.PI/2;plazaRim.scale.z=.45;plazaRim.position.y=.23;plazaRim.receiveShadow=true;scene.add(plazaRim);
 const pendingSigns=[];
@@ -201,7 +206,7 @@ welcomeSign.position.set(0,7.35,.34);welcomeSign.renderOrder=4;arch.add(welcomeS
 pendingSigns.push({mesh:welcomeSign,he:'ברוכים הבאים לעיר החסד',en:'Welcome to the City of Kindness',bg:'#00897b'});
 [-5.9,5.9].forEach(px=>addCollider(px,8.2,.8,8.6));registerFader(arch,0,8.2,6.6,8.6);
 // No bunting over the spawn promenade: foreground cones blocked the
-// welcome sign and the player in the arriving camera view (v4.7).
+// welcome sign and the player in the arriving camera view (v4.8).
 })();
 // fountain + heart gate
 (function fountain(){const g=new THREE.Group();scene.add(g);cyl(5.2,5.8,1,0xb0bec5,0,.5,0,g,28);
@@ -325,14 +330,14 @@ for(let i=1;i<10;i++){const t=i/10,q=p0.clone().lerp(p1,t);
 const f=cone(.4,.82,[0xff4081,0xffeb3b,0x40c4ff,0x69f0ae][i%4],q.x,10.05-Math.sin(t*Math.PI)*.9,q.z,bg);
 f.rotation.x=Math.PI;f.castShadow=false}
 const mid=p0.clone().add(p1).multiplyScalar(.5);
-registerFader(bg,mid.x,mid.z,8.4,11)}
+const bf=registerFader(bg,mid.x,mid.z,8.4,11);bf.points=pts.concat(pts.map(q=>new THREE.Vector3(q.x,q.y-.55,q.z)));bf.isBunting=true}
 function labelSprite(text){const cv=document.createElement('canvas');cv.width=384;cv.height=96;const x=cv.getContext('2d');
 x.fillStyle='rgba(255,255,255,.94)';x.beginPath();x.roundRect(52,14,280,68,34);x.fill();
 x.fillStyle='#17324f';let fs=40;x.font='900 '+fs+'px Arial';
 while(x.measureText(text).width>248&&fs>20){fs-=2;x.font='900 '+fs+'px Arial'}
 x.textAlign='center';x.textBaseline='middle';x.fillText(text,192,50);
 const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
-const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,sizeAttenuation:false}));s.scale.set(.145,.036,1);s.renderOrder=990;return s}
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,sizeAttenuation:false}));s.scale.set(.145,.036,1);s.renderOrder=1005;return s}
 function makeKid(cfg,scale=1){const g=new THREE.Group();const skin=new THREE.Color(cfg.skin),hair=new THREE.Color(cfg.hair);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.54,.72,8,18),M(cfg.shirt,.65));body.position.y=1.22;body.castShadow=true;g.add(body);
 const stripe=new THREE.Mesh(new THREE.TorusGeometry(.53,.075,8,24),M(0xffffff,.55));stripe.position.y=1.28;stripe.rotation.x=Math.PI/2;stripe.scale.z=.72;g.add(stripe);
@@ -393,11 +398,11 @@ const npcs=MISSIONS.map((m,i)=>{const cfg={shirt:NPCDEF[i][2],pants:0x455a64,hai
 const npcScale=i===0?.92:1,g=makeKid(cfg,npcScale);
 const baseY=characterBaseY(m.x,m.z,npcScale);
 g.position.set(m.x,baseY,m.z);g.rotation.y=Math.atan2(-m.x,-m.z);scene.add(g);
-const lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);lab.position.y=3.8;g.add(lab);
+const lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);lab.position.y=3.55;g.add(lab);
 registerFader(g,m.x,m.z,1.25,3.7);
 return{g,lab,phase:i*1.7,baseY,fader:faders[faders.length-1]}});
 const marker=new THREE.Group();scene.add(marker);
-const markerCone=cone(.3,.72,0xffd54f,0,-.62,0,marker);markerCone.rotation.x=Math.PI;
+const markerCone=cone(.28,.66,0xffd54f,0,-.78,0,marker);markerCone.rotation.x=Math.PI;
 markerCone.material=new THREE.MeshBasicMaterial({color:0xffd54f});markerCone.castShadow=false;
 const bang=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=192;const x=cv.getContext('2d');
 x.beginPath();x.arc(96,96,86,0,7);x.fillStyle='#ff7043';x.fill();x.lineWidth=13;x.strokeStyle='#fff';x.stroke();
@@ -405,7 +410,7 @@ x.fillStyle='#ffffff';x.beginPath();if(x.roundRect)x.roundRect(82,30,28,78,14);e
 x.beginPath();x.arc(96,140,17,0,7);x.fill();
 const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
 const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,sizeAttenuation:false}));
-s.scale.set(.088,.088,1);s.position.y=.45;s.renderOrder=999;return s})();marker.add(bang);
+s.scale.set(.078,.078,1);s.position.y=.32;s.renderOrder=999;return s})();marker.add(bang);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,.11,10,36),new THREE.MeshBasicMaterial({color:0xffd54f}));
 ring.rotation.x=Math.PI/2;ring.position.y=.12;scene.add(ring);
 // UI
@@ -417,19 +422,25 @@ player=makeKid(CHARS[sel],.82+S.age*.018);player.position.copy(pos);player.rotat
 playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.85;player.add(playerLabel);renderChars()})}
 function toast(msg){$('toast').textContent=msg;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2600)}
 function refresh(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=lang==='he'?'עיר החסד — City of Kindness v4.7':'City of Kindness v4.7';
+document.title=lang==='he'?'עיר החסד — City of Kindness v4.8':'City of Kindness v4.8';
 $('title').textContent=t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;$('enter').textContent=t.enter;$('hint').textContent=t.hint;
 $('logo').textContent='🌈 '+t.title;$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent=lang==='he'?'🌐 English':'🌐 עברית';
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent='🎂 '+S.age;
 signMeshes.forEach(s=>{s.mesh.material.map=signTexture(s.he,s.en,s.bg||'#e91e63');s.mesh.material.needsUpdate=true});
-npcs.forEach((n,i)=>{const old=n.lab;n.g.remove(old);n.lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);n.lab.position.y=3.8;n.g.add(n.lab)});
+npcs.forEach((n,i)=>{const old=n.lab;n.g.remove(old);n.lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);n.lab.position.y=3.55;n.g.add(n.lab)});
 player.remove(playerLabel);playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.85;player.add(playerLabel);
 renderChars();updateQuest()}
+const HELP_RANGE=3.4; // centre-to-centre; bodies are ~0.65m radius each
+function missionTarget(m){const n=npcs[S.mission];return n?{x:n.g.position.x,z:n.g.position.z}:m}
+function missionDistance(m){const q=missionTarget(m);return Math.hypot(player.position.x-q.x,player.position.z-q.z)}
+function formatDistance(d){return (d<10?d.toFixed(1):Math.round(d))+'m'}
 function updateQuest(){const t=T[lang],m=MISSIONS[S.mission];
 if(!m){$('quest').innerHTML=`<b>🏆 ${t.all}</b>`;marker.visible=ring.visible=false;return}
-const d=Math.hypot(player.position.x-m.x,player.position.z-m.z);
-$('quest').innerHTML=`<b>💛 ${t.quest}</b><br>${lang==='he'?m.he:m.en}<br><span class="dist">${Math.round(d)}m</span> · 💎 ${m.d}`;
-marker.visible=ring.visible=true;marker.position.set(m.x,4.7+Math.sin(performance.now()/300)*.22,m.z);ring.position.set(m.x,.12,m.z)}
+const d=missionDistance(m),q=missionTarget(m);
+const stage=typeof escort!=='undefined'&&escort?(escort.phase==='greet'?t.greet:escort.phase==='walk'?t.crossing:t.thanks):(d<=HELP_RANGE?t.ready:'');
+$('quest').innerHTML=`<b>💛 ${t.quest}</b><br>${lang==='he'?m.he:m.en}<br><span class="dist">${formatDistance(d)}</span> · 💎 ${m.d}${stage?'<br>'+stage:''}`;
+$('act').classList.toggle('ready',d<=HELP_RANGE&&!escort);
+marker.visible=ring.visible=true;marker.position.set(q.x,5.55+Math.sin(performance.now()/300)*.18,q.z);ring.position.set(q.x,.12,q.z)}
 function resetJoystick(){joyId=null;joyVec={x:0,y:0};const st=$('stick');
 if(st){st.style.transition='transform .14s ease-out';st.style.transform='translate(-50%,-50%)'}}
 function clearMovement(){target=null;vel.set(0,0,0);resetJoystick()}
@@ -440,13 +451,46 @@ $('enter').onclick=()=>{clearMovement();$('start').style.display='none';document
 // HUD taps must never reach the canvas click-to-move / camera drag
 document.querySelectorAll('.hud,#start').forEach(el=>{['pointerdown','pointerup','pointercancel'].forEach(ev=>
 el.addEventListener(ev,e=>e.stopPropagation()))});
-function doHelp(){const m=MISSIONS[S.mission];if(!m)return;
-const d=Math.hypot(player.position.x-m.x,player.position.z-m.z);
-if(d>4){toast(T[lang].far);return}
+let escort=null;
+function completeMission(m){const q=missionTarget(m);
 S.diamonds+=m.d;S.mission++;if(S.mission%2===0&&S.age<18)S.age++;
 player.scale.setScalar(.82+S.age*.018);save();if(window.__cheer)__cheer();toast(`💎 ${T[lang].done} ${m.d}`);refresh();
-for(let i=0;i<24;i++){const h=sph(.16,[0xff4081,0xffd54f,0x69f0ae][i%3],m.x+(Math.random()-.5)*3,2+Math.random()*2,m.z+(Math.random()-.5)*3);
+for(let i=0;i<24;i++){const h=sph(.16,[0xff4081,0xffd54f,0x69f0ae][i%3],q.x+(Math.random()-.5)*3,2+Math.random()*2,q.z+(Math.random()-.5)*3);
 h.material=new THREE.MeshBasicMaterial({color:h.material.color});setTimeout(()=>scene.remove(h),1400)}}
+function startEscort(m){clearMovement();
+escort={phase:'greet',t:0,seg:0,path:[[4.2,6.8],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]]};
+toast(T[lang].greet);updateQuest()}
+function doHelp(){const m=MISSIONS[S.mission];if(!m||escort)return;
+if(missionDistance(m)>HELP_RANGE){toast(T[lang].far);return}
+if(S.mission===0){startEscort(m);return}
+completeMission(m)}
+function updateEscort(dt,t){if(!escort)return;const m=MISSIONS[0],n=npcs[0];escort.t+=dt;
+const face=(o,x,z)=>o.rotation.y=Math.atan2(x-o.position.x,z-o.position.z);
+if(escort.phase==='greet'){face(player,n.g.position.x,n.g.position.z);face(n.g,player.position.x,player.position.z);
+const nl=n.g.userData.limbs;nl.ar.rotation.z=-2.4+Math.sin(t*10)*.35;nl.ar.rotation.x=0;
+if(escort.t>1.25){escort.phase='walk';escort.t=0;toast(T[lang].crossing);updateQuest()}return}
+if(escort.phase==='walk'){const target=escort.path[escort.seg+1];
+if(!target){escort.phase='thanks';escort.t=0;toast(T[lang].thanks);updateQuest();return}
+const dx=target[0]-n.g.position.x,dz=target[1]-n.g.position.z,d=Math.hypot(dx,dz),step=Math.min(d,dt*1.55);
+n.g.position.x+=dx/d*step;n.g.position.z+=dz/d*step;
+n.baseY=characterBaseY(n.g.position.x,n.g.position.z,n.g.scale.x);
+n.g.position.y=n.baseY+Math.abs(Math.sin(t*7))*.07;face(n.g,target[0],target[1]);
+const px=target[0]-1.25,pz=n.g.position.z+.25;
+player.position.x+=(px-player.position.x)*Math.min(1,dt*3.2);
+player.position.z+=(pz-player.position.z)*Math.min(1,dt*3.2);
+playerBaseY=characterBaseY(player.position.x,player.position.z,player.scale.x);
+player.position.y=playerBaseY+Math.abs(Math.sin(t*7))*.09;face(player,target[0],target[1]);
+const sw=Math.sin(t*7)*.65,L=player.userData.limbs,nl=n.g.userData.limbs;
+L.al.rotation.x=sw;L.ar.rotation.x=-.55;L.ll.rotation.x=-sw;L.lr.rotation.x=sw;
+nl.al.rotation.x=-sw*.7;nl.ar.rotation.x=.55;nl.ll.rotation.x=sw*.7;nl.lr.rotation.x=-sw*.7;
+vel.set(0,0,0);
+if(d<.12)escort.seg++;
+if(escort.seg>=escort.path.length-1){escort.phase='thanks';escort.t=0;toast(T[lang].thanks);updateQuest()}
+return}
+if(escort.phase==='thanks'){face(player,n.g.position.x,n.g.position.z);face(n.g,player.position.x,player.position.z);
+const nl=n.g.userData.limbs;nl.al.rotation.z=2.4;nl.ar.rotation.z=-2.4+Math.sin(t*10)*.3;
+if(escort.t>1.5){escort=null;completeMission(m)}}
+}
 $('act').onclick=()=>{clearMovement();doHelp()};addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyE')doHelp()});
 // movement: keys, joystick, click-to-move, camera drag
 const keys={},vel=new THREE.Vector3();let target=null,targetAge=0,camYaw=0,camPitch=.40,joyVec={x:0,y:0};camera.position.set(0,10.6,31.5);camera.lookAt(0,1.8,10.4);
@@ -483,7 +527,7 @@ camera.fov=innerWidth<innerHeight?70:58;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();refresh();
 const clock=new THREE.Clock();let walkT=0,cheerT=0;window.__cheer=()=>cheerT=1.1;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
-const input=new THREE.Vector3((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x,0,
+const input=escort?new THREE.Vector3():new THREE.Vector3((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x,0,
 (keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyVec.y);
 if(input.lengthSq()>0){target=null;input.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),camYaw)}
 else if(target){targetAge+=dt;input.subVectors(target,player.position);input.y=0;
@@ -512,14 +556,15 @@ if(hitBound&&(vel.x||vel.z)){if(Math.abs(player.position.x)>=PLAYER_BOUND)vel.x=
 if(Math.abs(player.position.z)>=PLAYER_BOUND)vel.z=0;target=null;
 if(t-(animate.edgeT||-9)>4){animate.edgeT=t;toast(T[lang].edge)}}
 if(joyId===null&&(joyVec.x||joyVec.y))resetJoystick();
-const moving=vel.length()>.6;
+updateEscort(dt,t);
+const moving=!escort&&vel.length()>.6;
 if(moving){walkT+=dt*vel.length()*1.55;player.rotation.y=Math.atan2(vel.x,vel.z)}
 const L=player.userData.limbs,sw=moving?Math.sin(walkT)*.75:Math.sin(t*2)*.06;
 L.al.rotation.x=sw;L.ar.rotation.x=-sw;L.al.rotation.z=.16+Math.sin(t*2)*.04;L.ar.rotation.z=-.16-Math.sin(t*2)*.04;L.ll.rotation.x=-sw;L.lr.rotation.x=sw;
 cheerT=Math.max(0,cheerT-dt);
 playerBaseY+=(characterBaseY(player.position.x,player.position.z,player.scale.x)-playerBaseY)*Math.min(1,dt*10);
 player.position.y=playerBaseY+(cheerT>0?Math.abs(Math.sin((1.1-cheerT)*9))*.42:(moving?Math.abs(Math.sin(walkT))*.14:Math.sin(t*2)*.035));if(cheerT>0){L.al.rotation.z=2.55;L.ar.rotation.z=-2.55;L.al.rotation.x=L.ar.rotation.x=Math.sin(t*16)*.25}
-npcs.forEach((n,i)=>{n.g.position.y=n.baseY+Math.abs(Math.sin(t*2.4+n.phase))*.035;
+npcs.forEach((n,i)=>{if(escort&&i===0){if(n.fader){n.fader.x=n.g.position.x;n.fader.z=n.g.position.z}return}n.g.position.y=n.baseY+Math.abs(Math.sin(t*2.4+n.phase))*.035;
 if(n.fader){n.fader.x=n.g.position.x;n.fader.z=n.g.position.z}
 const nl=n.g.userData.limbs,s2=Math.sin(t*2.4+n.phase)*.28;nl.al.rotation.x=s2;nl.ar.rotation.x=-s2;
 n.g.rotation.y+=Math.sin(t*.5+n.phase)*.0016});
@@ -587,11 +632,19 @@ if(f.meshes&&f.meshes.length&&occDist<camHeadDist+f.r+3){
 for(const target of occTargets){const dir=target.clone().sub(camera.position),dist=dir.length();
 occlusionRay.set(camera.position,dir.normalize());occlusionRay.far=Math.max(.1,dist-.35);
 if(occlusionRay.intersectObjects(f.meshes,false).length){rayBlock=true;break}}}
-const blocking=rayBlock||(uRaw>-.02&&uRaw<1.3&&(px*px+py*py+pz*pz)<radius*radius)||nearCam||screenBlock;
-const goal=blocking?.03:1;
+let pointBlock=false;
+if(f.points){for(const pt of f.points){const vx=pt.x-head.x,vy=pt.y-head.y,vz=pt.z-head.z;
+const uu=(vx*_ab.x+vy*_ab.y+vz*_ab.z)/_len2;
+if(uu>.02&&uu<1.08){const qx=head.x+_ab.x*uu-pt.x,qy=head.y+_ab.y*uu-pt.y,qz=head.z+_ab.z*uu-pt.z;
+if(qx*qx+qy*qy+qz*qz<1.7){pointBlock=true;break}}
+const pd=camera.position.distanceTo(pt);
+if(pd<camHeadDist){const pr=pt.clone().project(camera);
+if(pr.z<1&&pr.z>-1&&Math.hypot(pr.x-playerNDC.x,(pr.y-playerNDC.y)*.8)<.42){pointBlock=true;break}}}}
+const blocking=pointBlock||rayBlock||(uRaw>-.02&&uRaw<1.3&&(px*px+py*py+pz*pz)<radius*radius)||nearCam||screenBlock;
+const goal=blocking?0:1;
 // Snap most of the way immediately so a canopy/cone never stays opaque
 // for several frames while the camera is behind it.
-const next=blocking?Math.min(f.opacity,.1)+(goal-Math.min(f.opacity,.1))*Math.min(1,dt*60)
+const next=blocking?Math.min(f.opacity,.04)+(goal-Math.min(f.opacity,.04))*Math.min(1,dt*60)
 :f.opacity+(goal-f.opacity)*Math.min(1,dt*5);
 setFaderOpacity(f,next)}
 const _camDir=camera.getWorldDirection(new THREE.Vector3());
@@ -612,13 +665,13 @@ if((animate.f=(animate.f||0)+1)%12===0)updateQuest();
 {const m=MISSIONS[S.mission],ar=$('arrow'),em=$('edgeMarker');
 if(!m||document.body.classList.contains('start-open')){ar.style.display='none';em.style.display='none'}
 else{ar.style.display='flex';
-const dx=m.x-player.position.x,dz=m.z-player.position.z,d=Math.hypot(dx,dz);
+const q=missionTarget(m),dx=q.x-player.position.x,dz=q.z-player.position.z,d=Math.hypot(dx,dz);
 const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),rx=Math.cos(camYaw),rz=-Math.sin(camYaw);
 const ang=d<2.5?0:Math.atan2((dx*rx+dz*rz)/d,(dx*fx+dz*fz)/d)*180/Math.PI;
 $('arrowGlyph').style.transform='rotate('+ang.toFixed(1)+'deg)';
-ar.style.opacity=d<4?.35:1;
+ar.style.opacity=d<=HELP_RANGE?.35:1;
 // Edge marker: a far or off-screen mission stays findable at the screen edge.
-const mp=new THREE.Vector3(m.x,4.8,m.z);
+const mp=new THREE.Vector3(q.x,5.4,q.z);
 const behind=mp.clone().sub(camera.position).dot(_camDir)<=0;
 const pr=mp.project(camera);if(behind){pr.x*=-1;pr.y*=-1}
 const off=behind||Math.abs(pr.x)>.86||Math.abs(pr.y)>.78||d>42;
@@ -627,11 +680,11 @@ const ex=THREE.MathUtils.clamp((pr.x*.5+.5)*innerWidth,56,innerWidth-56);
 const minY=innerWidth<560?158:98;
 const ey=THREE.MathUtils.clamp((-pr.y*.5+.5)*innerHeight,minY,Math.max(minY,innerHeight-152));
 em.style.left=ex.toFixed(0)+'px';em.style.top=ey.toFixed(0)+'px';
-$('edgeDist').textContent=Math.round(d)+'m';
+$('edgeDist').textContent=formatDistance(d);
 $('edgeArrow').style.transform='rotate('+(Math.atan2(ey-innerHeight/2,ex-innerWidth/2)*180/Math.PI).toFixed(0)+'deg)'}
 else em.style.display='none'}}
 renderer.render(scene,camera)}
-window.__cityDebug={version:'4.7',camera,scene,faders,colliders,
+window.__cityDebug={version:'4.8',camera,scene,faders,colliders,
 player:()=>player,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 // Final collect: groups registered before all meshes were added
 // (bench, fountain jets/drops) must fade/raycast as a whole.
