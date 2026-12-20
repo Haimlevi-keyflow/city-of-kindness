@@ -1,0 +1,176 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WORLD HEROES v9.2 — עיר הניאון</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:Arial,sans-serif}canvas{display:block}
+#hud{position:fixed;top:12px;right:12px;color:#fff;background:rgba(10,16,48,.72);border:1px solid #18c8ff;border-radius:14px;padding:12px 16px;z-index:5}
+#hud b{font-size:20px}#hud small{display:block;opacity:.85;margin-top:4px}
+#shot{position:fixed;bottom:16px;right:16px;z-index:5;background:#ffd23f;border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:#fff;background:#0b1030;z-index:9;font-size:22px}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script></head>
+<body><div id="load">טוען את עיר הניאון…</div>
+<div id="hud"><b>WORLD HEROES v9.2</b><small>W קדימה · A/D לצדדים · Shift ריצה · העכבר מסובב מצלמה</small><small id="stat"></small></div>
+<button id="shot">📸 צלם מסך</button>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.45;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x1b2560,1); /* v9.2 never black screen: bright clear color */
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x232f73); /* v9.2 brighter night sky */
+scene.fog=new THREE.FogExp2(0x2a2a6e,.006);
+const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,.1,400);camera.position.set(-9,4.2,3);camera.lookAt(6,1.5,3); /* v9.2 camera set immediately down the street, not black/inside building */
+scene.add(new THREE.HemisphereLight(0xaac4ff,0x33206e,1.35));scene.add(new THREE.AmbientLight(0x8899ff,.55)); /* v9.2 strong fill lights */
+const moon=new THREE.DirectionalLight(0xd8e6ff,2.4);moon.position.set(18,30,12);moon.castShadow=true;
+moon.shadow.mapSize.set(2048,2048);moon.shadow.camera.left=-40;moon.shadow.camera.right=40;moon.shadow.camera.top=40;moon.shadow.camera.bottom=-40;scene.add(moon);
+const pink=new THREE.PointLight(0xff2bd6,220,60);pink.position.set(-14,7,0);scene.add(pink);
+const cyan=new THREE.PointLight(0x18c8ff,220,60);cyan.position.set(14,7,0);scene.add(cyan);
+// stars + moon disc
+{const g=new THREE.BufferGeometry(),pts=[];for(let i=0;i<700;i++)pts.push((Math.random()-.5)*260,25+Math.random()*70,(Math.random()-.5)*260);
+g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xcfe6ff,size:.55})));
+const m=new THREE.Mesh(new THREE.CircleGeometry(6,40),new THREE.MeshBasicMaterial({color:0xf4f7ff}));
+m.position.set(38,42,-95);scene.add(m);}
+const box=new THREE.BoxGeometry(1,1,1);
+function bx(mat,x,y,z,sx,sy,sz,ry=0){const m=new THREE.Mesh(box,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;scene.add(m);return m}
+// wet street
+bx(new THREE.MeshStandardMaterial({color:0x0d1430,roughness:.05,metalness:.9,emissive:0x0a1440,emissiveIntensity:.6}),0,.02,0,120,.06,16);
+bx(new THREE.MeshStandardMaterial({color:0x111a3d,roughness:.35,metalness:.4}),0,-.06,0,160,.05,90);
+const neonCols=[0xff2bd6,0x18c8ff,0xffd23f,0x2ee6a8,0x8b5cff];
+for(let i=0;i<34;i++){const c=neonCols[i%5],side=i%2?1:-1;
+ const st=bx(new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}),-50+i*3,.09,side*5.4,.36,.02,5+(i%3)*1.6);st.castShadow=false;
+ const pd=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.26,depthWrite:false,blending:THREE.AdditiveBlending}));
+ pd.rotation.x=-Math.PI/2;pd.position.set(-48+i*3,.085,(i%3-1)*3.4);pd.scale.set(1.8,1.1,1);scene.add(pd);}
+for(let x=-54;x<55;x+=3.4)bx(new THREE.MeshBasicMaterial({color:0xffffff}),x,.09,0,1.6,.02,.2);
+for(const sd of[-1,1])bx(new THREE.MeshBasicMaterial({color:sd>0?0xff2bd6:0x18c8ff}),0,.1,sd*7.7,120,.09,.18);
+for(let i=0;i<6;i++)bx(new THREE.MeshBasicMaterial({color:0xffffff}),0,.09,-6.2+i*2.5,2.8,.02,.95);
+// Fab kit assembly
+const TARGET={tower:15,signboard_1:3.6,signboard_2:2.8,signboard_3:5.5,streetsign_1:3.8,vehicle_1:4.4,vehicle_2:4.4,vehicle_6:5,foodmachine:1.9,bench:1.7,scificrate_1:.8,buildparts_antenna_2:6,trashcontainer:1.5,roadsign:4.2,buildparts_wallwindow_400x400:4,buildparts_wall_400x400:4.5,buildparts_arch_600x300_1:6,buildparts_roof_800x800:8,buildparts_balcony_2:3};
+const FITMAX=/vehicle|roadsign|signboard_1|signboard_2|bench|roof|wall|balcony|arch/;
+const loader=new GLTFLoader(),cache=new Map();let loaded=0,failed=0,fallback92=0;
+/* v9.2 GLB path runtime fix: try new name, then legacy repo filename, then procedural fallback — city never empty/black */
+const ALIAS92={signboard_1:'signboard',signboard_2:'signboard',signboard_3:'signboard',buildparts_wallwindow_400x400:'buildparts_wallwindow',buildparts_wall_400x400:'buildparts_wall',buildparts_roof_800x800:'buildparts_roof',buildparts_balcony_2:'buildparts_balcony',buildparts_arch_600x300_1:'buildparts_arch',scificrate_1:'scificrate',trashcontainer:'trashbin',streetsign_1:'roadsign',foodmachine:'vendingmachine'};
+function fallbackTemplate92(name){fallback92++;const g=new THREE.Group(),c=neonCols[Math.abs([...name].reduce((a,ch)=>a+ch.charCodeAt(0),0))%5];
+ const M=(col,e=0)=>new THREE.MeshStandardMaterial({color:col,roughness:.45,metalness:.25,emissive:col,emissiveIntensity:e});
+ const B=(mat,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(box,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=m.receiveShadow=true;g.add(m);return m};
+ if(/wallwindow/.test(name)){B(M(0x24306b),0,1.8,0,4,3.55,.35);for(let r=0;r<3;r++)for(let i=0;i<3;i++)B(new THREE.MeshBasicMaterial({color:(r+i)%2?0xffd98a:0x9fe8ff}),-1.25+i*1.25,.85+r*1.05,.22,.85,.72,.06)}
+ else if(/wall/.test(name)){B(M(0x2a356e),0,1.8,0,4,3.55,.35);B(new THREE.MeshBasicMaterial({color:c}),0,3.4,.22,4,.14,.06)}
+ else if(/roof/.test(name)){B(M(0x1c2658),0,.18,0,8,.36,8);B(new THREE.MeshBasicMaterial({color:c}),0,.42,3.9,8,.12,.12)}
+ else if(/balcony/.test(name)){B(M(0x33407e),0,.1,.6,3,.2,1.2);B(new THREE.MeshBasicMaterial({color:c}),0,.65,1.15,3,.1,.08)}
+ else if(/arch/.test(name)){B(M(0x2a356e),-2.6,1.5,0,.5,3,.5);B(M(0x2a356e),2.6,1.5,0,.5,3,.5);B(new THREE.MeshBasicMaterial({color:c}),0,3.1,0,5.7,.45,.4)}
+ else if(/tower/.test(name)){B(M(0x1e2a63),0,7.5,0,4.4,15,4.4);for(let r=0;r<9;r++)for(let i=0;i<3;i++)B(new THREE.MeshBasicMaterial({color:(r+i)%2?0xffd98a:0x18c8ff}),-1.3+i*1.3,1.4+r*1.5,2.24,.8,.9,.06);B(new THREE.MeshBasicMaterial({color:c}),0,15.2,0,4.6,.3,4.6)}
+ else if(/sign|roadsign|streetsign/.test(name)){B(M(0x39406e),0,1.4,0,.16,2.8,.16);B(new THREE.MeshBasicMaterial({color:c}),0,3.1,0,2.6,1.5,.16);B(new THREE.MeshBasicMaterial({color:0xffffff}),0,3.1,.1,1.9,.28,.05);B(new THREE.MeshBasicMaterial({color:0xffffff}),0,2.72,.1,1.3,.2,.05)}
+ else if(/vehicle/.test(name)){B(M(c,.25),0,.65,0,4.2,.85,1.9);B(M(0x14204d),-.2,1.35,0,2.1,.65,1.7);for(const wx of[-1.45,1.45])for(const wz of[-.95,.95]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,18),M(0x11131f));w.rotation.x=Math.PI/2;w.position.set(wx,.42,wz);g.add(w)}B(new THREE.MeshBasicMaterial({color:0xfff2b0}),2.12,.72,.55,.06,.22,.4);B(new THREE.MeshBasicMaterial({color:0xfff2b0}),2.12,.72,-.55,.06,.22,.4)}
+ else if(/bench/.test(name)){B(M(0x7a4a2a),0,.55,0,1.7,.14,.55);B(M(0x7a4a2a),0,.95,-.28,1.7,.55,.12)}
+ else if(/antenna/.test(name)){B(M(0x39406e),0,3,0,.14,6,.14);B(new THREE.MeshBasicMaterial({color:0xff2bd6}),0,6.1,0,.34,.34,.34)}
+ else{B(M(c,.3),0,.8,0,1.2,1.6,1.2);B(new THREE.MeshBasicMaterial({color:0xffffff}),0,1.15,.62,.8,.3,.05)}
+ return g}
+async function loadGlb92(name){const tries=[name];if(ALIAS92[name])tries.push(ALIAS92[name]);
+ for(const t of tries){try{return await loader.loadAsync('/assets/neon/'+t+'.glb')}catch(e){console.warn('GLB miss',t,e&&e.message)}}
+ return null}
+function template(name){if(!cache.has(name))cache.set(name,loadGlb92(name).then(g=>{
+ if(!g){failed++;return fallbackTemplate92(name)}
+ const root=g.scene,b=new THREE.Box3().setFromObject(root),size=b.getSize(new THREE.Vector3()),cen=b.getCenter(new THREE.Vector3());
+ const sc=(TARGET[name]||2)/Math.max(FITMAX.test(name)?Math.max(size.x,size.z):size.y,.001);
+ root.scale.setScalar(sc);root.position.set(-cen.x*sc,-b.min.y*sc,-cen.z*sc);
+ const wrap=new THREE.Group();wrap.add(root);
+ wrap.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+  const fix=mt=>{if(!mt)return mt;const c=mt.clone();if(/sign|wall|balcony/.test(name))c.side=THREE.DoubleSide;
+   if(c.emissiveMap)c.emissiveIntensity=/sign|tower|roadsign|antenna/.test(name)?3.6:2.2;
+   else if(/signboard|roof|balcony|arch/.test(name)){if(c.emissive)c.emissive.set(/signboard_3|arch/.test(name)?0xff2bd6:0x18c8ff);c.emissiveIntensity=2.1}
+   if('roughness'in c)c.roughness=Math.max(c.roughness??.6,.38);return c};
+  o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)}});
+ loaded++;return wrap}).catch(e=>{failed++;console.warn(name,e);return fallbackTemplate92(name)}));return cache.get(name)}
+async function place(name,x,y,z,ry=0,s=1){const t=await template(name);if(!t)return;const o=t.clone(true);
+ o.position.set(x,y,z);o.rotation.y=ry;o.scale.setScalar(s);scene.add(o)}
+function building(cx,cz,ry,floors,cols,seed,sign){
+ const cos=Math.cos(ry),sin=Math.sin(ry),L=(lx,lz)=>[cx+lx*cos+lz*sin,cz-lx*sin+lz*cos];
+ const W=cols*4.05,H=floors*3.55,trim=neonCols[Math.abs(seed)%5];
+ for(let f=0;f<floors;f++)for(let i=0;i<cols;i++){const[x,z]=L((i-(cols-1)/2)*4.05,0);place('buildparts_wallwindow_400x400',x,f*3.55,z,ry,.92)}
+ for(let f=0;f<floors;f++)for(const sd of[-1,1]){const[x,z]=L(sd*W/2,-2.1);place('buildparts_wall_400x400',x,f*3.55,z,ry+sd*Math.PI/2,.92)}
+ {const[x,z]=L(0,-2.1);place('buildparts_roof_800x800',x,H,z,ry,Math.max(.8,W/8))}
+ if(seed%2===0){const[x,z]=L(W/4,-2.4);place('buildparts_antenna_2',x,H+.4,z,ry,.55)}
+ if(floors>2)place('buildparts_balcony_2',cx,3.55,cz,ry,.9);
+ if(sign){const[x,z]=L(-W/2+1.6,1.1);place(sign,x,2.4,z,ry,.85)}
+ const tm=new THREE.MeshBasicMaterial({color:trim});
+ for(const sd of[-1,1]){const[x,z]=L(sd*W/2,.35);bx(tm,x,H/2,z,.15,H,.15,ry)}
+ for(let f=1;f<=floors;f++){const[x,z]=L(0,.35);bx(tm,x,f*3.55,z,W,.11,.11,ry)}
+ {const[x,z]=L(0,.45);bx(new THREE.MeshStandardMaterial({color:0x0e2a4a,roughness:.08,metalness:.8,emissive:trim,emissiveIntensity:.35}),x,1.15,z,W*.82,2.3,.18,ry)}
+ {const[x,z]=L(0,.95);const a=bx(new THREE.MeshStandardMaterial({color:trim,emissive:trim,emissiveIntensity:.5,roughness:.5}),x,2.55,z,W*.86,.14,1.5,ry);a.rotation.x=.28}
+ {const[x,z]=L(0,2.8);const p=bx(new THREE.MeshBasicMaterial({color:trim,transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending}),x,.07,z,W*.9,.02,4.8,ry);p.castShadow=false}
+}
+for(const side of[-1,1]){const ry=side>0?Math.PI:0;
+ building(-24,side*13.5,ry,4,3,side+3,'signboard_3');building(-8,side*13.5,ry,5,3,side+5,'signboard_1');
+ building(8,side*13.5,ry,4,3,side+7,'signboard_2');building(24,side*13.5,ry,5,3,side+9,'signboard_3');
+ building(-40,side*14.5,ry,6,3,side+11,'signboard_1');building(40,side*14.5,ry,6,3,side+13,'signboard_2');
+ place('tower',-33,0,side*24,.4*side,2);place('tower',33,0,side*24,-.4*side,2);place('tower',0,0,side*30,0,2.4);
+ place('streetsign_1',-16,0,side*9.4,ry,1.5);place('roadsign',16,0,side*9.4,ry,1.4);
+ place('vehicle_1',-20,.05,side*8.9,Math.PI/2,1.25);place('vehicle_6',21,.05,side*8.9,-Math.PI/2,1.2);place('vehicle_2',4,.05,side*8.9,Math.PI/2,1.2);
+ place('foodmachine',-4,0,side*10.4,ry,1.4);place('bench',12,0,side*10.4,ry,1.3);place('scificrate_1',-29,0,side*10.4,1,1.8);place('trashcontainer',29,0,side*10.4,0,1.3);
+ for(let k=0;k<11;k++){const h=11+((k*7+(side>0?3:0))%5)*5;
+  bx(new THREE.MeshStandardMaterial({color:0x16204d,roughness:.6,emissive:0x2a4a8f,emissiveIntensity:.55}),-55+k*11,h/2,side*44,8.5,h,6)}}
+place('buildparts_arch_600x300_1',-34,0,0,Math.PI/2,2.4);place('buildparts_arch_600x300_1',34,0,0,Math.PI/2,2.4);
+// animated hero (block rig, limb swing) + NPC walkers
+function person(shirt,pants,skin=0xf2c49b){const g=new THREE.Group(),parts={};
+ const mk=(mat,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(box,new THREE.MeshStandardMaterial({color:mat,roughness:.55}));
+  m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m};
+ parts.torso=mk(shirt,0,1.05,0,.62,.78,.36);parts.head=mk(skin,0,1.72,0,.44,.48,.44);
+ mk(0x22223a,0,1.98,-.02,.48,.14,.48); // cap
+ parts.armL=new THREE.Group();parts.armL.position.set(-.4,1.38,0);g.add(parts.armL);
+ parts.armR=new THREE.Group();parts.armR.position.set(.4,1.38,0);g.add(parts.armR);
+ parts.legL=new THREE.Group();parts.legL.position.set(-.17,.68,0);g.add(parts.legL);
+ parts.legR=new THREE.Group();parts.legR.position.set(.17,.68,0);g.add(parts.legR);
+ const limb=(parent,mat,len,w)=>{const m=new THREE.Mesh(box,new THREE.MeshStandardMaterial({color:mat,roughness:.6}));
+  m.position.y=-len/2;m.scale.set(w,len,w);m.castShadow=true;parent.add(m)};
+ limb(parts.armL,shirt,.68,.19);limb(parts.armR,shirt,.68,.19);limb(parts.legL,pants,.68,.23);limb(parts.legR,pants,.68,.23);
+ const cape=mk(0xff5a1c,0,1.02,-.26,.58,1.05,.07);cape.rotation.x=.16;parts.cape=cape;
+ g.userData.parts=parts;scene.add(g);return g}
+function animatePerson(g,phase,amp){const p=g.userData.parts,s=Math.sin(phase)*amp;
+ p.armL.rotation.x=s;p.armR.rotation.x=-s;p.legL.rotation.x=-s;p.legR.rotation.x=s;
+ p.torso.position.y=1.05+Math.abs(Math.cos(phase))*.05*amp;p.head.position.y=1.72+Math.abs(Math.cos(phase))*.05*amp;
+ p.cape.rotation.x=.16+amp*.35+Math.sin(phase*2)*.05*amp}
+const hero=person(0x1c6bff,0x18204d);hero.position.set(0,0,3);
+const npcs=[];for(let i=0;i<8;i++){const n=person(neonCols[i%5],0x2a2a44);
+ n.userData={x:-36+i*10,z:(i%2?6.4:-6.4),dir:i%2?1:-1,speed:1.4+(i%3)*.5,phase:i*1.7};npcs.push(n)}
+// smooth movement physics + camera
+const keys={};addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);
+let yaw=Math.PI/2,pitch=.30 /* v9.2 face along neon street +x */,dragging=false,lx=0,ly=0;
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;ly=e.clientY});
+addEventListener('pointerup',()=>dragging=false);
+addEventListener('pointermove',e=>{if(!dragging)return;yaw-=(e.clientX-lx)*.005;pitch=Math.max(.08,Math.min(1.1,pitch+(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY});
+const vel=new THREE.Vector3(),camPos=new THREE.Vector3(-9,4.2,3),camLook=new THREE.Vector3();
+let face=Math.PI/2,phase=0,last=performance.now(),frames=0;
+function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;
+ const fwd=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+ const str=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ const run=keys.ShiftLeft||keys.ShiftRight,speed=run?9.5:5.2;
+ const fx=Math.sin(yaw),fz=Math.cos(yaw),rx=fz,rz=-fx;
+ let tx=(fx*fwd+rx*str),tz=(fz*fwd+rz*str);const mag=Math.min(1,Math.hypot(tx,tz));
+ if(mag>.01){const d=Math.hypot(tx,tz);tx=tx/d*mag*speed;tz=tz/d*mag*speed}else{tx=0;tz=0}
+ const k=1-Math.exp(-dt*(mag>.01?11:13));vel.x+=(tx-vel.x)*k;vel.z+=(tz-vel.z)*k;
+ hero.position.x=Math.max(-52,Math.min(52,hero.position.x+vel.x*dt));
+ hero.position.z=Math.max(-7.2,Math.min(7.2,hero.position.z+vel.z*dt));
+ const vm=Math.hypot(vel.x,vel.z);
+ if(vm>.4){const td=Math.atan2(vel.x,vel.z);let dd=((td-face+Math.PI*3)%(Math.PI*2))-Math.PI;
+  face+=dd*Math.min(1,dt*10);
+  if(fwd>.25){let dy=((face-yaw+Math.PI*3)%(Math.PI*2))-Math.PI;yaw+=dy*Math.min(1,dt*1.7)}}
+ hero.rotation.y=face;phase+=vm*dt*1.9;
+ animatePerson(hero,phase,Math.min(1,vm/5)*.85);
+ hero.position.y=Math.abs(Math.sin(phase))*.06*Math.min(1,vm/5);
+ for(const n of npcs){const u=n.userData;u.x+=u.dir*u.speed*dt;if(u.x>44||u.x<-44)u.dir*=-1;
+  u.phase+=dt*u.speed*2.1;n.position.set(u.x,Math.abs(Math.sin(u.phase))*.04,u.z);
+  n.rotation.y=u.dir>0?Math.PI/2:-Math.PI/2;animatePerson(n,u.phase,.6)}
+ const dist=8.5,desired=new THREE.Vector3(hero.position.x-Math.sin(yaw)*dist*Math.cos(pitch),
+  1.6+Math.sin(pitch)*dist,hero.position.z-Math.cos(yaw)*dist*Math.cos(pitch));
+ camPos.lerp(desired,1-Math.exp(-dt*6));
+ const look=new THREE.Vector3(hero.position.x+Math.sin(yaw)*2,1.5,hero.position.z+Math.cos(yaw)*2);
+ camLook.lerp(look,1-Math.exp(-dt*8));camera.position.copy(camPos);camera.lookAt(camLook);
+ camera.fov=56+Math.min(1,vm/9)*5;camera.updateProjectionMatrix();
+ if(++frames%30===0)document.getElementById('stat').textContent='מודלים: '+loaded+(fallback92?' · גיבוי פרוצדורלי: '+fallback92:'');
+ renderer.render(scene,camera);if(frames===2)document.getElementById('load')?.remove() /* v9.2 loading overlay removed on first real frame */}
+requestAnimationFrame(tick);
+setTimeout(()=>document.getElementById('load')?.remove(),3500); /* v9.2 loading overlay never blocks city */addEventListener('error',e=>{console.warn('city-v9 error (non-blocking)',e.message);document.getElementById('load')?.remove()}); /* v9.2 asset errors use procedural fallback, never loading-error screen */
+document.getElementById('shot').onclick=()=>{renderer.render(scene,camera);
+ const a=document.createElement('a');a.download='world-heroes-v9.2-city.png';a.href=renderer.domElement.toDataURL('image/png');a.click()};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
