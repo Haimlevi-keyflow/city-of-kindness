@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v0.7</title>
+<title>עיר החסד — City of Kindness v0.8</title>
 <meta name="description" content="עולם פתוח רגוע לכל המשפחה: דמויות זזות בעיר חיה, עוזרים, אוספים יהלומי חסד ומשדרגים את הבית. בלי אלימות, בלי צ'אט חופשי לילדים.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -63,8 +63,6 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
 #startPanel .panel{padding:18px 24px}
 #startPanel .big{position:sticky;bottom:4px;z-index:2}
 #moveHint{pointer-events:none;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(36,48,77,.88);color:#fff;font-weight:1000;font-size:16px;border-radius:999px;padding:10px 18px;display:none;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.28)}
-#fatal{position:fixed;inset:auto 14px 86px 14px;z-index:90;pointer-events:none;display:none;background:#fff1f2;border:3px solid #fb7185;color:#881337;border-radius:22px;padding:16px;text-align:center;font-weight:1000;box-shadow:0 18px 44px rgba(0,0,0,.3)}
-#fatal button{pointer-events:auto;margin-top:10px;border:0;border-radius:999px;padding:12px 26px;background:#e11d48;color:#fff;font-size:18px;font-weight:1000;cursor:pointer}
 @media(max-height:760px){#heroChar{height:132px;width:205px}.promise{font-size:15px;line-height:1.45}.sub{font-size:19px}h1{font-size:58px}}
 @media(max-width:700px){#moveHint{font-size:13px;bottom:164px;max-width:94vw;white-space:normal;text-align:center}.logo{font-size:19px;padding:6px 11px}.pill{font-size:15px;padding:5px 10px;border-width:2px}.hbtn{font-size:14px;padding:9px 12px}#quest{top:118px;padding:10px 13px}#quest h3{font-size:18px}#minimap{display:none!important}#prompt{bottom:170px}}
 </style>
@@ -119,12 +117,11 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
 </div></div>
 
 <div class="hud" id="moveHint">👆 לחצו על מקום בעיר והדמות תלך לשם · או חצים / WASD</div>
-<div id="fatal">משהו נתקע בטעינת העיר 💗<br><button onclick="location.reload()">לטעון מחדש</button></div>
 <div class="rain" id="rain"></div>
 
 <script>
 "use strict";
-/* v0.6 reliability: roundRect polyfill (older Safari/Android), visible recovery instead of a frozen blank game */
+/* v0.6 reliability: roundRect polyfill (older Safari/Android), silent recovery instead of a frozen blank game */
 if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){
  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r||0,w/2,h/2);
   this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);
@@ -375,8 +372,8 @@ function safeDest(d){let x=d.x,y=d.y;
 function ensurePlayerVisible(){
  if(!isFinite(player.x)||!isFinite(player.y)){player.x=520;player.y=720;player.vx=0;player.vy=0}
  if(!isFinite(cam.x)||!isFinite(cam.y)||Math.hypot(cam.x-player.x,cam.y-player.y)>1400){cam.x=player.x;cam.y=player.y-40}}
-window.__cityRecover=function(){frameErrors++;QUALITY=Math.min(QUALITY,.4);safeMode=true;ensurePlayerVisible();
- if(frameErrors>=6){const f=document.getElementById("fatal");if(f)f.style.display="block"}};
+/* v0.8: silent watchdog recovery only — NO watchdog banner, NO overlay, game keeps running */
+window.__cityRecover=function(){frameErrors++;QUALITY=Math.min(QUALITY,.4);safeMode=true;ensurePlayerVisible()};
 
 /* ---------- drawing characters: realistic kids & people, faces/hair/clothes, animated limbs ---------- */
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
