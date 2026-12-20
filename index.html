@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
-<title>כל מעשה טוב משנה עולם 💛 v7.7</title>
+<title>כל מעשה טוב משנה עולם 💛 v7.8</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -207,10 +207,10 @@ const CHARS=[
 {name:"איתי",en:"Itay",shirt:0xc97b5a,pants:0x37474f,hair:"#20140c",skin:"#8a5a3b",girl:0,model:"boy2",hue:0,pack:0x29b6f6,shoe:0xffeb3b,eye:"#2e5e8c",acc:"glasses",hat:0x8a4b2a},
 {name:"יונתן",en:"Yonatan",shirt:0x2e7d6b,pants:0x5d4037,hair:"#7a4a1f",skin:"#f7d7ae",girl:0,model:"boy1",hue:110,width:.96,pack:0x35c759,shoe:0x35c759,eye:"#3f7d4e",acc:"cap",hat:0x2e7d6b},
 {name:"עומר",en:"Omer",shirt:0x546e7a,pants:0x263238,hair:"#111111",skin:"#8a5a3b",girl:0,model:"boy2",hue:150,width:1.04,pack:0xff9800,shoe:0x40c4ff,eye:"#4a2c14",acc:"headphones",hat:0x37474f},
-{name:"מיה",en:"Maya",shirt:0xc48b9a,pants:0x6d4c5e,hair:"#c9a86a",skin:"#f2c79b",girl:1,model:"girl1",hue:0,pack:0xba68c8,shoe:0xff4081,eye:"#6d4c2f",acc:"flower"},
-{name:"נועה",en:"Noa",shirt:0x00acc1,pants:0x006064,hair:"#c9a86a",skin:"#f2c79b",girl:1,model:"girl1",hue:210,width:.96,pack:0xffd54f,shoe:0x00bcd4,eye:"#2e5e8c",acc:"headband"},
-{name:"תמר",en:"Tamar",shirt:0x7e6aa8,pants:0x33691e,hair:"#c9a86a",skin:"#f7d7ae",girl:1,model:"girl1",hue:-50,width:1.03,pack:0xff8a65,shoe:0x8bc34a,eye:"#7a4a1f",acc:"bow"},
-{name:"ליאן",en:"Lian",shirt:0xc98a4b,pants:0xe65100,hair:"#c9a86a",skin:"#e8b184",girl:1,model:"girl1",hue:60,width:.98,pack:0x4fc3f7,shoe:0xff7043,eye:"#3f7d4e",acc:"clip"}];
+{name:"מיה",en:"Maya",shirt:0xc48b9a,pants:0x6d4c5e,hair:"#c9a86a",skin:"#f2c79b",girl:1,model:"girl1",hue:0,pack:0xba68c8,shoe:0xff4081,eye:"#6d4c2f",acc:"flower",cover:0xc48b9a},
+{name:"נועה",en:"Noa",shirt:0x00acc1,pants:0x006064,hair:"#c9a86a",skin:"#f2c79b",girl:1,model:"girl1",hue:210,width:.96,pack:0xffd54f,shoe:0x00bcd4,eye:"#2e5e8c",acc:"headband",cover:0x2a9d8f},
+{name:"תמר",en:"Tamar",shirt:0x7e6aa8,pants:0x33691e,hair:"#c9a86a",skin:"#f7d7ae",girl:1,model:"girl1",hue:-50,width:1.03,pack:0xff8a65,shoe:0x8bc34a,eye:"#7a4a1f",acc:"bow",cover:0x8e7cc3},
+{name:"ליאן",en:"Lian",shirt:0xc98a4b,pants:0xe65100,hair:"#c9a86a",skin:"#e8b184",girl:1,model:"girl1",hue:60,width:.98,pack:0x4fc3f7,shoe:0xff7043,eye:"#3f7d4e",acc:"clip",cover:0xd9a441}];
 const MISSIONS=[
 {age:5,he:"ללוות סבתא במעבר החציה",en:"Help Grandma cross the street",x:4.2,z:6.8,d:5,steps:[{type:"escort",he:"גשו לסבתא ולחצו עזרה",en:"Go to Grandma and press Help",x:4.2,z:6.8}]},
 {age:5,he:"זר פרחים לאמא",en:"A flower bouquet for Mom",x:-13.5,z:12.5,d:6,steps:[
@@ -757,7 +757,7 @@ function addCharProps(model,cfg){
   // high collar + chest panel (no exposed shoulders/neckline/
   // midriff), tunic hem over the hips, long pants to the ankle,
   // and for girls/women a skirt below the knee over leggings.
-  // Neat headband for girls/women without another head accessory.
+  // Elegant scarf head covering for girls/women (v7.8).
   // No religious markers (no kippah/tefillin/hijab) — universal.
   const modestAdult=!['boy1','boy2','girl1'].includes(cfg.model);
   const mScale=modestAdult?1:.78;
@@ -803,15 +803,33 @@ function addCharProps(model,cfg){
         new THREE.MeshStandardMaterial({color:pantsC,roughness:.78,side:THREE.DoubleSide}));
       skirt.name='modestSkirtBelowKnee';skirt.position.y=-.30*mScale;
       skirt.castShadow=true;g.add(skirt);}});
-  // neat hair: simple headband for girls/women with no head accessory
-  if(head&&cfg.girl&&!acc)attachToBone(model,head,g=>{
-    const hb=tor(.102*mScale,.012*mScale,shirtC,0,.085*mScale,.005,g,Math.PI);
-    hb.name='modestNeatHeadband';hb.rotation.y=Math.PI/2});
+  // v7.8 elegant modest head covering for EVERY girl/woman
+  // (חיים: וכיסוי ראש כלשהוא לנשים): a neat scarf covering the
+  // hair on top, sides and back, face fully open, with a soft
+  // front band, side drapes, back drape and a small gold brooch.
+  // Attached to the head bone, so it fits and follows every
+  // animation. Universal modest elegance, no religious symbol.
+  if(head&&cfg.girl)attachToBone(model,head,g=>{
+    const coverC=cfg.cover||shirtC;
+    const hs=modestAdult?1.07:1;
+    const dome=ball(.112*hs,coverC,0,.118*hs,-.030*hs,g,.98,.92,1.04);
+    dome.name='modestHeadCovering';
+    const band=tor(.104*hs,.018*hs,coverC,0,.112*hs,.018*hs,g);
+    band.name='modestHeadCovering';band.rotation.x=Math.PI/2.25;band.scale.set(1,1.05,1);
+    [-1,1].forEach(s=>{
+      const drape=ball(.052*hs,coverC,s*.098*hs,.005*hs,-.018*hs,g,.52,1.65,.92);
+      drape.name='modestHeadCoveringDrape';drape.rotation.z=s*.08});
+    const back=ball(.104*hs,coverC,0,-.010*hs,-.092*hs,g,.96,1.28,.48);
+    back.name='modestHeadCoveringDrape';
+    const tail=ball(.058*hs,coverC,.082*hs,-.105*hs,-.055*hs,g,.72,1.55,.42);
+    tail.name='modestHeadCoveringDrape';tail.rotation.z=-.18;
+    const brooch=ball(.020*hs,0xffd54f,.098*hs,.082*hs,.062*hs,g,1,1,.5);
+    brooch.name='modestHeadCoveringBrooch'});
   // v7.6 boys' hat (חיים: תשים איזה כובע לבנים): a nice neat cap
   // for EVERY boy/man — selectable boys, teen boy, player and all
   // male NPCs. Attached to the head bone, so it fits the head and
-  // follows every animation (walk/run/wave/cheer). Girls keep their
-  // headband/accessories. Modest and tidy, no religious marker.
+  // follows every animation (walk/run/wave/cheer). Girls/women wear the elegant
+  // modest head covering (v7.8). Modest and tidy, no religious marker.
   if(head&&!cfg.girl)attachToBone(model,head,g=>{
     const hatC=cfg.hat||cfg.shirt||0x1e5aa8;
     const hs=modestAdult?1.07:1; // adult/teen heads a touch larger
@@ -877,6 +895,11 @@ function buildRealistic(g,cfg,height,template,clips){
         if('roughness' in o.material)o.material.roughness=1}
       if(cfg.greyHead&&o.material.name.includes('head'))
         o.material.color=new THREE.Color(0xa8adb8);
+      // v7.8 younger adults: soft warm youthful face tint
+      // (women like young women, men like young fathers)
+      if(cfg.young&&o.material.name.includes('head')){
+        o.material.color=new THREE.Color(0xfff1e6);
+        if('roughness' in o.material)o.material.roughness=.85}
       o.material.needsUpdate=true}}});
   model.scale.set(1,1,1);model.position.set(0,0,0);
   g.add(model);u.model=model;
@@ -1003,29 +1026,29 @@ playerLabel=labelSprite(lang==='he'?'אני':trEn('Me'));
 playerLabel.position.y=playerHeightForAge(S.age)+.55;player.add(playerLabel)}
 const NPCSTYLE=[
 // סבתא Grandma — mature woman, grey-tinted hair, glasses, scarf, gentle stoop
-{model:'grandma',height:3.02,girl:1,glasses:1,scarf:0xba68c8,stoop:1,greyHead:1,shirt:0x9c27b0,pants:0x37474f,skin:'#f7d7ae',hair:'#b8bcc4',shoe:0x8e24aa},
+{model:'grandma',height:3.0,cover:0xb39ddb,girl:1,glasses:1,scarf:0xba68c8,stoop:1,greyHead:1,shirt:0x9c27b0,pants:0x37474f,skin:'#f7d7ae',hair:'#b8bcc4',shoe:0x8e24aa},
 // אמא Mom — real adult woman
-{model:'mom',height:3.3,girl:1,shirt:0xb98a94,pants:0x37474f,skin:'#f2c79b',hair:'#3a2a1c',shoe:0x263238},
+{model:'mom',height:3.18,cover:0xc48b9a,full:1.18,young:1,girl:1,shirt:0xb98a94,pants:0x37474f,skin:'#f2c79b',hair:'#3a2a1c',shoe:0x263238},
 // שכן Neighbor — real adult man
-{model:'neighbor',height:3.4,girl:0,hat:0x455a64,shirt:0x37474f,pants:0x263238,skin:'#c98a5a',hair:'#20140c',shoe:0xffffff},
+{model:'neighbor',height:3.28,full:1.18,young:1,girl:0,hat:0x455a64,shirt:0x37474f,pants:0x263238,skin:'#c98a5a',hair:'#20140c',shoe:0xffffff},
 // גננת Gardener — real adult woman
-{model:'gardener',height:3.3,girl:1,shirt:0x6d4c2f,pants:0x4e342e,skin:'#e8b184',hair:'#c9a86a',shoe:0x4e342e},
+{model:'gardener',height:3.18,cover:0x7a9a7e,full:1.18,young:1,girl:1,shirt:0x6d4c2f,pants:0x4e342e,skin:'#e8b184',hair:'#c9a86a',shoe:0x4e342e},
 // דודה Aunt — real adult woman
-{model:'aunt',height:3.3,girl:1,shirt:0x9c27b0,pants:0x263238,skin:'#f7d7ae',hair:'#263238',shoe:0x263238},
+{model:'aunt',height:3.2,cover:0x9a6aa8,full:1.18,young:1,girl:1,shirt:0x9c27b0,pants:0x263238,skin:'#f7d7ae',hair:'#263238',shoe:0x263238},
 // מורה Teacher — real adult woman
-{model:'teacher',height:3.32,girl:1,shirt:0x3f51b5,pants:0x263238,skin:'#e8b184',hair:'#6d4c2f',shoe:0x263238},
+{model:'teacher',height:3.2,cover:0x4a6fa5,full:1.18,young:1,girl:1,shirt:0x3f51b5,pants:0x263238,skin:'#e8b184',hair:'#6d4c2f',shoe:0x263238},
 // אורי Ori — real child
 {model:'boy2',height:2.72,girl:0,hat:0x2e7d32,hue:60,shirt:0x35c759,pants:0x5d4037,skin:'#8a5a3b',hair:'#20140c',shoe:0x4e342e},
 // ספרנית Librarian — real adult woman with glasses
-{model:'librarian',height:3.3,girl:1,glasses:1,shirt:0x5e35b1,pants:0x37474f,skin:'#e8b184',hair:'#6d4c2f',shoe:0x4e342e},
+{model:'librarian',height:3.18,cover:0x7e6aa8,full:1.18,young:1,girl:1,glasses:1,shirt:0x5e35b1,pants:0x37474f,skin:'#e8b184',hair:'#6d4c2f',shoe:0x4e342e},
 // אופה Baker — real chef uniform
-{model:'baker',height:3.3,girl:1,shirt:0xffffff,pants:0x263238,skin:'#c98a5a',hair:'#263238',shoe:0x263238},
+{model:'baker',height:3.18,cover:0xe8dcc8,full:1.18,young:1,girl:1,shirt:0xffffff,pants:0x263238,skin:'#c98a5a',hair:'#263238',shoe:0x263238},
 // מאמן Coach — real adult man, polo and shorts
-{model:'coach',height:3.42,girl:0,hat:0x00897b,shirt:0x00897b,pants:0x8d6e63,skin:'#e8b184',hair:'#20140c',shoe:0xffffff},
+{model:'coach',height:3.3,full:1.18,young:1,girl:0,hat:0x00897b,shirt:0x00897b,pants:0x8d6e63,skin:'#e8b184',hair:'#20140c',shoe:0xffffff},
 // ראש העיר Mayor — real adult man in a suit
-{model:'mayor',height:3.42,girl:0,hat:0x1a237e,shirt:0x263238,pants:0x263238,skin:'#f2c79b',hair:'#20140c',shoe:0x111111},
+{model:'mayor',height:3.3,full:1.18,young:1,girl:0,hat:0x1a237e,shirt:0x263238,pants:0x263238,skin:'#f2c79b',hair:'#20140c',shoe:0x111111},
 // אבא Dad — real adult man
-{model:'dad',height:3.45,girl:0,hat:0x6d4c2f,shirt:0xd7ccc8,pants:0x37474f,skin:'#e8b184',hair:'#20140c',shoe:0x6d4c2f}];
+{model:'dad',height:3.32,full:1.18,young:1,girl:0,hat:0x6d4c2f,shirt:0xd7ccc8,pants:0x37474f,skin:'#e8b184',hair:'#20140c',shoe:0x6d4c2f}];
 const npcs=MISSIONS.map((m,i)=>{const cfg=NPCSTYLE[i];
 const g=makeKid(cfg,cfg.height);
 const baseY=characterBaseY(m.x,m.z);
@@ -1292,7 +1315,7 @@ function switchAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
  toast(T[lang].ageDone.replace('{age}',m.age)
   .replace('{mission}',pick(m)));sfx('success')}
 function refresh(){const t=T[lang];document.documentElement.lang=lang==='zh'?'zh-Hans':lang==='tw'?'zh-Hant':lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=mottoText(mottoIdx)+' 💛 v7.7';
+document.title=mottoText(mottoIdx)+' 💛 v7.8';
 updateEntranceMotto(false);$('brandLine').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
 $('logo').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');if($('mottoBanner').classList.contains('show')){$('mottoBanner').dir=lang==='he'?'rtl':'ltr';$('mottoBanner').querySelector('.mottoText').textContent=mottoText(mottoIdx-1)}$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent='🌐 '+LANG_NAMES[lang];$('credits').textContent=t.credits;$('rightsLine').textContent=t.rights;$('rightsHud').textContent=t.rights;$('termsBtn').textContent=t.termsBtn;$('privacyBtn').textContent=t.privacyBtn;$('legalClose').textContent=t.legalClose;if($('legalPanel').classList.contains('show'))openLegal(legalKind);document.querySelectorAll('#langPanel button').forEach(b=>b.classList.toggle('current',b.dataset.lang===lang));
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent=T[lang].ageBtn.replace('{age}',S.age);$('agePickLabel').textContent=T[lang].agePick;$('ageTitle').textContent=T[lang].ageTitle;$('ageSub').textContent=T[lang].ageSub;$('ageYes').textContent=T[lang].ageYes;$('ageNo').textContent=T[lang].ageNo;$('ageClose').textContent=T[lang].ageClose;renderAgeSelectors();
@@ -1964,7 +1987,7 @@ zebraStripes.forEach((s,i)=>{s.material.color.setHex(escort&&escort.phase==='wal
 player.visible=true;if(player.userData.model)player.userData.model.visible=true;
 npcs.forEach(n=>{n.g.visible=true;if(n.g.userData.model)n.g.userData.model.visible=true});
 if(!document.body.classList.contains('start-open'))renderer.render(scene,camera)}
-window.__cityDebug={version:'7.7',TR,ZH,T,LANGS,pick,trEn,setLang,openLangPanel,lang:()=>lang,DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
+window.__cityDebug={version:'7.8',TR,ZH,T,LANGS,pick,trEn,setLang,openLangPanel,lang:()=>lang,DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
 player:()=>player,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 // Final collect: groups registered before all meshes were added
 // (bench, fountain jets/drops) must fade/raycast as a whole.
