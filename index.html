@@ -2,259 +2,521 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>עיר החסד — City of Kindness v0.1</title>
-<meta name="description" content="משחק רגוע לכל המשפחה: עוזרים, נותנים, מכבדים הורים, אוספים יהלומי חסד ומשדרגים את הבית.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>עיר החסד — City of Kindness v0.2</title>
+<meta name="description" content="עולם פתוח רגוע לכל המשפחה: דמויות זזות בעיר חיה, עוזרים, אוספים יהלומי חסד ומשדרגים את הבית. בלי אלימות, בלי צ'אט חופשי לילדים.">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif}
-body{background:linear-gradient(180deg,#7ec8ff 0%,#bfe9ff 34%,#fff3c9 68%,#ffe3a3 100%);min-height:100vh;color:#24304d;overflow-x:hidden}
-button{cursor:pointer;border:0}
-.top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);box-shadow:0 4px 24px rgba(60,90,160,.18)}
-.logo{font-size:28px;font-weight:900;color:#e6517a}.logo span{color:#f59e0b}
-.pill{background:#fff;border:2px solid #ffd166;border-radius:999px;padding:7px 14px;font-weight:800;font-size:18px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#7ec8ff;color:#24304d}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:fixed;z-index:20;display:flex;gap:8px;align-items:center}
+#topbar{top:10px;right:10px;left:10px;justify-content:flex-start;pointer-events:none;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:1000;color:#e6517a;background:rgba(255,255,255,.9);border-radius:999px;padding:7px 16px;box-shadow:0 6px 20px rgba(40,70,140,.25)}
+.logo span{color:#f59e0b}
+.pill{background:rgba(255,255,255,.94);border:3px solid #ffd166;border-radius:999px;padding:7px 15px;font-weight:1000;font-size:19px;box-shadow:0 6px 18px rgba(40,70,140,.2)}
 .sp{flex:1}
-.navbtn{background:linear-gradient(180deg,#ffb347,#ff8a3d);color:#fff;font-weight:900;font-size:17px;border-radius:999px;padding:10px 18px;box-shadow:0 5px 0 #d96a1e}
-.navbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d96a1e}
-.screen{display:none;padding:86px 16px 40px;max-width:1180px;margin:auto}
-.screen.on{display:block}
-.hero{text-align:center;position:relative}
-h1{font-size:clamp(52px,9vw,104px);font-weight:1000;line-height:1;background:linear-gradient(90deg,#e6517a,#f59e0b,#22c55e,#0ea5e9);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(255,255,255,.9))}
-.sub{font-size:clamp(19px,3vw,28px);font-weight:800;color:#35507e;margin:10px 0 4px}
-.sun{position:absolute;top:-30px;left:4%;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#fff7ae,#ffd93d 60%,#ffb703);box-shadow:0 0 70px 30px rgba(255,217,61,.55);animation:pulse 3s infinite}
-@keyframes pulse{50%{transform:scale(1.06)}}
-.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.92;animation:drift 14s linear infinite alternate}
-.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
-.c1{width:150px;height:44px;top:20px;right:6%}.c1:before{width:70px;height:70px;top:-34px;right:22px}.c1:after{width:50px;height:50px;top:-22px;left:20px}
-.c2{width:110px;height:34px;top:120px;left:10%;animation-delay:-6s}.c2:before{width:54px;height:54px;top:-26px;right:16px}.c2:after{width:38px;height:38px;top:-16px;left:14px}
-@keyframes drift{to{transform:translateX(-46px)}}
-.city{width:100%;max-width:1050px;margin:6px auto 0;display:block}
-.stage{display:flex;align-items:flex-end;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:-8px}
-.kid{width:min(300px,62vw);filter:drop-shadow(0 18px 18px rgba(80,60,0,.28));animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-10px)}}
+.hbtn{pointer-events:auto;cursor:pointer;border:0;background:linear-gradient(180deg,#ffb347,#ff8a3d);color:#fff;font-weight:1000;font-size:17px;border-radius:999px;padding:11px 18px;box-shadow:0 5px 0 #d96a1e}
+.hbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d96a1e}
+#quest{top:74px;right:12px;max-width:min(360px,86vw);background:rgba(255,255,255,.94);border-radius:22px;padding:13px 16px;box-shadow:0 12px 30px rgba(40,70,140,.28);border-bottom:7px solid #4ade80;display:none}
+#quest h3{font-size:21px}#quest p{font-size:16px;font-weight:700;color:#4b5b7d;line-height:1.45;margin-top:3px}
+#quest .dist{font-weight:1000;color:#e6517a;margin-top:5px;font-size:17px}
+#toast{top:74px;left:50%;transform:translateX(-50%);background:rgba(36,48,77,.92);color:#fff;font-size:20px;font-weight:1000;border-radius:999px;padding:12px 24px;display:none;max-width:92vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+#prompt{bottom:118px;left:50%;transform:translateX(-50%);display:none}
+#prompt button{cursor:pointer;border:0;background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;font-size:24px;font-weight:1000;border-radius:999px;padding:16px 34px;box-shadow:0 7px 0 #15803d,0 16px 32px rgba(22,163,74,.45);animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+#joy{bottom:22px;right:22px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.75);display:none;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.95);transform:translate(-50%,-50%);box-shadow:0 8px 20px rgba(40,70,140,.35);font-size:28px;display:flex;align-items:center;justify-content:center}
+#actions{bottom:26px;left:22px;display:none;gap:12px}
+.abtn{cursor:pointer;border:0;width:76px;height:76px;border-radius:50%;color:#fff;font-size:17px;font-weight:1000;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+#jumpBtn{background:linear-gradient(180deg,#38bdf8,#0284c7)}#runBtn{background:linear-gradient(180deg,#f472b6,#db2777)}
+#minimap{bottom:18px;left:50%;transform:translateX(-50%);width:150px;height:100px;border-radius:18px;border:3px solid rgba(255,255,255,.9);box-shadow:0 10px 26px rgba(40,70,140,.35);display:none;background:#8ee08a}
+.overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(180deg,rgba(80,170,255,.12),rgba(255,180,80,.18))}
+.panel{background:rgba(255,255,255,.94);border-radius:34px;padding:26px 30px;max-width:760px;width:100%;text-align:center;box-shadow:0 26px 70px rgba(40,70,140,.4);max-height:94vh;overflow:auto}
+h1{font-size:clamp(54px,10vw,104px);font-weight:1000;line-height:1;background:linear-gradient(90deg,#e6517a,#f59e0b,#22c55e,#0ea5e9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:clamp(19px,3vw,27px);font-weight:900;color:#35507e;margin:8px 0}
 .pick{display:flex;gap:12px;justify-content:center;margin:14px 0;flex-wrap:wrap}
-.pick button{background:#fff;border:4px solid #dbeafe;border-radius:22px;padding:12px 22px;font-size:21px;font-weight:900}
+.pick button{cursor:pointer;background:#fff;border:4px solid #dbeafe;border-radius:22px;padding:12px 24px;font-size:22px;font-weight:1000}
 .pick button.sel{border-color:#e6517a;background:#fff1f5}
-.big{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;font-size:clamp(26px,4vw,38px);font-weight:1000;border-radius:999px;padding:18px 54px;box-shadow:0 8px 0 #15803d,0 18px 34px rgba(22,163,74,.4)}
+.big{cursor:pointer;border:0;background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;font-size:clamp(27px,4.5vw,40px);font-weight:1000;border-radius:999px;padding:18px 52px;box-shadow:0 8px 0 #15803d,0 18px 36px rgba(22,163,74,.45)}
 .big:active{transform:translateY(5px);box-shadow:0 3px 0 #15803d}
-.promise{margin:18px auto 0;max-width:820px;background:rgba(255,255,255,.88);border-radius:24px;padding:16px 20px;font-size:19px;font-weight:700;line-height:1.6}
-h2{font-size:clamp(30px,5vw,46px);font-weight:1000;text-align:center;margin-bottom:6px}
-.lead{text-align:center;font-size:20px;font-weight:700;color:#35507e;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.card{background:#fff;border-radius:26px;padding:20px;box-shadow:0 12px 30px rgba(60,90,160,.16);text-align:center;border-bottom:8px solid #ffd166}
-.card .ic{font-size:64px;line-height:1.15}
-.card h3{font-size:24px;margin:6px 0}.card p{font-size:17px;line-height:1.5;color:#4b5b7d;min-height:52px}
-.reward{font-weight:1000;color:#0284c7;font-size:19px;margin:8px 0}
-.go{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;font-size:20px;font-weight:900;border-radius:999px;padding:12px 30px;box-shadow:0 5px 0 #0369a1}
-.go:disabled{background:#cbd5e1;box-shadow:none;cursor:default}
-.done{color:#16a34a;font-weight:1000;font-size:19px}
-.street{background:linear-gradient(180deg,#aee3ff 0 46%,#8ee08a 46% 62%,#5b6472 62% 82%,#f7d08a 82%);border-radius:28px;min-height:330px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 4px #fff}
-.cross{position:absolute;bottom:18%;left:38%;width:24%;height:20%;background:repeating-linear-gradient(180deg,#fff 0 14px,transparent 14px 28px);opacity:.95}
-.actor{position:absolute;font-size:74px;transition:all 1.6s ease;filter:drop-shadow(0 8px 8px rgba(0,0,0,.25))}
-.heart{position:absolute;font-size:34px;animation:bob 1.2s infinite}
-.basket{font-size:90px;text-align:center}
-.items{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0}
-.items button{font-size:54px;background:#fff;border:3px solid #ffd166;border-radius:20px;padding:10px 16px}
-.items button.got{opacity:.25;transform:scale(.85)}
-.msg{text-align:center;font-size:23px;font-weight:900;min-height:34px;margin:10px 0}
-.timer{text-align:center;font-size:22px;font-weight:1000;color:#e6517a}
-.ladder{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
-.age{background:#fff;border-radius:18px;padding:10px 14px;font-weight:900;border:3px solid #dbeafe;text-align:center}
-.age.now{border-color:#e6517a;background:#fff1f5;transform:scale(1.08)}
-.age.open{border-color:#4ade80}
-.bar{height:20px;background:#e2e8f0;border-radius:999px;overflow:hidden;max-width:640px;margin:8px auto}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#e6517a);transition:width .6s}
-.house{font-size:150px;text-align:center;line-height:1.2}
-.rain{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+.promise{margin-top:16px;font-size:18px;font-weight:800;line-height:1.65;color:#35507e}
+.keys{margin-top:10px;font-size:16px;font-weight:800;color:#64748b}
+.ladder{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.age{background:#fff;border-radius:16px;padding:8px 11px;font-weight:1000;border:3px solid #dbeafe;font-size:15px}
+.age.now{border-color:#e6517a;background:#fff1f5;transform:scale(1.07)}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:16px;text-align:center}
+.card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 10px 26px rgba(60,90,160,.16);border-bottom:8px solid #ffd166}
+.card .ic{font-size:56px}.card h3{font-size:22px;margin:5px 0}.card p{font-size:16px;color:#4b5b7d;line-height:1.45;min-height:46px}
+.reward{font-weight:1000;color:#0284c7;font-size:18px;margin:7px 0}
+.go{cursor:pointer;border:0;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;font-size:19px;font-weight:1000;border-radius:999px;padding:11px 26px;box-shadow:0 5px 0 #0369a1}
+.go:disabled{background:#cbd5e1;box-shadow:none}
+.done{color:#16a34a;font-weight:1000}
+h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
+.close{margin-top:18px}
+.rain{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .rain span{position:absolute;top:-50px;animation:fall 2.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(340deg)}}
-footer{text-align:center;padding:24px;font-weight:700;color:#5b6b8c}
-@media(max-width:640px){.pill{font-size:15px;padding:6px 10px}.navbtn{font-size:15px;padding:9px 12px}.logo{font-size:21px}}
+@media(max-width:700px){.logo{font-size:19px;padding:6px 11px}.pill{font-size:15px;padding:5px 10px;border-width:2px}.hbtn{font-size:14px;padding:9px 12px}#quest{top:118px;padding:10px 13px}#quest h3{font-size:18px}#minimap{display:none!important}#prompt{bottom:170px}}
 </style>
 </head>
 <body>
-<header class="top">
- <div class="logo">💗 עיר <span>החסד</span></div><div class="sp"></div>
+<canvas id="game"></canvas>
+
+<div class="hud" id="topbar">
+ <div class="logo">💗 עיר <span>החסד</span></div>
  <div class="pill">💎 <span id="diamonds">0</span></div>
  <div class="pill">🎂 גיל <span id="age">5</span></div>
- <button class="navbtn" onclick="show('home')">בית</button>
- <button class="navbtn" onclick="show('missions')">משימות</button>
- <button class="navbtn" onclick="show('myhome')">הבית שלי</button>
-</header>
+ <div class="sp"></div>
+ <button class="hbtn" onclick="openPanel('missionsPanel')">💗 משימות</button>
+ <button class="hbtn" onclick="openPanel('homePanel')">🏡 הבית שלי</button>
+</div>
+<div class="hud" id="quest"><h3 id="qTitle"></h3><p id="qText"></p><div class="dist" id="qDist"></div></div>
+<div class="hud" id="toast"></div>
+<div class="hud" id="prompt"><button id="promptBtn">💗 לעזור!</button></div>
+<div class="hud" id="joy"><div id="joyKnob">🕹️</div></div>
+<div class="hud" id="actions"><button class="abtn" id="jumpBtn">⬆️<br>קפיצה</button><button class="abtn" id="runBtn">🏃<br>ריצה</button></div>
+<canvas id="minimap" width="300" height="200"></canvas>
 
-<section id="home" class="screen on">
- <div class="hero">
-  <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+<div class="overlay" id="startPanel">
+ <div class="panel">
   <h1>עיר החסד</h1>
-  <div class="sub">עושים טוב · מקבלים יהלומי חסד · בונים בית יפה למשפחה 💎</div>
-  <svg class="city" viewBox="0 0 1050 230" aria-label="עיר חמה וצבעונית">
-   <g>
-    <rect x="10" y="90" width="110" height="140" rx="12" fill="#ff8fab"/><rect x="130" y="55" width="95" height="175" rx="12" fill="#ffd166"/>
-    <rect x="235" y="105" width="120" height="125" rx="12" fill="#6ee7b7"/><rect x="700" y="70" width="105" height="160" rx="12" fill="#93c5fd"/>
-    <rect x="815" y="110" width="115" height="120" rx="12" fill="#fca5a5"/><rect x="940" y="60" width="100" height="170" rx="12" fill="#c4b5fd"/>
-    <g fill="#fffbe6"><rect x="30" y="112" width="24" height="30"/><rect x="68" y="112" width="24" height="30"/><rect x="30" y="160" width="24" height="30"/><rect x="150" y="80" width="24" height="30"/><rect x="188" y="80" width="24" height="30"/><rect x="150" y="128" width="24" height="30"/><rect x="260" y="128" width="26" height="32"/><rect x="302" y="128" width="26" height="32"/><rect x="722" y="94" width="24" height="30"/><rect x="760" y="94" width="24" height="30"/><rect x="840" y="132" width="26" height="32"/><rect x="884" y="132" width="26" height="32"/><rect x="962" y="86" width="24" height="30"/><rect x="962" y="134" width="24" height="30"/></g>
-    <path d="M365 230 V150 L525 60 L685 150 V230 Z" fill="#fff7ed"/><path d="M340 155 L525 45 L710 155 L675 155 L525 78 L375 155Z" fill="#e6517a"/>
-    <rect x="488" y="160" width="74" height="70" rx="34" fill="#92400e"/><circle cx="525" cy="122" r="27" fill="#bae6fd" stroke="#fff" stroke-width="7"/>
-    <text x="525" y="133" text-anchor="middle" font-size="30">💗</text>
-    <g font-size="42"><text x="120" y="228">🌳</text><text x="650" y="228">🌻</text><text x="905" y="228">🌳</text><text x="20" y="228">🌷</text></g>
-   </g>
-  </svg>
-  <div class="stage">
-   <svg class="kid" viewBox="0 0 300 340" aria-label="הדמות שלי">
-    <ellipse cx="150" cy="322" rx="88" ry="14" fill="rgba(0,0,0,.18)"/>
-    <path id="hair" d="M82 108 Q78 28 150 24 Q224 28 218 112 Q196 66 150 64 Q104 66 82 108Z" fill="#6b3f1d"/>
-    <circle cx="150" cy="118" r="62" fill="#ffd9b3"/>
-    <circle cx="126" cy="114" r="7" fill="#24304d"/><circle cx="174" cy="114" r="7" fill="#24304d"/>
-    <path d="M126 142 Q150 162 176 142" stroke="#c2410c" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <circle cx="104" cy="136" r="11" fill="#ffb3c1" opacity=".8"/><circle cx="196" cy="136" r="11" fill="#ffb3c1" opacity=".8"/>
-    <path id="shirt" d="M92 196 Q150 168 208 196 L222 282 Q150 304 78 282Z" fill="#0ea5e9"/>
-    <text x="150" y="252" text-anchor="middle" font-size="46">💗</text>
-    <path d="M92 206 Q48 238 40 190" stroke="#ffd9b3" stroke-width="26" fill="none" stroke-linecap="round"/>
-    <path d="M208 206 Q254 172 244 128" stroke="#ffd9b3" stroke-width="26" fill="none" stroke-linecap="round"/>
-    <rect x="104" y="286" width="34" height="34" rx="10" fill="#334155"/><rect x="164" y="286" width="34" height="34" rx="10" fill="#334155"/>
-   </svg>
-  </div>
+  <div class="sub">עולם פתוח חי! הולכים בעיר, פוגשים אנשים, עושים טוב 💎</div>
   <div class="pick">
    <button id="pickBoy" class="sel" onclick="pick('boy')">👦 אני בן</button>
    <button id="pickGirl" onclick="pick('girl')">👧 אני בת</button>
   </div>
-  <button class="big" onclick="show('missions')">▶ מתחילים לעזור!</button>
+  <button class="big" onclick="startGame()">▶ נכנסים לעיר!</button>
   <div class="promise">משחק רגוע לכל המשפחה, בלי אלימות ובלי צ'אט חופשי לילדים.<br>
-  מתחילים בגיל 5 בבית ובחצר, גדלים עד גיל 18, ובכל גיל עולם צבעוני יותר ומשימות חדשות. ההורים שמחים — הילדים עושים טוב. 💗</div>
+  מתחילים בגיל 5 בבית ובחצר, גדלים עד גיל 18 — עוזרים לסבתא לחצות, נותנים סל אוכל לשכן, מכבדים אב ואם, אוספים יהלומי חסד ומשדרגים את הבית למשפחה. 💗</div>
+  <div class="keys">🎮 מחשב: חצים / WASD ללכת · Shift לרוץ · רווח לקפוץ · E לעזור &nbsp;|&nbsp; 📱 טלפון: ג'ויסטיק וכפתורים</div>
   <div class="ladder" id="ladder"></div>
-  <div class="bar"><i id="ageBar" style="width:0%"></i></div>
-  <div class="msg" id="ageMsg"></div>
  </div>
-</section>
+</div>
 
-<section id="missions" class="screen">
- <h2>💗 מי צריך עזרה היום?</h2>
- <div class="lead">בחרו משימה. עשיתם טוב? קיבלתם יהלומי חסד 💎</div>
+<div class="overlay hidden" id="missionsPanel"><div class="panel">
+ <h2>💗 מי צריך עזרה היום?</h2><div class="sub">בחרו משימה — החץ בעיר יוביל אתכם אליה</div>
  <div class="grid" id="missionGrid"></div>
-</section>
+ <button class="big close" onclick="closePanels()">▶ חזרה לעיר</button>
+</div></div>
 
-<section id="play" class="screen">
- <h2 id="playTitle"></h2><div class="lead" id="playLead"></div>
- <div class="timer" id="timer"></div>
- <div id="playArea"></div>
- <div class="msg" id="playMsg"></div>
- <div style="text-align:center"><button class="go" onclick="show('missions')">← חזרה למשימות</button></div>
-</section>
-
-<section id="myhome" class="screen">
- <h2>🏡 הבית שלי</h2>
- <div class="lead">ביהלומי החסד משדרגים את הבית — וגם בונים משהו יפה להורים ולמשפחה</div>
- <div class="house" id="houseView">🏠</div>
- <div class="msg" id="houseMsg"></div>
+<div class="overlay hidden" id="homePanel"><div class="panel">
+ <h2>🏡 הבית שלי</h2><div class="sub">ביהלומי החסד משדרגים את הבית — השדרוגים מופיעים בעיר!</div>
+ <div style="font-size:86px" id="houseView">🏠</div><div class="sub" id="houseMsg"></div>
  <div class="grid" id="shopGrid"></div>
-</section>
+ <button class="big close" onclick="closePanels()">▶ חזרה לעיר</button>
+</div></div>
 
-<footer>עיר החסד · City of Kindness · אב־טיפוס v0.1 · יהלומים וירטואליים בלבד, בלי כסף אמיתי</footer>
 <div class="rain" id="rain"></div>
 
 <script>
+"use strict";
 const AGES=[5,7,9,11,13,16,18];
 const WORLDS={5:"הבית והחצר",7:"הרחוב שלנו",9:"השכונה",11:"העיר",13:"עיר גדולה",16:"עולמות חדשים",18:"מובילים חסד בעולם"};
+/* missions: walk to giver, then walk over collect points / escort target */
 const MISSIONS=[
- {id:"toys",age:5,ic:"🧸",t:"לסדר את הצעצועים",p:"הצעצועים מפוזרים בחדר. לחצו על כולם והחזירו לקופסה!",r:15,kind:"collect",items:["🧸","🚗","⚽","🪁","🧩"],done:"החדר מסודר! אמא ואבא שמחים 😊"},
- {id:"water",age:5,ic:"🥛",t:"כוס מים לסבא",p:"סבא צמא. מלאו כוס והביאו לו בזהירות.",r:15,kind:"steps",steps:["🚰 למלא כוס","🚶 ללכת בזהירות","🥛 לתת לסבא"],done:"סבא שותה ומחייך: תודה רבה! 💗"},
- {id:"flower",age:5,ic:"🌻",t:"להשקות את הפרח",p:"הפרח בגינה צמא. השקו אותו וראו אותו פורח.",r:15,kind:"steps",steps:["🪣 למלא משפך","💧 להשקות","☀️ לחכות לשמש"],done:"הפרח פורח ויפה! 🌻"},
- {id:"cross",age:7,ic:"👵",t:"ללוות סבתא במעבר החציה",p:"סבתא רוצה לחצות. הגיעו אליה בזמן ולוו אותה יד ביד.",r:20,kind:"cross",timed:20,done:"סבתא חצתה בבטחה. כל הכבוד! 💗"},
- {id:"groceries",age:7,ic:"🛒",t:"להרים קניות שנפלו",p:"לשכן נפלו הקניות. אספו את כל המצרכים לסל.",r:15,kind:"collect",items:["🍎","🥖","🥛","🍌","🧀"],done:"כל הקניות בסל. השכן אומר תודה!"},
- {id:"cat",age:7,ic:"🐱",t:"להאכיל את החתול",p:"חתול קטן רעב ליד הבית. תנו לו אוכל ומים.",r:15,kind:"steps",steps:["🥣 לשים אוכל","💧 לשים מים","🐱 ללטף בעדינות"],done:"החתול שבע ומגרגר 😻"},
- {id:"basket",age:9,ic:"🧺",t:"סל אוכל לשכן",p:"מכינים סל נתינה: לחצו על המצרכים ושימו בסל.",r:25,kind:"collect",items:["🍞","🍎","🧀","🥚","🍯","🥕"],done:"הסל מלא! נתינה מכל הלב 💗"},
- {id:"bus",age:9,ic:"🚌",t:"לפנות מקום באוטובוס",p:"סבא עלה לאוטובוס ואין מקום. קומו ותנו לו לשבת.",r:15,kind:"steps",steps:["👀 רואים את סבא","🧍 קמים מהכיסא","💺 מזמינים לשבת"],done:"סבא יושב בנחת. כבוד למבוגר!"},
- {id:"park",age:9,ic:"🌳",t:"לנקות את הפארק",p:"בפארק יש לכלוך. אספו הכול לפח ושמרו על הטבע.",r:30,kind:"collect",items:["🥤","🍬","📰","🧃","🍌"],done:"הפארק נקי וירוק! 🌳"},
- {id:"wallet",age:11,ic:"👛",t:"להחזיר ארנק שאבד",p:"מצאתם ארנק ברחוב. מחזירים לבעלים — זה הדבר הנכון.",r:30,kind:"steps",steps:["👛 מרימים את הארנק","🔎 מחפשים את הבעלים","🤝 מחזירים בחיוך"],done:"הבעלים שמח מאוד. השבת אבדה! 💗"},
- {id:"fence",age:11,ic:"🔨",t:"לתקן גדר של שכנה",p:"הגדר של השכנה שבורה. מתקנים יחד, קרש אחרי קרש.",r:35,kind:"collect",items:["🪵","🪵","🔩","🪵","🎨"],done:"הגדר חזקה ויפה כמו חדשה!"},
- {id:"meal",age:13,ic:"🍲",t:"ארוחה למשפחה",p:"מבשלים ארוחה חמה להורים ולמשפחה. כיבוד אב ואם 💗",r:40,kind:"collect",items:["🥕","🍅","🥔","🧅","🍗","🍞"],done:"המשפחה יושבת יחד. איזה ריח טוב!"},
- {id:"parents",age:16,ic:"🌷",t:"פינה יפה להורים בגינה",p:"בונים להורים פינה יפה בגינה: פרחים, ספסל וצל.",r:60,kind:"collect",items:["🌷","🌻","🪑","🌳","💡","⛲"],done:"ההורים מתרגשים. זו המתנה הכי יפה 💗"}
+ {id:"toys",age:5,ic:"🧸",t:"לסדר את הצעצועים",p:"אספו את הצעצועים בחצר הבית והחזירו לקופסה",r:15,giver:"mom",items:["🧸","🚗","⚽","🪁","🧩"],zone:[430,760],done:"החצר מסודרת! אמא ואבא שמחים 😊"},
+ {id:"water",age:5,ic:"🥛",t:"כוס מים לסבא",p:"קחו כוס מים מהבית והביאו לסבא בגינה",r:15,giver:"grandpa",items:["🥛"],zone:[620,700],deliver:"grandpa",done:"סבא שותה ומחייך: תודה רבה! 💗"},
+ {id:"flower",age:5,ic:"🌻",t:"להשקות את הפרחים",p:"עברו ליד כל הפרחים הצמאים בגינה",r:15,giver:"mom",items:["💧","💧","💧","💧"],zone:[300,900],done:"הפרחים פורחים ויפים! 🌻"},
+ {id:"cross",age:7,ic:"👵",t:"ללוות סבתא במעבר החציה",p:"הגיעו לסבתא ולוו אותה יד ביד לצד השני",r:20,giver:"granny",escort:[1750,1010],done:"סבתא חצתה בבטחה. כל הכבוד! 💗"},
+ {id:"groceries",age:7,ic:"🛒",t:"להרים קניות שנפלו",p:"אספו את המצרכים שנפלו ליד החנות",r:15,giver:"neighbor",items:["🍎","🥖","🥛","🍌","🧀"],zone:[1500,620],done:"כל הקניות בסל. השכן אומר תודה!"},
+ {id:"cat",age:7,ic:"🐱",t:"להאכיל את החתול",p:"הביאו אוכל ומים לחתול הקטן בפארק",r:15,giver:"kid1",items:["🥣","💧"],zone:[1050,1250],done:"החתול שבע ומגרגר 😻"},
+ {id:"basket",age:9,ic:"🧺",t:"סל אוכל לשכן",p:"אספו מצרכים לסל נתינה והביאו לשכן",r:25,giver:"neighbor",items:["🍞","🍎","🧀","🥚","🍯","🥕"],zone:[1650,420],deliver:"neighbor",done:"הסל מלא! נתינה מכל הלב 💗"},
+ {id:"bus",age:9,ic:"🚌",t:"לעזור לסבא בתחנה",p:"לוו את סבא לתחנת האוטובוס ועזרו לו לשבת",r:15,giver:"grandpa",escort:[900,1010],done:"סבא יושב בנחת. כבוד למבוגר!"},
+ {id:"park",age:9,ic:"🌳",t:"לנקות את הפארק",p:"אספו את הלכלוך בפארק ושמרו על הטבע",r:30,giver:"kid2",items:["🥤","🍬","📰","🧃","🍌"],zone:[1100,1300],done:"הפארק נקי וירוק! 🌳"},
+ {id:"wallet",age:11,ic:"👛",t:"להחזיר ארנק שאבד",p:"מצאו את הארנק בכיכר והחזירו לבעלים",r:30,giver:"vendor",items:["👛"],zone:[1250,760],deliver:"vendor",done:"הבעלים שמח מאוד. השבת אבדה! 💗"},
+ {id:"fence",age:11,ic:"🔨",t:"לתקן גדר של שכנה",p:"אספו קרשים וברגים ליד ביתה של השכנה",r:35,giver:"granny",items:["🪵","🪵","🔩","🪵","🎨"],zone:[1900,760],done:"הגדר חזקה ויפה כמו חדשה!"},
+ {id:"meal",age:13,ic:"🍲",t:"ארוחה למשפחה",p:"אספו מצרכים מהשוק ובשלו להורים — כיבוד אב ואם",r:40,giver:"mom",items:["🥕","🍅","🥔","🧅","🍗","🍞"],zone:[700,420],deliver:"mom",done:"המשפחה יושבת יחד. איזה ריח טוב!"},
+ {id:"parents",age:16,ic:"🌷",t:"פינה יפה להורים בגינה",p:"בנו להורים פינה יפה: פרחים, ספסל וצל",r:60,giver:"dad",items:["🌷","🌻","🪑","🌳","💡","⛲"],zone:[420,980],done:"ההורים מתרגשים. זו המתנה הכי יפה 💗"}
 ];
 const SHOP=[
- {id:"garden",ic:"🌻",t:"גינה פורחת",p:"פרחים צבעוניים סביב הבית",cost:40},
- {id:"room",ic:"🛏️",t:"חדר יפה",p:"חדר נעים עם חלון גדול",cost:60},
+ {id:"garden",ic:"🌻",t:"גינה פורחת",p:"פרחים צבעוניים סביב הבית בעיר",cost:40},
+ {id:"room",ic:"🛏️",t:"חדר יפה",p:"חלונות מוארים ויפים בבית",cost:60},
  {id:"house2",ic:"🏡",t:"בית עם גינה",p:"בית גדול יותר לכל המשפחה",cost:120},
- {id:"pet",ic:"🐶",t:"כלב חבר",p:"חבר נאמן שמחכה בבית",cost:80},
- {id:"parentsCorner",ic:"🌷",t:"פינה להורים",p:"ספסל, פרחים וצל להורים",cost:100},
- {id:"kindShop",ic:"💗",t:"חנות חסד",p:"מקום לתת ולעזור לכולם",cost:200}
+ {id:"pet",ic:"🐶",t:"כלב חבר",p:"כלב נאמן שהולך אחריכם בעיר",cost:80},
+ {id:"parentsCorner",ic:"🌷",t:"פינה להורים",p:"ספסל, פרחים וצל להורים בחצר",cost:100},
+ {id:"kindShop",ic:"💗",t:"חנות חסד",p:"שלט לב גדול על החנות בעיר",cost:200}
 ];
 let S=JSON.parse(localStorage.getItem("city-kindness-v1")||"null")||{d:0,done:{},shop:{},who:"boy",xp:0};
-let timerId=null;
 function save(){localStorage.setItem("city-kindness-v1",JSON.stringify(S))}
 function ageOf(){let a=5;AGES.forEach((g,i)=>{if(S.xp>=i*60)a=g});return a}
+
+/* ---------- world ---------- */
+const W=2600,H=1750;
+const cv=document.getElementById("game"),ctx=cv.getContext("2d");
+let VW=0,VH=0,DPR=1;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR}
+addEventListener("resize",resize);resize();
+
+const BUILDINGS=[
+ {x:180,y:300,w:330,h:250,c:"#fff1d6",roof:"#e6517a",sign:"🏠 הבית שלנו",home:true},
+ {x:640,y:210,w:280,h:220,c:"#ffe3ec",roof:"#f59e0b",sign:"🍞 מאפייה"},
+ {x:1030,y:180,w:320,h:240,c:"#d9f99d",roof:"#22c55e",sign:"🏫 בית ספר"},
+ {x:1470,y:220,w:300,h:230,c:"#bae6fd",roof:"#0284c7",sign:"🛒 חנות",shop:true},
+ {x:1900,y:200,w:300,h:240,c:"#e9d5ff",roof:"#9333ea",sign:"📚 ספרייה"},
+ {x:2280,y:300,w:260,h:220,c:"#fed7aa",roof:"#ea580c",sign:"🎨 מרכז יצירה"},
+ {x:210,y:1180,w:280,h:220,c:"#cffafe",roof:"#0891b2",sign:"🏥 מרפאה"},
+ {x:1980,y:1180,w:330,h:240,c:"#fbcfe8",roof:"#db2777",sign:"💗 בית החסד"}
+];
+const TREES=[];for(let i=0;i<70;i++){const x=80+((i*337)%2440),y=120+((i*523)%1520);if(y>880&&y<1080)continue;if(BUILDINGS.some(b=>x>b.x-50&&x<b.x+b.w+50&&y>b.y-40&&y<b.y+b.h+70))continue;TREES.push({x,y,s:.8+((i*37)%50)/60,c:["#22c55e","#16a34a","#4ade80","#f472b6","#fbbf24"][i%5]})}
+const FLOWERS=[];for(let i=0;i<260;i++){const x=50+((i*197)%2500),y=90+((i*311)%1580);if(y>890&&y<1070)continue;FLOWERS.push({x,y,c:["#f472b6","#fbbf24","#fff","#c084fc","#fb7185"][i%5],p:i})}
+const LAMPS=[];for(let x=180;x<W;x+=340){LAMPS.push({x,y:872});LAMPS.push({x:x+170,y:1092})}
+
+function makeChar(o){return Object.assign({x:0,y:0,vx:0,vy:0,dir:1,phase:Math.random()*9,moving:false,speed:0,scale:1,skin:"#ffd9b3",hair:"#6b3f1d",shirt:"#0ea5e9",pants:"#334155",girl:false,old:false,name:"",say:"",sayT:0,wp:null,wait:0},o)}
+const player=makeChar({x:520,y:720,scale:1.05,name:"אני"});
+const NPCS=[
+ makeChar({x:430,y:700,shirt:"#e6517a",girl:true,name:"אמא",id:"mom",home:[430,700],say:"איזה ילד טוב! 💗"}),
+ makeChar({x:620,y:760,shirt:"#64748b",old:true,name:"אבא",id:"dad",home:[620,760],say:"גאה בך!"}),
+ makeChar({x:760,y:840,shirt:"#92400e",old:true,name:"סבא",id:"grandpa",home:[760,840],say:"תודה שבאת לבקר"}),
+ makeChar({x:1750,y:860,shirt:"#9333ea",girl:true,old:true,name:"סבתא",id:"granny",home:[1750,860],say:"אפשר יד לחצות? 💗"}),
+ makeChar({x:1620,y:560,shirt:"#16a34a",name:"השכן",id:"neighbor",home:[1620,560],say:"שכנים טובים זה אוצר"}),
+ makeChar({x:1180,y:620,shirt:"#f59e0b",name:"המוכר",id:"vendor",home:[1180,620],say:"בוקר טוב! ☀️"}),
+ makeChar({x:1080,y:1280,shirt:"#38bdf8",scale:.82,name:"נועה",id:"kid1",home:[1080,1280],say:"בוא נשחק בפארק!"}),
+ makeChar({x:1260,y:1360,shirt:"#fb7185",girl:true,scale:.82,name:"מיה",id:"kid2",home:[1260,1360],say:"הפארק הכי יפה נקי 🌳"}),
+ makeChar({x:900,y:640,shirt:"#a855f7",girl:true,name:"המורה",id:"teacher",home:[900,640],say:"מעשה טוב אחד ביום!"}),
+ makeChar({x:2100,y:700,shirt:"#0d9488",name:"הגנן",id:"gardener",home:[2100,700],say:"הפרחים אוהבים מים 🌻"}),
+ makeChar({x:350,y:1300,shirt:"#fff",girl:true,name:"האחות",id:"nurse",home:[350,1300],say:"בריאות לכולם 💗"}),
+ makeChar({x:2150,y:1320,shirt:"#db2777",girl:true,name:"המתנדבת",id:"volunteer",home:[2150,1320],say:"מתנדבים מכל הלב!"})
+];
+const dog={x:480,y:780,phase:0,dir:1,moving:false};
+const bus={x:-300,y:965,speed:95};
+let cam={x:player.x,y:player.y},started=false,t0=performance.now(),particles=[],butterflies=[];
+for(let i=0;i<14;i++)butterflies.push({x:200+Math.random()*2200,y:300+Math.random()*1200,p:Math.random()*9,c:["#f472b6","#38bdf8","#fbbf24","#c084fc"][i%4]});
+
+/* ---------- quest ---------- */
+let quest=null; // {m,stage:'go'|'collect'|'deliver'|'escort',points:[{x,y,ic,got}],target}
+function npcById(id){return NPCS.find(n=>n.id===id)}
+function startQuest(m){
+ quest={m,stage:"go",points:[],target:npcById(m.giver)};
+ toast(m.ic+" "+m.t+" — לכו אל "+quest.target.name+" (עקבו אחרי החץ)");
+ refresh();
+}
+function questTargetPos(){
+ if(!quest)return null;
+ if(quest.stage==="go"||quest.stage==="deliver")return quest.target;
+ if(quest.stage==="escort")return {x:quest.m.escort[0],y:quest.m.escort[1]};
+ const p=quest.points.find(p=>!p.got);return p||null;
+}
+function beginStage(){
+ const m=quest.m;
+ if(m.escort){quest.stage="escort";quest.escortNpc=quest.target;toast("🤝 מחזיקים יד — לוו את "+quest.target.name+" לנקודה הזוהרת");return}
+ quest.points=m.items.map((ic,i)=>{const a=i/m.items.length*Math.PI*2;return{x:m.zone[0]+Math.cos(a)*(70+(i%3)*55),y:m.zone[1]+Math.sin(a)*(46+(i%2)*40),ic,got:false}});
+ quest.stage="collect";toast("✨ אספו את כל הפריטים הזוהרים ("+m.items.length+")");
+}
+function finishQuest(){
+ const m=quest.m;S.d+=m.r;S.xp+=m.r;S.done[m.id]=1;save();rain();burst(player.x,player.y-60);
+ toast("🎉 "+m.done+"  +💎"+m.r);
+ if(quest.escortNpc){quest.escortNpc.home=[quest.escortNpc.x,quest.escortNpc.y]}
+ quest=null;refresh();
+ const next=MISSIONS.find(x=>!S.done[x.id]&&x.age<=ageOf());
+ if(next)setTimeout(()=>{if(!quest)startQuest(next)},1600);
+}
+function interact(){
+ if(!quest)return;
+ const tp=questTargetPos();if(!tp)return;
+ const d=Math.hypot(player.x-tp.x,player.y-tp.y);
+ if(d>120)return;
+ if(quest.stage==="go"){quest.target.say="תודה שבאת לעזור! 💗";quest.target.sayT=3;beginStage()}
+ else if(quest.stage==="deliver"){quest.target.say="תודה רבה מכל הלב! 💗";quest.target.sayT=3.5;finishQuest()}
+}
+document.getElementById("promptBtn").onclick=interact;
+
+/* ---------- input ---------- */
+const keys={};let joyVec={x:0,y:0},runHeld=false;
+addEventListener("keydown",e=>{keys[e.code]=true;if(e.code==="Space"){e.preventDefault();jump()}if(e.code==="KeyE")interact()});
+addEventListener("keyup",e=>keys[e.code]=false);
+function jump(){if(player.jumpT===undefined||player.jumpT<=0)player.jumpT=.55}
+document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{e.preventDefault();jump()});
+const runBtn=document.getElementById("runBtn");
+runBtn.addEventListener("pointerdown",e=>{e.preventDefault();runHeld=true});
+addEventListener("pointerup",()=>runHeld=false);
+const joy=document.getElementById("joy"),knob=document.getElementById("joyKnob");let joyId=null;
+joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e)});
+joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});
+function joyEnd(e){if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};knob.style.transform="translate(-50%,-50%)"}}
+joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joyVec={x:dx,y:dy};knob.style.transform=`translate(calc(-50% + ${dx*36}px),calc(-50% + ${dy*36}px))`}
+
+/* ---------- drawing characters (blocky, animated limbs) ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function drawChar(c,t){
+ const s=c.scale*(c.old?.96:1),bob=c.moving?Math.abs(Math.sin(c.phase))*5:Math.sin(t*2+c.phase)*1.6;
+ const jumpY=c.jumpT>0?Math.sin((0.55-c.jumpT)/0.55*Math.PI)*46:0;
+ const x=c.x,y=c.y-bob-jumpY,sw=c.moving?Math.sin(c.phase)*.85:Math.sin(t*1.6+c.phase)*.08;
+ ctx.save();ctx.translate(x,y);ctx.scale(c.dir*s,s);
+ /* shadow */
+ ctx.fillStyle="rgba(30,60,30,.28)";ctx.beginPath();ctx.ellipse(0,4-jumpY*.4,30,9,0,0,7);ctx.fill();
+ /* legs swinging */
+ for(const side of[-1,1]){ctx.save();ctx.translate(side*11,-34);ctx.rotate(sw*side);ctx.fillStyle=c.pants;rr(-9,0,18,32,6);ctx.fill();ctx.fillStyle="#fff";rr(-10,28,22,10,5);ctx.fill();ctx.restore()}
+ /* arms swinging opposite */
+ for(const side of[-1,1]){ctx.save();ctx.translate(side*27,-78);ctx.rotate(-sw*side+(c.wave?Math.sin(t*9)*.5-2.4:0));ctx.fillStyle=c.shirt;rr(-8,0,16,30,7);ctx.fill();ctx.fillStyle=c.skin;ctx.beginPath();ctx.arc(0,34,8,0,7);ctx.fill();ctx.restore()}
+ /* torso block */
+ ctx.fillStyle=c.shirt;rr(-27,-92,54,62,12);ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="26px serif";ctx.textAlign="center";ctx.fillText("💗",0,-52);
+ /* head block */
+ ctx.fillStyle=c.skin;rr(-26,-148,52,54,14);ctx.fill();
+ /* hair */
+ ctx.fillStyle=c.old?"#e5e7eb":c.hair;
+ if(c.girl){rr(-31,-152,62,26,13);ctx.fill();rr(-33,-140,14,58,7);ctx.fill();rr(19,-140,14,58,7);ctx.fill();ctx.fillStyle="#f472b6";ctx.beginPath();ctx.arc(24,-146,8,0,7);ctx.fill()}
+ else{rr(-27,-154,54,24,12);ctx.fill()}
+ /* face */
+ ctx.fillStyle="#24304d";ctx.beginPath();ctx.arc(-10,-118,3.6,0,7);ctx.arc(11,-118,3.6,0,7);ctx.fill();
+ ctx.strokeStyle="#c2410c";ctx.lineWidth=3.4;ctx.lineCap="round";ctx.beginPath();ctx.arc(0,-108,10,.25,Math.PI-.25);ctx.stroke();
+ ctx.fillStyle="rgba(255,150,170,.75)";ctx.beginPath();ctx.arc(-18,-107,6,0,7);ctx.arc(19,-107,6,0,7);ctx.fill();
+ if(c.old){ctx.strokeStyle="#475569";ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(-10,-118,9,0,7);ctx.arc(11,-118,9,0,7);ctx.stroke()}
+ ctx.restore();
+ /* name + bubble */
+ ctx.font="900 17px 'Segoe UI',Arial";ctx.textAlign="center";
+ const label=c.name;const w=ctx.measureText(label).width+20;
+ ctx.fillStyle="rgba(255,255,255,.88)";rr(c.x-w/2,c.y-178*s,w,26,13);ctx.fill();
+ ctx.fillStyle="#24304d";ctx.fillText(label,c.x,c.y-159*s);
+ if(c.sayT>0&&c.say){ctx.font="800 17px 'Segoe UI',Arial";const w2=ctx.measureText(c.say).width+26;
+  ctx.fillStyle="#fff";rr(c.x-w2/2,c.y-222*s,w2,34,16);ctx.fill();
+  ctx.beginPath();ctx.moveTo(c.x-8,c.y-190*s);ctx.lineTo(c.x+8,c.y-190*s);ctx.lineTo(c.x,c.y-178*s);ctx.fill();
+  ctx.fillStyle="#e6517a";ctx.fillText(c.say,c.x,c.y-199*s)}
+}
+function drawDog(t){
+ const x=dog.x,y=dog.y,bob=dog.moving?Math.abs(Math.sin(dog.phase))*4:0;
+ ctx.save();ctx.translate(x,y-bob);ctx.scale(dog.dir,1);
+ ctx.fillStyle="rgba(30,60,30,.25)";ctx.beginPath();ctx.ellipse(0,4,26,7,0,0,7);ctx.fill();
+ for(const lx of[-16,14])for(const off of[0,9]){ctx.save();ctx.translate(lx+off,-16);ctx.rotate(dog.moving?Math.sin(dog.phase+(off?Math.PI:0))*.6:0);ctx.fillStyle="#d97706";rr(-4,0,9,17,4);ctx.fill();ctx.restore()}
+ ctx.fillStyle="#f59e0b";rr(-28,-38,56,28,13);ctx.fill();
+ ctx.save();ctx.translate(-28,-34);ctx.rotate(Math.sin(t*10)*.45);ctx.fillStyle="#d97706";rr(-20,-5,22,9,5);ctx.fill();ctx.restore();
+ ctx.fillStyle="#fbbf24";ctx.beginPath();ctx.arc(34,-42,17,0,7);ctx.fill();
+ ctx.fillStyle="#d97706";ctx.beginPath();ctx.ellipse(27,-56,7,12,.4,0,7);ctx.fill();
+ ctx.fillStyle="#24304d";ctx.beginPath();ctx.arc(39,-45,3,0,7);ctx.arc(50,-38,4,0,7);ctx.fill();
+ ctx.fillStyle="#e6517a";rr(20,-34,24,8,4);ctx.fill();
+ ctx.restore();
+}
+
+/* ---------- world drawing ---------- */
+function drawBuilding(b,t){
+ const depth=46;
+ /* side */
+ ctx.fillStyle="rgba(0,0,0,.16)";ctx.beginPath();ctx.moveTo(b.x+b.w,b.y);ctx.lineTo(b.x+b.w+depth,b.y-depth);ctx.lineTo(b.x+b.w+depth,b.y+b.h-depth);ctx.lineTo(b.x+b.w,b.y+b.h);ctx.fill();
+ ctx.fillStyle=b.c;ctx.fillRect(b.x,b.y,b.w,b.h);
+ /* roof */
+ ctx.fillStyle=b.roof;ctx.beginPath();ctx.moveTo(b.x-16,b.y+6);ctx.lineTo(b.x+b.w/2,b.y-78);ctx.lineTo(b.x+b.w+16,b.y+6);ctx.lineTo(b.x+b.w+depth,b.y-depth+6);ctx.lineTo(b.x+b.w/2+depth*.4,b.y-78-depth*.5);ctx.lineTo(b.x-16+depth,b.y-depth+6);ctx.closePath();ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.35)";ctx.beginPath();ctx.moveTo(b.x-16,b.y+6);ctx.lineTo(b.x+b.w/2,b.y-78);ctx.lineTo(b.x+b.w+16,b.y+6);ctx.closePath();ctx.fill();
+ /* windows */
+ const lit=b.home&&S.shop.room;
+ for(let r=0;r<2;r++)for(let cI=0;cI<3;cI++){const wx=b.x+34+cI*(b.w-90)/2,wy=b.y+38+r*74;
+  ctx.fillStyle=lit?"#fde68a":"#bae6fd";rr(wx,wy,48,54,9);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.stroke();
+  ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(wx+24,wy);ctx.lineTo(wx+24,wy+54);ctx.stroke()}
+ /* door + sign */
+ ctx.fillStyle="#92400e";rr(b.x+b.w/2-32,b.y+b.h-92,64,92,28);ctx.fill();
+ ctx.fillStyle="#fbbf24";ctx.beginPath();ctx.arc(b.x+b.w/2+18,b.y+b.h-46,5,0,7);ctx.fill();
+ ctx.font="1000 25px 'Segoe UI',Arial";ctx.textAlign="center";
+ const sign=b.shop&&S.shop.kindShop?"💗 חנות חסד":b.sign;const w=ctx.measureText(sign).width+34;
+ ctx.fillStyle="#fff";rr(b.x+b.w/2-w/2,b.y-34,w,40,20);ctx.fill();
+ ctx.fillStyle="#24304d";ctx.fillText(sign,b.x+b.w/2,b.y-6);
+ if(b.home&&S.shop.house2){ctx.font="54px serif";ctx.fillText("🏡",b.x+b.w+8,b.y+30)}
+ if(b.home&&S.shop.garden){for(let i=0;i<9;i++){ctx.font="34px serif";ctx.fillText(["🌻","🌷","🌸"][i%3],b.x+16+i*(b.w/8),b.y+b.h+34)}}
+ if(b.home&&S.shop.parentsCorner){ctx.font="46px serif";ctx.fillText("🌷🪑🌷",b.x+b.w/2,b.y+b.h+62)}
+}
+function drawTree(tr,t){
+ const sway=Math.sin(t*1.3+tr.x)*3;
+ ctx.fillStyle="rgba(30,60,30,.22)";ctx.beginPath();ctx.ellipse(tr.x,tr.y+6,42*tr.s,11*tr.s,0,0,7);ctx.fill();
+ ctx.fillStyle="#92400e";rr(tr.x-8*tr.s,tr.y-58*tr.s,16*tr.s,62*tr.s,7);ctx.fill();
+ ctx.fillStyle=tr.c;
+ for(const[ox,oy,r]of[[0,-104,52],[-40,-76,38],[40,-76,38],[0,-70,44]]){ctx.beginPath();ctx.arc(tr.x+ox*tr.s+sway,tr.y+oy*tr.s,r*tr.s,0,7);ctx.fill()}
+ ctx.fillStyle="rgba(255,255,255,.35)";ctx.beginPath();ctx.arc(tr.x-18*tr.s+sway,tr.y-122*tr.s,20*tr.s,0,7);ctx.fill();
+ ctx.font=`${20*tr.s}px serif`;ctx.textAlign="center";ctx.fillText("🍎",tr.x+22*tr.s+sway,tr.y-84*tr.s);ctx.fillText("🌸",tr.x-30*tr.s+sway,tr.y-64*tr.s);
+}
+function burst(x,y){for(let i=0;i<36;i++)particles.push({x,y,vx:(Math.random()-.5)*260,vy:-Math.random()*260-60,life:1.4,ic:["💎","💗","⭐","🌸"][i%4]})}
+
+function draw(t){
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ /* sky parallax */
+ const sky=ctx.createLinearGradient(0,0,0,VH);sky.addColorStop(0,"#38bdf8");sky.addColorStop(.55,"#aee3ff");sky.addColorStop(1,"#fff3c9");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,VW,VH);
+ const px=-cam.x*.12,py=-cam.y*.05;
+ ctx.save();ctx.translate(px%(VW+400),py);
+ ctx.fillStyle="#fff7ae";ctx.beginPath();ctx.arc(VW*.86,96,54,0,7);ctx.fill();
+ ctx.fillStyle="#ffd93d";ctx.beginPath();ctx.arc(VW*.86,96,42,0,7);ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.95)";
+ for(let i=0;i<7;i++){const cx=(i*430+t*14)%(VW+500)-200,cy=58+(i%3)*52;
+  ctx.beginPath();ctx.ellipse(cx,cy,74,26,0,0,7);ctx.ellipse(cx+44,cy-16,48,24,0,0,7);ctx.ellipse(cx-48,cy-10,42,20,0,0,7);ctx.fill()}
+ ctx.restore();
+ /* distant hills */
+ ctx.fillStyle="#86efac";ctx.beginPath();ctx.moveTo(0,VH*.42);
+ for(let x=0;x<=VW;x+=80)ctx.lineTo(x,VH*.42-Math.sin((x+cam.x*.25)*.006)*70-30);
+ ctx.lineTo(VW,VH);ctx.lineTo(0,VH);ctx.fill();
+ ctx.fillStyle="#4ade80";ctx.beginPath();ctx.moveTo(0,VH*.52);
+ for(let x=0;x<=VW;x+=80)ctx.lineTo(x,VH*.52-Math.cos((x+cam.x*.4)*.005)*54-16);
+ ctx.lineTo(VW,VH);ctx.lineTo(0,VH);ctx.fill();
+
+ const zoom=VW<700?.72:VW<1100?.88:1;
+ ctx.save();ctx.translate(VW/2,VH/2);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
+ /* ground */
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#7ee787");g.addColorStop(.6,"#4ade80");g.addColorStop(1,"#22c55e");
+ ctx.fillStyle=g;ctx.fillRect(-500,-500,W+1000,H+1000);
+ ctx.fillStyle="rgba(255,255,255,.10)";
+ for(let x=0;x<W;x+=180)for(let y=0;y<H;y+=180)if(((x+y)/180)%2===0)ctx.fillRect(x,y,180,180);
+ /* plaza + paths */
+ ctx.fillStyle="#fde68a";ctx.beginPath();ctx.ellipse(1300,760,430,190,0,0,7);ctx.fill();
+ ctx.strokeStyle="#fff";ctx.lineWidth=8;ctx.stroke();
+ ctx.fillStyle="#fef3c7";ctx.fillRect(0,700,W,90);ctx.fillRect(1240,0,120,H);
+ /* fountain */
+ ctx.fillStyle="#7dd3fc";ctx.beginPath();ctx.ellipse(1300,760,120,52,0,0,7);ctx.fill();
+ ctx.strokeStyle="#fff";ctx.lineWidth=10;ctx.stroke();
+ ctx.strokeStyle="rgba(56,189,248,.85)";ctx.lineWidth=6;ctx.lineCap="round";
+ for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(1300,700);ctx.quadraticCurveTo(1300+i*36,610-Math.abs(i)*8,1300+i*62,748);ctx.stroke()}
+ ctx.fillStyle="#e0f2fe";ctx.beginPath();ctx.arc(1300,690+Math.sin(t*5)*4,17,0,7);ctx.fill();
+ /* road */
+ ctx.fillStyle="#475569";ctx.fillRect(0,905,W,150);
+ ctx.fillStyle="#f8fafc";for(let x=30;x<W;x+=130)ctx.fillRect(x,972,72,13);
+ ctx.fillStyle="#e2e8f0";ctx.fillRect(0,892,W,14);ctx.fillRect(0,1054,W,14);
+ /* crosswalks */
+ for(const cx of[880,1720]){ctx.fillStyle="#fff";for(let i=0;i<6;i++)ctx.fillRect(cx,912+i*24,120,14)}
+ /* flowers */
+ for(const f of FLOWERS){ctx.fillStyle=f.c;const s=4+Math.sin(t*3+f.p)*1.2;ctx.beginPath();ctx.arc(f.x,f.y,s,0,7);ctx.fill();ctx.fillStyle="#fde047";ctx.beginPath();ctx.arc(f.x,f.y,2,0,7);ctx.fill()}
+ /* quest points */
+ if(quest&&quest.stage==="collect")for(const p of quest.points){if(p.got)continue;
+  const pu=1+Math.sin(t*5+p.x)*.16;ctx.save();ctx.translate(p.x,p.y-26+Math.sin(t*3+p.x)*8);ctx.scale(pu,pu);
+  ctx.fillStyle="rgba(255,209,102,.5)";ctx.beginPath();ctx.arc(0,0,42,0,7);ctx.fill();
+  ctx.font="52px serif";ctx.textAlign="center";ctx.fillText(p.ic,0,18);ctx.restore()}
+ if(quest&&quest.stage==="escort"){const e=quest.m.escort,pu=1+Math.sin(t*5)*.15;
+  ctx.save();ctx.translate(e[0],e[1]);ctx.scale(pu,pu);ctx.strokeStyle="#4ade80";ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(0,0,74,30,0,0,7);ctx.stroke();
+  ctx.font="52px serif";ctx.textAlign="center";ctx.fillText("💗",0,-46);ctx.restore()}
+ /* depth-sorted entities */
+ const ents=[];
+ BUILDINGS.forEach(b=>ents.push({y:b.y+b.h,f:()=>drawBuilding(b,t)}));
+ TREES.forEach(tr=>ents.push({y:tr.y,f:()=>drawTree(tr,t)}));
+ LAMPS.forEach(l=>ents.push({y:l.y,f:()=>{ctx.fillStyle="#334155";ctx.fillRect(l.x-4,l.y-96,8,96);ctx.fillStyle="#fde68a";ctx.beginPath();ctx.arc(l.x,l.y-106,15,0,7);ctx.fill();ctx.fillStyle="rgba(253,230,138,.4)";ctx.beginPath();ctx.arc(l.x,l.y-106,30,0,7);ctx.fill()}}));
+ NPCS.forEach(n=>ents.push({y:n.y,f:()=>drawChar(n,t)}));
+ if(S.shop.pet)ents.push({y:dog.y,f:()=>drawDog(t)});
+ ents.push({y:player.y,f:()=>drawChar(player,t)});
+ /* bus */
+ ents.push({y:bus.y+40,f:()=>{ctx.save();ctx.translate(bus.x,bus.y);
+  ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(0,44,112,15,0,0,7);ctx.fill();
+  ctx.fillStyle="#f59e0b";rr(-112,-62,224,100,24);ctx.fill();ctx.fillStyle="#fff";rr(-112,-62,224,30,16);ctx.fill();
+  ctx.fillStyle="#bae6fd";for(let i=0;i<4;i++){rr(-94+i*52,-24,42,36,8);ctx.fill()}
+  ctx.fillStyle="#24304d";ctx.font="1000 21px 'Segoe UI',Arial";ctx.textAlign="center";ctx.fillText("🚌 אוטובוס החסד",0,-38);
+  ctx.fillStyle="#1e293b";for(const wx of[-70,70]){ctx.beginPath();ctx.arc(wx,40,21,0,7);ctx.fill();ctx.fillStyle="#e2e8f0";ctx.beginPath();ctx.arc(wx,40,9,0,7);ctx.fill();ctx.fillStyle="#1e293b"}
+  ctx.restore()}});
+ ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+ /* quest marker over giver */
+ if(quest&&(quest.stage==="go"||quest.stage==="deliver")){const n=quest.target,by=n.y-252+Math.sin(t*4)*9;
+  ctx.fillStyle="#e6517a";ctx.beginPath();ctx.arc(n.x,by,27,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.stroke();
+  ctx.fillStyle="#fff";ctx.font="1000 36px Arial";ctx.textAlign="center";ctx.fillText("!",n.x,by+13)}
+ /* butterflies + particles */
+ for(const b of butterflies){const bx=b.x+Math.sin(t*.7+b.p)*70,by=b.y+Math.cos(t*1.1+b.p)*36,fl=Math.sin(t*16+b.p)*.7;
+  ctx.save();ctx.translate(bx,by);ctx.fillStyle=b.c;
+  ctx.beginPath();ctx.ellipse(-9,0,11,6,-.6-fl*.4,0,7);ctx.ellipse(9,0,11,6,.6+fl*.4,0,7);ctx.fill();ctx.restore()}
+ for(const p of particles){ctx.font="30px serif";ctx.textAlign="center";ctx.globalAlpha=Math.max(0,Math.min(1,p.life));ctx.fillText(p.ic,p.x,p.y)}
+ ctx.globalAlpha=1;
+ ctx.restore();
+ /* quest arrow */
+ if(started&&quest){const tp=questTargetPos();if(tp){
+  const dx=tp.x-player.x,dy=tp.y-player.y,d=Math.hypot(dx,dy);
+  if(d>190){const a=Math.atan2(dy,dx),ax=VW/2+Math.cos(a)*Math.min(VW,VH)*.34,ay=VH/2+Math.sin(a)*Math.min(VW,VH)*.34;
+   ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.fillStyle="#e6517a";ctx.strokeStyle="#fff";ctx.lineWidth=4;
+   ctx.beginPath();ctx.moveTo(30,0);ctx.lineTo(-16,-19);ctx.lineTo(-6,0);ctx.lineTo(-16,19);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+   ctx.font="1000 19px 'Segoe UI',Arial";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.strokeStyle="rgba(36,48,77,.7)";ctx.lineWidth=5;
+   const txt=Math.round(d/12)+" מ׳";ctx.strokeText(txt,ax,ay+44);ctx.fillText(txt,ax,ay+44)}}}
+}
+
+/* ---------- update ---------- */
+let last=performance.now();
+function update(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
+ if(started){
+  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x;
+  let iy=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyVec.y;
+  const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
+  const run=keys.ShiftLeft||keys.ShiftRight||runHeld;
+  const sp=run?430:265;
+  player.moving=l>.12;
+  if(player.moving){player.x+=ix*sp*dt;player.y+=iy*sp*dt;player.phase+=dt*(run?13:9.5);if(Math.abs(ix)>.1)player.dir=ix>0?1:-1}
+  player.x=Math.max(60,Math.min(W-60,player.x));player.y=Math.max(150,Math.min(H-50,player.y));
+  for(const b of BUILDINGS){if(player.x>b.x-24&&player.x<b.x+b.w+24&&player.y>b.y+40&&player.y<b.y+b.h+16){
+   const dl=player.x-(b.x-24),dr=(b.x+b.w+24)-player.x,db=(b.y+b.h+16)-player.y;
+   if(db<dl&&db<dr)player.y=b.y+b.h+16;else if(dl<dr)player.x=b.x-24;else player.x=b.x+b.w+24}}
+  if(player.jumpT>0)player.jumpT-=dt;
+ }
+ /* NPC living city: stroll around home, pause, chat, wave near player */
+ for(const n of NPCS){
+  if(n.sayT>0)n.sayT-=dt;
+  const escorting=quest&&quest.stage==="escort"&&quest.escortNpc===n;
+  if(escorting){
+   const tx=player.x-player.dir*62,ty=player.y+6,dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);
+   n.moving=d>26;if(n.moving){n.x+=dx/d*250*dt;n.y+=dy/d*250*dt;n.phase+=dt*9;if(Math.abs(dx)>4)n.dir=dx>0?1:-1}
+   const e=quest.m.escort;
+   if(Math.hypot(player.x-e[0],player.y-e[1])<95&&Math.hypot(n.x-e[0],n.y-e[1])<170){n.say="הגענו! תודה רבה 💗";n.sayT=3.5;finishQuest()}
+   continue;
+  }
+  const dp=Math.hypot(player.x-n.x,player.y-n.y);
+  n.wave=started&&dp<170;
+  if(started&&dp<150){n.moving=false;n.dir=player.x>=n.x?1:-1;if(n.sayT<=0&&Math.random()<dt*.25){n.sayT=2.6}continue}
+  if(n.wait>0){n.wait-=dt;n.moving=false;continue}
+  if(!n.wp||Math.hypot(n.x-n.wp[0],n.y-n.wp[1])<24){
+   if(n.wp&&Math.random()<.55){n.wait=1.5+Math.random()*3;n.wp=null;continue}
+   n.wp=[n.home[0]+(Math.random()-.5)*460,n.home[1]+(Math.random()-.5)*300];
+   n.wp[0]=Math.max(80,Math.min(W-80,n.wp[0]));n.wp[1]=Math.max(220,Math.min(H-70,n.wp[1]));
+   if(n.wp[1]>880&&n.wp[1]<1080)n.wp[1]=n.home[1];
+  }
+  const dx=n.wp[0]-n.x,dy=n.wp[1]-n.y,d=Math.hypot(dx,dy)||1,sp=n.old?72:96;
+  n.moving=true;n.x+=dx/d*sp*dt;n.y+=dy/d*sp*dt;n.phase+=dt*7.5;if(Math.abs(dx)>4)n.dir=dx>0?1:-1;
+ }
+ /* dog follows */
+ if(S.shop.pet){const tx=player.x-player.dir*86,ty=player.y+26,dx=tx-dog.x,dy=ty-dog.y,d=Math.hypot(dx,dy);
+  dog.moving=d>30;if(dog.moving){dog.x+=dx/d*Math.min(380,d*3)*dt;dog.y+=dy/d*Math.min(380,d*3)*dt;dog.phase+=dt*13;if(Math.abs(dx)>4)dog.dir=dx>0?1:-1}}
+ /* bus loop, slows near crosswalks */
+ bus.x+=bus.speed*dt;if(bus.x>W+320)bus.x=-320;
+ /* quest collect */
+ if(quest&&quest.stage==="collect"){for(const p of quest.points){if(!p.got&&Math.hypot(player.x-p.x,player.y-p.y)<64){p.got=true;burst(p.x,p.y-30);
+   const left=quest.points.filter(q=>!q.got).length;
+   if(left===0){if(quest.m.deliver){quest.stage="deliver";quest.target=npcById(quest.m.deliver);toast("🧺 עכשיו הביאו הכול אל "+quest.target.name)}else finishQuest()}
+   else toast("✨ יפה! נשארו "+left)}}}
+ /* camera follows smoothly */
+ const tx=started?player.x:1300+Math.sin(t*.14)*520,ty=started?player.y-40:820+Math.cos(t*.11)*180;
+ cam.x+=(tx-cam.x)*Math.min(1,dt*4.2);cam.y+=(ty-cam.y)*Math.min(1,dt*4.2);
+ const zoom=VW<700?.72:VW<1100?.88:1,mx=VW/2/zoom,my=VH/2/zoom;
+ cam.x=Math.max(mx-260,Math.min(W-mx+260,cam.x));cam.y=Math.max(my-200,Math.min(H-my+200,cam.y));
+ if(W+520<VW/zoom)cam.x=W/2;if(H+400<VH/zoom)cam.y=H/2;
+ for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=340*dt;p.life-=dt}
+ particles=particles.filter(p=>p.life>0);
+ draw(t);updateHUD();drawMinimap();
+ requestAnimationFrame(update);
+}
+requestAnimationFrame(update);
+
+/* ---------- HUD / panels ---------- */
+let toastTimer=null;
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",3400)}
+function updateHUD(){
+ const q=document.getElementById("quest"),pr=document.getElementById("prompt");
+ if(started&&quest){q.style.display="block";
+  document.getElementById("qTitle").textContent=quest.m.ic+" "+quest.m.t;
+  document.getElementById("qText").textContent=quest.stage==="collect"?`אספו פריטים זוהרים: ${quest.points.filter(p=>p.got).length}/${quest.points.length}`:quest.m.p;
+  const tp=questTargetPos();document.getElementById("qDist").textContent=tp?"📍 "+Math.round(Math.hypot(player.x-tp.x,player.y-tp.y)/12)+" מטר · 💎 "+quest.m.r:"";
+  const near=tp&&(quest.stage==="go"||quest.stage==="deliver")&&Math.hypot(player.x-tp.x,player.y-tp.y)<120;
+  pr.style.display=near?"block":"none";
+  document.getElementById("promptBtn").textContent=quest.stage==="deliver"?"💗 לתת ל"+quest.target.name:"💗 לעזור ל"+quest.target.name+"  (E)";
+ }else{q.style.display="none";pr.style.display="none"}
+}
+function drawMinimap(){
+ if(!started||VW<=700)return;const mm=document.getElementById("minimap");mm.style.display="block";
+ const c=mm.getContext("2d"),sx=300/W,sy=200/H;
+ c.fillStyle="#4ade80";c.fillRect(0,0,300,200);
+ c.fillStyle="#475569";c.fillRect(0,905*sy,300,150*sy);
+ c.fillStyle="#fde68a";c.beginPath();c.ellipse(1300*sx,760*sy,430*sx,190*sy,0,0,7);c.fill();
+ c.fillStyle="#fff";BUILDINGS.forEach(b=>c.fillRect(b.x*sx,b.y*sy,b.w*sx,b.h*sy));
+ c.fillStyle="#f59e0b";NPCS.forEach(n=>{c.beginPath();c.arc(n.x*sx,n.y*sy,4,0,7);c.fill()});
+ const tp=quest?questTargetPos():null;
+ if(tp){c.fillStyle="#e6517a";c.beginPath();c.arc(tp.x*sx,tp.y*sy,8+Math.sin(performance.now()/180)*2.5,0,7);c.fill();c.fillStyle="#fff";c.font="1000 13px Arial";c.textAlign="center";c.fillText("!",tp.x*sx,tp.y*sy+5)}
+ c.fillStyle="#0284c7";c.strokeStyle="#fff";c.lineWidth=3;c.beginPath();c.arc(player.x*sx,player.y*sy,7,0,7);c.fill();c.stroke();
+}
 function refresh(){
  document.getElementById("diamonds").textContent=S.d;
  const a=ageOf();document.getElementById("age").textContent=a;
- document.getElementById("ladder").innerHTML=AGES.map(g=>`<div class="age ${g===a?"now":g<a?"open":""}">גיל ${g}<br><small>${WORLDS[g]}</small></div>`).join("");
- const idx=AGES.indexOf(a),next=AGES[idx+1];
- const pct=next?Math.min(100,(S.xp-idx*60)/60*100):100;
- document.getElementById("ageBar").style.width=pct+"%";
- document.getElementById("ageMsg").textContent=next?`עוד ${60-(S.xp-idx*60)} נקודות טוב — וגדלים לגיל ${next}! 🎂`:"הגעתם לגיל 18 — מובילים חסד בעולם! 🌍💗";
- renderMissions();renderShop();
-}
-function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));document.getElementById(id).classList.add("on");clearInterval(timerId);document.getElementById("timer").textContent="";scrollTo(0,0);refresh()}
-function pick(w){S.who=w;save();
- document.getElementById("pickBoy").classList.toggle("sel",w==="boy");
- document.getElementById("pickGirl").classList.toggle("sel",w==="girl");
- document.getElementById("hair").setAttribute("d",w==="girl"?"M70 190 Q58 30 150 22 Q242 30 230 190 L196 190 Q210 70 150 62 Q90 70 104 190Z":"M82 108 Q78 28 150 24 Q224 28 218 112 Q196 66 150 64 Q104 66 82 108Z");
- document.getElementById("shirt").setAttribute("fill",w==="girl"?"#e6517a":"#0ea5e9");
-}
-function renderMissions(){
- const a=ageOf();
+ document.getElementById("ladder").innerHTML=AGES.map(g=>`<div class="age ${g===a?"now":""}">גיל ${g}<br><small>${WORLDS[g]}</small></div>`).join("");
  document.getElementById("missionGrid").innerHTML=MISSIONS.map(m=>{
   const locked=m.age>a,done=S.done[m.id];
   return `<div class="card"><div class="ic">${locked?"🔒":m.ic}</div><h3>${m.t}</h3><p>${locked?`נפתח בגיל ${m.age} — ${WORLDS[m.age]}`:m.p}</p>
-  <div class="reward">💎 ${m.r} יהלומי חסד ${m.timed?"· ⏱️ בונוס זמן":""}</div>
-  ${done?`<div class="done">✔ עשיתם טוב! אפשר שוב</div>`:""}
-  <button class="go" ${locked?"disabled":""} onclick="play('${m.id}')">${locked?"עוד לא":"▶ עוזרים!"}</button></div>`}).join("");
-}
-function rain(){const r=document.getElementById("rain");r.innerHTML="";for(let i=0;i<42;i++){const s=document.createElement("span");s.textContent=["💎","💗","⭐","🌸"][i%4];s.style.left=Math.random()*98+"%";s.style.fontSize=(22+Math.random()*26)+"px";s.style.animationDelay=(Math.random()*.7)+"s";r.appendChild(s)}setTimeout(()=>r.innerHTML="",3600)}
-function finish(m,bonus){
- clearInterval(timerId);document.getElementById("timer").textContent="";
- const total=m.r+(bonus||0);S.d+=total;S.xp+=m.r;S.done[m.id]=1;save();rain();
- document.getElementById("playMsg").innerHTML=`${m.done}<br>קיבלתם 💎 ${total} יהלומי חסד!`;
- refresh();
-}
-function play(id){
- const m=MISSIONS.find(x=>x.id===id);show("play");
- document.getElementById("playTitle").textContent=m.ic+" "+m.t;
- document.getElementById("playLead").textContent=m.p;
- document.getElementById("playMsg").textContent="";
- const area=document.getElementById("playArea");
- if(m.kind==="collect"){
-  let left=m.items.length;
-  area.innerHTML=`<div class="basket">🧺</div><div class="items">${m.items.map((it,i)=>`<button id="it${i}" onclick="this.classList.add('got');this.disabled=true;collectStep('${m.id}')">${it}</button>`).join("")}</div>`;
-  area.dataset.left=left;
- }else if(m.kind==="steps"){
-  let step=0;
-  const draw=()=>{area.innerHTML=`<div style="text-align:center;font-size:110px">${m.ic}</div><div class="items"><button style="font-size:24px;font-weight:900" id="stepBtn">${m.steps[step]}</button></div>`;
-   document.getElementById("stepBtn").onclick=()=>{step++;if(step>=m.steps.length)finish(m);else{document.getElementById("playMsg").textContent="יפה! ממשיכים… 💗";draw()}}};
-  draw();
- }else if(m.kind==="cross"){
-  area.innerHTML=`<div class="street"><div class="cross"></div>
-   <div class="heart" style="right:12%;bottom:44%">💗</div>
-   <div class="actor" id="granny" style="right:8%;bottom:22%">👵</div>
-   <div class="actor" id="kidActor" style="right:82%;bottom:8%">${S.who==="girl"?"👧":"👦"}</div></div>
-   <div class="items"><button style="font-size:24px;font-weight:900" id="crossBtn">🏃 לרוץ לסבתא!</button></div>`;
-  let left=m.timed,stage=0;
-  const t=document.getElementById("timer");t.textContent=`⏱️ להגיע לסבתא תוך ${left} שניות — בלי לחץ, אם לא מספיקים מנסים שוב`;
-  timerId=setInterval(()=>{left--;if(left>=0)t.textContent=`⏱️ נשארו ${left} שניות`;if(left<0){clearInterval(timerId);t.textContent="לא נורא! מנסים שוב, בלי להוריד יהלומים 💗";document.getElementById("crossBtn").textContent="🔄 לנסות שוב";stage=2}},1000);
-  document.getElementById("crossBtn").onclick=e=>{
-   if(stage===2){play(m.id);return}
-   if(stage===0){stage=1;const bonus=left>0?10:0;clearInterval(timerId);
-    document.getElementById("kidActor").style.right="20%";
-    document.getElementById("playMsg").textContent=bonus?"הגעתם בזמן! בונוס זמן 💎":"הגעתם לסבתא 💗";
-    e.target.textContent="🤝 להחזיק יד ולחצות יחד";
-    e.target.onclick=()=>{document.getElementById("granny").style.right="78%";document.getElementById("kidActor").style.right="68%";
-     setTimeout(()=>finish(m,bonus),1700)};}
-  };
- }
-}
-function collectStep(id){
- const area=document.getElementById("playArea");area.dataset.left--;
- if(+area.dataset.left<=0)finish(MISSIONS.find(x=>x.id===id));
- else document.getElementById("playMsg").textContent=`עוד ${area.dataset.left}… אתם אלופים! 💗`;
-}
-function renderShop(){
+  <div class="reward">💎 ${m.r} יהלומי חסד</div>${done?`<div class="done">✔ עשיתם טוב! אפשר שוב</div>`:""}
+  <button class="go" ${locked?"disabled":""} onclick="chooseMission('${m.id}')">${locked?"עוד לא":"▶ ללכת לעזור"}</button></div>`}).join("");
  const owned=Object.keys(S.shop).length;
  document.getElementById("houseView").textContent=S.shop.kindShop?"🏘️💗":S.shop.house2?"🏡🌻":S.shop.garden?"🏠🌻🌷":"🏠";
  document.getElementById("houseMsg").textContent=owned?`הבית שלכם גדל ויפה יותר (${owned} שדרוגים) 💗`:"עשו מעשים טובים, אספו יהלומים ושדרגו את הבית";
@@ -262,7 +524,22 @@ function renderShop(){
   <div class="reward">💎 ${s.cost}</div>
   ${S.shop[s.id]?`<div class="done">✔ כבר בבית שלכם</div>`:`<button class="go" ${S.d<s.cost?"disabled":""} onclick="buy('${s.id}')">${S.d<s.cost?"צריך עוד יהלומים":"לקנות ביהלומים"}</button>`}</div>`).join("");
 }
-function buy(id){const s=SHOP.find(x=>x.id===id);if(S.d<s.cost)return;S.d-=s.cost;S.shop[id]=1;save();rain();refresh()}
+function chooseMission(id){closePanels();if(!started)startGame(true);startQuest(MISSIONS.find(m=>m.id===id))}
+function buy(id){const s=SHOP.find(x=>x.id===id);if(S.d<s.cost)return;S.d-=s.cost;S.shop[id]=1;save();rain();refresh();toast(s.ic+" "+s.t+" — מופיע עכשיו בעיר!")}
+function openPanel(id){document.getElementById(id).classList.remove("hidden");refresh()}
+function closePanels(){document.querySelectorAll(".overlay").forEach(o=>o.classList.add("hidden"))}
+function rain(){const r=document.getElementById("rain");r.innerHTML="";for(let i=0;i<42;i++){const s=document.createElement("span");s.textContent=["💎","💗","⭐","🌸"][i%4];s.style.left=Math.random()*98+"%";s.style.fontSize=(22+Math.random()*26)+"px";s.style.animationDelay=(Math.random()*.7)+"s";r.appendChild(s)}setTimeout(()=>r.innerHTML="",3600)}
+function pick(w){S.who=w;save();player.girl=w==="girl";player.shirt=w==="girl"?"#e6517a":"#0ea5e9";player.hair="#6b3f1d";
+ document.getElementById("pickBoy").classList.toggle("sel",w==="boy");
+ document.getElementById("pickGirl").classList.toggle("sel",w==="girl")}
+function startGame(skipQuest){
+ started=true;closePanels();
+ document.getElementById("joy").style.display="block";
+ document.getElementById("actions").style.display="flex";
+ cam.x=player.x;cam.y=player.y-40;
+ toast("🌈 ברוכים הבאים לעיר החסד! לכו עם החצים או הג'ויסטיק");
+ if(!skipQuest&&!quest){const m=MISSIONS.find(x=>!S.done[x.id]&&x.age<=ageOf())||MISSIONS[0];setTimeout(()=>startQuest(m),900)}
+}
 pick(S.who);refresh();
 </script>
 </body>
