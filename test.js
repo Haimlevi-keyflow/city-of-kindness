@@ -1,6 +1,6 @@
 const fs=require("fs"),assert=require("assert");
 const h=fs.readFileSync(__dirname+"/index.html","utf8");
-["עיר החסד","v2.2","procedural textures","soft shadows","parallax layers","vignette","color grade","curtains","flower boxes","fireflies","petals","NO bunny teeth","half-size realistic beautiful characters","closer camera","heroChar","drawHero","shingle","detailedFlower","leafCluster","makeTexture","city-kindness-v1","ללוות סבתא במעבר החציה","סל אוכל לשכן","ארוחה למשפחה","יהלומי חסד","הבית שלי","גיל 5","בלי אלימות","בלי צ'אט חופשי","פינה יפה להורים","עולם פתוח","ג'ויסטיק","אוטובוס החסד","requestAnimationFrame","drawChar","cam.x","smooth acceleration","toggleMusic","panelOpen","player.scale","bus.v","dotted kindness route","חצי פרס","realistic kids","endless open world chunks","שכונה חדשה","getChunk","checkChunkEntry","pendingChunk","chunkMission","hairStyle","blink","freckles","backpack","visibleChunks","click/tap-to-move","roundRect polyfill","adaptive quality","drawRichScenery","drawForeground","rainbow","market stalls","pond ducks","heart gate","moveHint","NO watchdog banner","watchdog","ensurePlayerVisible","safeDest","stuck detection","ensurePlayerVisible","schedule FIRST","clearInput","safeMode"].forEach(s=>assert(h.includes(s),"missing "+s));
+["עיר החסד","v2.4","procedural textures","soft shadows","parallax layers","vignette","color grade","curtains","flower boxes","fireflies","petals","NO bunny teeth","half-size realistic beautiful characters","closer camera","heroChar","drawHero","shingle","detailedFlower","leafCluster","makeTexture","city-kindness-v1","ללוות סבתא במעבר החציה","סל אוכל לשכן","ארוחה למשפחה","יהלומי חסד","הבית שלי","גיל 5","בלי אלימות","בלי צ'אט חופשי","פינה יפה להורים","עולם פתוח","ג'ויסטיק","אוטובוס החסד","requestAnimationFrame","drawChar","cam.x","smooth acceleration","toggleMusic","panelOpen","player.scale","bus.v","dotted kindness route","חצי פרס","realistic kids","endless open world chunks","שכונה חדשה","getChunk","checkChunkEntry","pendingChunk","chunkMission","hairStyle","blink","freckles","backpack","visibleChunks","click/tap-to-move","roundRect polyfill","adaptive quality","drawRichScenery","drawForeground","rainbow","market stalls","pond ducks","heart gate","moveHint","NO watchdog banner","watchdog","ensurePlayerVisible","safeDest","stuck detection","ensurePlayerVisible","schedule FIRST","clearInput","safeMode"].forEach(s=>assert(h.includes(s),"missing "+s));
 ["כיפה","תפילין","מגן דוד","חרב","נשק"].forEach(s=>assert(!h.includes(s),"forbidden "+s));
 assert((h.match(/\{id:"/g)||[]).length>=19,"missions+shop");
 assert((h.match(/makeChar\(/g)||[]).length>=13,"player+npcs");
@@ -24,10 +24,10 @@ assert(fs.existsSync(path.join(__dirname,"assets","city-atlas.webp")),"atlas exi
 const atlasSize=fs.statSync(path.join(__dirname,"assets","city-atlas.webp")).size;
 assert(atlasSize>200000&&atlasSize<3000000,"atlas size "+atlasSize);
 assert(fs.readFileSync(path.join(__dirname,"assets","CREDITS.md"),"utf8").includes("CC0"),"credits CC0");
-assert(server.includes("/assets/city-atlas.webp")&&server.includes("image/webp")&&server.includes('version:"2.3"'),"server atlas/version");
+assert(server.includes("/assets/city-atlas.webp")&&server.includes("image/webp")&&server.includes('version:"2.4"'),"server atlas/version");
 assert((h.match(/kind:"boy"/g)||[]).length>=4&&(h.match(/kind:"girl"/g)||[]).length>=4,"8 characters boy/girl");
 assert(h.includes('?"walk2":"walk1"'),"walk frames");
-console.log("city-of-kindness v2.3 tests OK");
+console.log("city-of-kindness v2.4 tests OK");
 
 /* v2.1 live-defect fixes */
 ["player depth-sorted by feet","sort by sprite base","drawPendingLabels","queueLabel","label anchored to head","NPC_VARIANT","drawAccessory","heroChar2","questDistance","single source: HUD + arrow distance match","drawMarketStall","drawFountain","drawHeartGate","מכנס טורקיז","חולצה חרדל","חולצה צהובה · שיער אדמדם"].forEach(s=>assert(h.includes(s),"missing v2.1 fix "+s));
@@ -39,19 +39,31 @@ assert(h.includes("84*tr.s"),"trees harmonized scale");
 console.log("city-of-kindness v2.1 defect-fix tests OK");
 
 /* v2.2 live-defect fixes */
-["v2.2: start + character panels fully fit","max-height:calc(100dvh - 16px)","overflow:hidden;padding:clamp(6px,1.4dvh,14px)","12dvh","8.2dvh","@media(max-height:640px)","label anchored to head","wider horizontal search + one staggered row","every drawn NPC/player gets a label","frameQuestDist","refreshQuestDistance","same rounded value every frame","opaque pill background, legible over stall","caps sit lower on head","spriteHeadFrac","old5-7 atlas sprites are empty","old4 walk/cheer sprites are empty"].forEach(s=>assert(h.includes(s),"missing v2.2 fix "+s));
+["v2.2: start + character panels fully fit","max-height:calc(100dvh - 16px)","overflow:hidden;padding:clamp(6px,1.4dvh,14px)","12dvh","8.2dvh","@media(max-height:640px)","label anchored to head","small displacement only (max 26px side, 14px up)","every drawn NPC/player gets a label","frameQuestDist","refreshQuestDistance","same rounded value every frame","opaque pill background, legible over stall","caps sit lower on head","spriteHeadFrac","old5-7 atlas sprites are empty","old4 walk/cheer sprites are empty"].forEach(s=>assert(h.includes(s),"missing v2.2 fix "+s));
 assert(!h.includes("top-=34"),"labels must never nudge up onto stalls");
 assert(!h.includes("Math.hypot(player.x-c.x,player.y-c.y)<330"),"every NPC must be labeled, no distance gate");
-assert(h.includes("for(const off of[0,-18,18,-36,36,-52,52])"),"v2.3 label cluster search");
+assert(h.includes("for(const off of[0,-14,14,-26,26])"),"v2.4 small label displacement");
 assert((h.match(/frameQuestDist/g)||[]).length>=5,"HUD+arrow share frameQuestDist");
 assert(h.includes("hudTick++;updateHUD()"),"HUD updates same frame as arrow");
 assert(!h.includes("questDistance(tp)+\" מ׳\""),"arrow must use frameQuestDist, not recompute");
 console.log("city-of-kindness v2.2 defect-fix tests OK");
 
 /* v2.3 minor polish */
-["City of Kindness v2.3","labels hide/fade when NPC hidden behind scenery or offscreen edge","no floating המורה/המוכר, no clipped אבא/סבא","frameOccluders","frameView","labelAlpha","buildingOccluder","treeOccluder","addOccluder(my+92","addOccluder(822","caps sit lower on head","procedural cap sits lower on head","mission card clear of top-right logo pill","reduce label overlap in tight clusters","thin stem keeps staggered label tied"].forEach(s=>assert(h.includes(s),"missing v2.3 polish "+s));
+["labels hide/fade when NPC hidden behind scenery or offscreen edge","no floating המורה/המוכר, no clipped אבא/סבא","frameOccluders","frameView","labelAlpha","buildingOccluder","treeOccluder","addOccluder(my+92","addOccluder(822","caps sit lower on head","procedural cap sits lower on head","mission card clear of top-right logo pill","thin stem keeps staggered label tied"].forEach(s=>assert(h.includes(s),"missing v2.3 polish "+s));
 assert(h.includes("if(alpha<.15)continue"),"occluded/offscreen labels hidden");
 assert(h.includes("o.base<=L.c.y+2"),"only scenery in front hides a label");
 assert(h.includes("g2.arc(0,16,16,Math.PI,0)"),"cap dome lower on head");
-assert(h.includes("#quest{pointer-events:none;top:116px"),"quest card below logo pill");
+assert(h.includes("#quest{pointer-events:none;top:124px"),"quest card below logo pill");
 console.log("city-of-kindness v2.3 polish tests OK");
+
+/* v2.4 label/HUD polish */
+["City of Kindness v2.4","frameLabelBlockers","frameSigns","hudZonesWorld","labelSpotClean","drawEdgeSigns","labels never under top menu/HUD/minimap","never over stall sign/balloon/speech bubble/HUD/top edge","hide if no clean spot near head","balloon + basket: labels never overlap","opaque hint pill above scenery","minimap bottom-left","marker triangle tight between אני label and head","edge signs (מרפאה etc.) redrawn above foreground foliage","close above head like NPCs"].forEach(s=>assert(h.includes(s),"missing v2.4 polish "+s));
+assert(!h.includes("-52,52"),"labels must not displace 52px from head");
+assert(!h.includes("dy of[0,-24,12]"),"labels must not stagger 24px up onto signs");
+assert(h.includes("if(!best)continue"),"no clean spot -> label hidden");
+assert(h.includes("baseTop=L.headTop-24"),"player/NPC label tight to head");
+assert(h.includes("my=pHead-50"),"marker tight above label");
+assert(h.includes("#moveHint{pointer-events:none;z-index:35"),"hint pill above scenery");
+assert(h.includes("background:rgba(36,48,77,.97)"),"hint pill opaque");
+assert(h.includes("#minimap{pointer-events:none;position:fixed;z-index:18;bottom:18px;left:18px"),"minimap bottom-left clear of logo/quest/hint");
+console.log("city-of-kindness v2.4 polish tests OK");

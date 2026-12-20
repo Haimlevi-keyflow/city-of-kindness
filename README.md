@@ -1,4 +1,4 @@
-# עיר החסד — City of Kindness v2.3
+# עיר החסד — City of Kindness v2.4
 
 עולם פתוח חי בסגנון דמויות ילדים ואנשים ממשיות יותר זזות: הולכים בעיר צבעונית, מצלמה עוקבת,
 תושבים מסתובבים ומדברים, אוטובוס נוסע, מזרקה, פרפרים ופרחים.
@@ -27,6 +27,14 @@
 
 גרסה 1.0: תוויות שמות וסימן המשימה הורחקו מהראש והשיער, סמן השחקן לא מכסה את התווית, נוספו נפח פנים ותפרי בגד לדמויות, אבני פינה מעוגלות ואור מרפסת ואדנית מעוקלת לבתים, וצללית צמרת טבעית לא סימטרית וקשר גזע לעצים. עדיין קנבס 2.5D מסוגנן — לא תלת־ממד פוטוריאליסטי.
 
+
+## v2.4 label/HUD polish
+- Cluster labels move at most 26px sideways / 14px up from their own head — never far above/right, never over the שוק החסד stall sign, balloons or speech bubbles, never clipped at the top edge; if no clean spot exists near the head the label hides instead of floating (סבא/אני fixed).
+- Labels never sit under the top menu/HUD/minimap: HUD element rects are converted to world zones each frame and labels fade/hide when their head/label is under a HUD zone.
+- Mission card, logo pill and minimap no longer overlap: minimap moved bottom-left, quest card below the (possibly wrapped) topbar, toast clear of both.
+- Bottom hint bar is an opaque pill above the scenery (z-index 35, white border), sized clear of the minimap and quest-arrow pill.
+- Player אני label sits close above the head like NPC labels, marker triangle tight between label and head.
+- Edge building signs (מרפאה etc.) are redrawn above foreground foliage and clamped inside the screen — never covered or clipped.
 
 ## v2.3 minor polish
 - Name labels hide/fade when an NPC is behind scenery (houses, trees, lamps, fountain, heart gate, market stalls, bus) or at the screen edge — no floating המורה/המוכר labels over the fountain/pillars and no clipped אבא/סבא labels at the bottom. Player label stays visible.

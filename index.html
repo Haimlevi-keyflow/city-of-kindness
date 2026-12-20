@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v2.3</title>
+<title>עיר החסד — City of Kindness v2.4</title>
 <meta name="description" content="עולם פתוח רגוע לכל המשפחה: דמויות זזות בעיר חיה, עוזרים, אוספים יהלומי חסד ומשדרגים את הבית. בלי אלימות, בלי צ'אט חופשי לילדים.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -17,11 +17,11 @@ html,body{height:100%;overflow:hidden;background:#7ec8ff;color:#24304d}
 .sp{flex:1}
 .hbtn{pointer-events:auto;cursor:pointer;border:0;background:linear-gradient(180deg,#ffb347,#ff8a3d);color:#fff;font-weight:1000;font-size:15px;border-radius:999px;padding:9px 14px;white-space:nowrap;box-shadow:0 5px 0 #d96a1e}
 .hbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d96a1e}
-#quest{pointer-events:none;top:116px;right:12px;z-index:19; /* v2.3 mission card clear of top-right logo pill */max-width:min(360px,86vw);background:rgba(255,255,255,.94);border-radius:22px;padding:13px 16px;box-shadow:0 12px 30px rgba(40,70,140,.28);border-bottom:7px solid #4ade80;display:none}
+#quest{pointer-events:none;top:124px;right:12px;z-index:19; /* v2.4 mission card clear of top-right logo pill, minimap bottom-left */max-width:min(360px,86vw);background:rgba(255,255,255,.94);border-radius:22px;padding:13px 16px;box-shadow:0 12px 30px rgba(40,70,140,.28);border-bottom:7px solid #4ade80;display:none}
 #quest h3{font-size:21px}#quest p{font-size:16px;font-weight:700;color:#4b5b7d;line-height:1.45;margin-top:3px}
 #quest .dist{font-weight:1000;color:#e6517a;margin-top:5px;font-size:17px}
-#toast{pointer-events:none;top:74px;left:50%;transform:translateX(-50%);background:rgba(36,48,77,.92);color:#fff;font-size:20px;font-weight:1000;border-radius:999px;padding:12px 24px;display:none;max-width:92vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3)}
-#prompt{bottom:118px;left:50%;transform:translateX(-50%);display:none}
+#toast{pointer-events:none;top:66px;z-index:36;left:50%;transform:translateX(-50%);background:rgba(36,48,77,.92);color:#fff;font-size:20px;font-weight:1000;border-radius:999px;padding:12px 24px;display:none;max-width:92vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+#prompt{bottom:150px;z-index:34;left:50%;transform:translateX(-50%);display:none}
 #prompt button{cursor:pointer;border:0;background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;font-size:24px;font-weight:1000;border-radius:999px;padding:16px 34px;box-shadow:0 7px 0 #15803d,0 16px 32px rgba(22,163,74,.45);animation:bob 1s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px)}}
 #joy{bottom:22px;right:22px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.75);display:none;touch-action:none}
@@ -29,7 +29,7 @@ html,body{height:100%;overflow:hidden;background:#7ec8ff;color:#24304d}
 #actions{bottom:26px;left:22px;display:none;gap:12px}
 .abtn{cursor:pointer;border:0;width:76px;height:76px;border-radius:50%;color:#fff;font-size:17px;font-weight:1000;box-shadow:0 6px 0 rgba(0,0,0,.25)}
 #jumpBtn{background:linear-gradient(180deg,#38bdf8,#0284c7)}#runBtn{background:linear-gradient(180deg,#f472b6,#db2777)}
-#minimap{pointer-events:none;bottom:18px;left:50%;transform:translateX(-50%);width:150px;height:100px;border-radius:18px;border:3px solid rgba(255,255,255,.9);box-shadow:0 10px 26px rgba(40,70,140,.35);display:none;background:#8ee08a}
+#minimap{pointer-events:none;position:fixed;z-index:18;bottom:18px;left:18px;width:150px;height:100px; /* v2.4 minimap bottom-left: clear of logo, mission card and hint bar */border-radius:18px;border:3px solid rgba(255,255,255,.9);box-shadow:0 10px 26px rgba(40,70,140,.35);display:none;background:#8ee08a}
 .overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(180deg,rgba(80,170,255,.12),rgba(255,180,80,.18))}
 .panel{background:rgba(255,255,255,.94);border-radius:34px;padding:20px 26px;max-width:800px;width:100%;text-align:center;box-shadow:0 26px 70px rgba(40,70,140,.4);max-height:96dvh;overflow:auto;scrollbar-gutter:stable}
 h1{font-size:clamp(54px,10vw,104px);font-weight:1000;line-height:1;background:linear-gradient(90deg,#e6517a,#f59e0b,#22c55e,#0ea5e9);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -68,9 +68,11 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
 #startPanel .keys{margin-top:5px;font-size:13px}
 #startPanel .ladder{margin-top:8px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
 #startPanel .age{font-size:13px;padding:5px 8px;white-space:nowrap}
-#moveHint{pointer-events:none;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(36,48,77,.88);color:#fff;font-weight:1000;font-size:16px;border-radius:999px;padding:10px 18px;display:none;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+#moveHint{pointer-events:none;z-index:35;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(36,48,77,.97);border:2px solid rgba(255,255,255,.95);color:#fff;font-weight:1000;font-size:16px;border-radius:999px;padding:10px 18px;display:none;white-space:normal;text-align:center;max-width:min(620px,calc(100vw - 396px));box-shadow:0 10px 26px rgba(0,0,0,.38)} /* v2.4 opaque hint pill above scenery, clear of minimap/arrow */
 @media(max-height:820px){#heroChar,#heroChar2{height:96px;width:150px}#startPanel .promise,#startPanel .keys{display:none}#startPanel h1{font-size:52px}.charCard canvas{width:58px!important;height:74px!important}}
-@media(max-width:700px){#moveHint{font-size:13px;bottom:164px;max-width:94vw;white-space:normal;text-align:center}.logo{font-size:19px;padding:6px 11px}.pill{font-size:15px;padding:5px 10px;border-width:2px}.hbtn{font-size:14px;padding:9px 12px}#quest{top:118px;padding:10px 13px}#quest h3{font-size:18px}#minimap{display:none!important}#prompt{bottom:170px}}
+@media(max-width:1100px){#quest{top:176px}#toast{top:118px}}
+@media(pointer:coarse){#minimap{bottom:122px}}
+@media(max-width:700px){#moveHint{font-size:13px;bottom:164px;max-width:94vw;white-space:normal;text-align:center}.logo{font-size:19px;padding:6px 11px}.pill{font-size:15px;padding:5px 10px;border-width:2px}.hbtn{font-size:14px;padding:9px 12px}#quest{top:190px;padding:10px 13px}#quest h3{font-size:18px}#minimap{display:none!important}#prompt{bottom:170px}}
 .charGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px auto;max-width:640px}
 .charCard{cursor:pointer;background:linear-gradient(180deg,#fff,#e0f2fe);border:4px solid #dbeafe;border-radius:22px;padding:8px 4px;font-weight:1000;color:#24304d}
 .charCard.sel{border-color:#e6517a;background:#fff1f5;transform:scale(1.04);box-shadow:0 12px 24px rgba(230,81,122,.25)}
@@ -565,6 +567,24 @@ function charVariant(c){
 }
 let pendingLabels=[]; /* depth-sorted sprites, labels drawn attached after occlusion pass */
 let frameOccluders=[],frameView=null; /* v2.3 scenery in front of a character hides/fades its label */
+let frameLabelBlockers=[],frameSigns=[]; /* v2.4 signs/balloons labels must never overlap; edge signs redrawn clear of foliage */
+function currentZoom(){return VW<700?.88:VW<1100?1.04:1.16}
+function rectsOverlap(a,b,pad=0){return a.x0-pad<b.x1&&a.x1+pad>b.x0&&a.y0-pad<b.y1&&a.y1+pad>b.y0}
+function overlapArea(a,b){return Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0))}
+function hudZonesWorld(){ /* v2.4 labels never under top menu/HUD/minimap: DOM rects -> world rects */
+ const zoom=currentZoom(),zones=[];
+ for(const id of["topbar","quest","minimap","moveHint","prompt","toast","joy","actions"]){
+  const el=document.getElementById(id);if(!el)continue;
+  const r=el.getBoundingClientRect();if(r.width<2||r.height<2)continue;
+  zones.push({x0:cam.x+(r.left-VW/2)/zoom,x1:cam.x+(r.right-VW/2)/zoom,y0:cam.y+(r.top-VH/2)/zoom,y1:cam.y+(r.bottom-VH/2)/zoom})}
+ return zones}
+function labelSpotClean(rect,placed,hudZones){ /* inside viewport, clear of HUD, signs, balloons, placed labels/bubbles */
+ if(!frameView)return false;
+ if(rect.x0<frameView.x0+5||rect.x1>frameView.x1-5||rect.y0<frameView.y0+5||rect.y1>frameView.y1-5)return false; /* never clipped at any edge */
+ for(const z of hudZones)if(rectsOverlap(rect,z,3))return false;
+ for(const b of frameLabelBlockers)if(rectsOverlap(rect,b,2))return false;
+ for(const q of placed)if(overlapArea(rect,q)>(rect.x1-rect.x0)*(rect.y1-rect.y0)*.18)return false;
+ return true}
 function addOccluder(base,shape){frameOccluders.push(Object.assign({base},shape))} /* shape: {x0,x1,y0,y1} or {cx,cy,rx,ry} */
 function buildingOccluder(b){const cx=b.x+b.w/2,bottom=b.y+b.h+22,w=b.w*1.42;addOccluder(bottom,{x0:cx-w*.40,x1:cx+w*.40,y0:bottom-w*.72,y1:bottom})}
 function treeOccluder(tr){addOccluder(tr.y+8,{cx:tr.x,cy:tr.y-66*tr.s,rx:40*tr.s,ry:60*tr.s})}
@@ -573,13 +593,13 @@ function occluderCovers(o,x,y){
  return x>o.x0&&x<o.x1&&y>o.y0&&y<o.y1}
 function labelAlpha(L,w2,top){
  /* v2.3 labels hide/fade when NPC hidden behind scenery or offscreen edge: no floating המורה/המוכר, no clipped אבא/סבא */
- if(L.c===player)return 1; /* player label always helps locate you */
- let a=1;
+ let a=1; /* v2.4 player label also fades at edge/under HUD; only scenery occlusion is exempt */
  if(frameView){
   const edge=Math.min(L.x-w2/2-frameView.x0,frameView.x1-(L.x+w2/2),top-frameView.y0,frameView.y1-(top+21),frameView.y1-L.headTop);
   a=Math.min(a,Math.max(0,Math.min(1,(edge+6)/34))); /* fade out at screen edge instead of clipping */
  }
  for(const o of frameOccluders){
+  if(L.c===player)break; /* player label helps locate you behind scenery */
   if(o.base<=L.c.y+2)continue; /* only scenery drawn in front of this character can hide it */
   if(occluderCovers(o,L.x,L.headTop+12)||occluderCovers(o,L.x,top+10))return 0; /* head/label covered: hide, never float */
  }
@@ -590,44 +610,65 @@ function queueLabel(c,x,headTop,bubble){ /* v2.2 label clearance: every drawn NP
  pendingLabels.push({c,x,headTop,bubble:!!bubble});
 }
 function drawPendingLabels(){
- const placed=[];
+ const placed=[],hudZones=hudZonesWorld();
  /* v2.3 tight clusters: player + quest target get first pick, then nearest NPCs */
  const prio=L=>L.c===player?0:(quest&&quest.target===L.c?1:2);
  pendingLabels.sort((a,b)=>prio(a)-prio(b)||Math.hypot(a.c.x-player.x,a.c.y-player.y)-Math.hypot(b.c.x-player.x,b.c.y-player.y));
  for(const L of pendingLabels){
   ctx.font="900 13px 'Segoe UI',Arial";ctx.textAlign="center";
   const label=L.c.name,w2=ctx.measureText(label).width+15;
-  const baseTop=L.headTop-27; /* label anchored to head */
+  const baseTop=L.headTop-24; /* label anchored to head — v2.4 close above head like NPCs, tight to hair/accessory */
   const alpha=labelAlpha(L,w2,baseTop);
   if(alpha<.15)continue; /* hidden behind scenery / offscreen: no label at all */
-  /* v2.3 reduce label overlap in tight clusters: wider horizontal search + one staggered row, still anchored near own head */
-  let x=L.x,top=baseTop,best=null;
-  for(const dy of[0,-24,12])for(const off of[0,-18,18,-36,36,-52,52]){
-   const cx=L.x+off,ct=baseTop+dy;
-   const clash=placed.reduce((s,p)=>s+Math.max(0,(p.w+w2)/2+6-Math.abs(p.x-cx))*Math.max(0,24-Math.abs(p.top-ct)),0);
-   const cost=clash+Math.abs(off)*2+(dy>0?90:Math.abs(dy)*3); /* staggered row goes up first, down only as last resort */
-   if(!best||cost<best.cost)best={x:cx,top:ct,cost,clash};
-   if(clash===0)break;
+  /* v2.4 cluster labels: small displacement only (max 26px side, 14px up), never far above/right,
+     never over stall sign/balloon/speech bubble/HUD/top edge; hide if no clean spot near head */
+  let best=null;
+  for(const dy of[0,-14,10])for(const off of[0,-14,14,-26,26]){
+   const cx=L.x+off,ct=baseTop+dy,rect={x0:cx-w2/2,x1:cx+w2/2,y0:ct,y1:ct+21};
+   if(!labelSpotClean(rect,placed,hudZones))continue;
+   const clash=placed.reduce((s,q)=>s+overlapArea(rect,q),0);
+   const cost=clash*.6+Math.abs(off)*2+(dy>0?70:Math.abs(dy)*3);
+   if(!best||cost<best.cost)best={x:cx,top:ct,rect,cost};
   }
-  x=best.x;top=best.top;
-  const a2=alpha*(best.clash>260?.55:1); /* unavoidable severe overlap fades instead of stacking solid */
-  placed.push({x,top,w:w2});
-  ctx.save();ctx.globalAlpha=a2;
-  if(Math.abs(x-L.x)>20||Math.abs(top-baseTop)>4){ /* thin stem keeps staggered label tied to its own head */
+  if(!best)continue; /* no clean spot near head: hide/fade instead of floating over sign/HUD */
+  const x=best.x,top=best.top;
+  placed.push(best.rect);
+  ctx.save();ctx.globalAlpha=alpha;
+  if(Math.abs(x-L.x)>14||Math.abs(top-baseTop)>4){ /* thin stem keeps staggered label tied to its own head */
    ctx.strokeStyle="rgba(36,48,77,.45)";ctx.lineWidth=1.6;ctx.beginPath();
    ctx.moveTo(x,top+21);ctx.lineTo(L.x,L.headTop-3);ctx.stroke()}
   ctx.fillStyle="rgba(255,255,255,.94)";rr(x-w2/2,top,w2,21,10.5);ctx.fill();
   ctx.strokeStyle="rgba(36,48,77,.20)";ctx.lineWidth=1.2;rr(x-w2/2,top,w2,21,10.5);ctx.stroke();
   ctx.fillStyle="#24304d";ctx.fillText(label,x,top+15);
   if(L.c.sayT>0&&L.c.say){ctx.font="800 17px 'Segoe UI',Arial";const w3=ctx.measureText(L.c.say).width+26;
-   const bx=L.x; /* bubble stays attached above own label/head */
-   ctx.fillStyle="#fff";rr(bx-w3/2,top-44,w3,34,16);ctx.fill();
-   ctx.strokeStyle="rgba(36,48,77,.14)";ctx.lineWidth=1.2;rr(bx-w3/2,top-44,w3,34,16);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(L.x-8,top-12);ctx.lineTo(L.x+8,top-12);ctx.lineTo(L.x,top-3);ctx.fillStyle="#fff";ctx.fill();
-   ctx.fillStyle="#e6517a";ctx.fillText(L.c.say,bx,top-21)}
+   /* bubble attached above own label/head, small shift only; suppressed if it would hit sign/HUD/edge/other bubble */
+   let bx=null;
+   for(const off of[0,-24,24]){
+    const rect={x0:L.x+off-w3/2,x1:L.x+off+w3/2,y0:top-44,y1:top-10};
+    if(labelSpotClean(rect,placed,hudZones)){bx=L.x+off;placed.push(rect);break}}
+   if(bx!==null){
+    ctx.fillStyle="#fff";rr(bx-w3/2,top-44,w3,34,16);ctx.fill();
+    ctx.strokeStyle="rgba(36,48,77,.14)";ctx.lineWidth=1.2;rr(bx-w3/2,top-44,w3,34,16);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(L.x-8,top-12);ctx.lineTo(L.x+8,top-12);ctx.lineTo(L.x,top-3);ctx.fillStyle="#fff";ctx.fill();
+    ctx.fillStyle="#e6517a";ctx.fillText(L.c.say,bx,top-21)}}
   ctx.restore();
  }
  pendingLabels=[];
+}
+function drawEdgeSigns(){ /* v2.4 edge signs (מרפאה etc.) redrawn above foreground foliage, clamped inside screen: never covered/clipped */
+ const zoom=currentZoom();
+ for(const s of frameSigns){
+  const sw=s.w*zoom,sh=s.h*zoom;
+  let sx=(s.cx-cam.x)*zoom+VW/2,sy=(s.cy-cam.y)*zoom+VH/2;
+  if(sx-sw/2>150&&sx+sw/2<VW-150&&sy-sh/2>160&&sy+sh/2<VH-150)continue; /* central signs already drawn in world */
+  sx=Math.max(sw/2+8,Math.min(VW-sw/2-8,sx));
+  sy=Math.max(sh/2+66,Math.min(VH-sh/2-8,sy)); /* below topbar, inside viewport */
+  ctx.save();ctx.shadowColor="rgba(40,70,140,.35)";ctx.shadowBlur=12;ctx.shadowOffsetY=3;
+  ctx.fillStyle="rgba(255,255,255,.97)";rr(sx-sw/2,sy-sh/2,sw,sh,sh/2);ctx.fill();ctx.restore();
+  ctx.strokeStyle=s.stroke||"#e6517a";ctx.lineWidth=3;rr(sx-sw/2+2,sy-sh/2+2,sw-4,sh-4,sh/2-2);ctx.stroke();
+  ctx.fillStyle="#24304d";ctx.font="1000 "+Math.round(25*zoom)+"px 'Segoe UI',Arial";ctx.textAlign="center";
+  ctx.fillText(s.txt,sx,sy+9*zoom)}
+ frameSigns=[];
 }
 function drawChar(c,t){
  if(!atlasReady)return drawCharProcedural(c,t);
@@ -667,6 +708,8 @@ function drawBuilding(b,t){
  ctx.fillStyle=signG;rr(cx-sw/2,sy,sw,42,21);ctx.fill();
  ctx.strokeStyle=b.roof;ctx.lineWidth=3.4;rr(cx-sw/2+3,sy+3,sw-6,36,18);ctx.stroke();
  ctx.fillStyle="#24304d";ctx.fillText(sign,cx,sy+29);
+ frameLabelBlockers.push({x0:cx-sw/2,x1:cx+sw/2,y0:sy,y1:sy+42});
+ frameSigns.push({txt:sign,cx,cy:sy+21,w:sw,h:42,stroke:b.roof});
 }
 function drawTree(tr,t){
  if(!atlasReady)return drawTreeProcedural(tr,t);
@@ -1044,6 +1087,8 @@ function drawBuildingProcedural(b,t){
  ctx.fillStyle=signG;rr(b.x+b.w/2-w/2,signY,w,42,21);ctx.fill();
  ctx.strokeStyle=b.roof;ctx.lineWidth=3.4;rr(b.x+b.w/2-w/2+3,signY+3,w-6,36,18);ctx.stroke();
  ctx.fillStyle="#24304d";ctx.fillText(sign,b.x+b.w/2,signY+29);
+ frameLabelBlockers.push({x0:b.x+b.w/2-w/2,x1:b.x+b.w/2+w/2,y0:signY,y1:signY+42});
+ frameSigns.push({txt:sign,cx:b.x+b.w/2,cy:signY+21,w,h:42,stroke:b.roof});
  if(b.home&&S.shop.house2){ctx.font="54px serif";ctx.fillText("🏡",b.x+b.w+8,b.y+30)}
  if(b.home&&S.shop.garden){for(let i=0;i<9;i++)detailedFlower(b.x+20+i*(b.w-30)/8,b.y+b.h+30,["#fbbf24","#f472b6","#fb7185"][i%3],2.1,t)}
  if(b.home&&S.shop.parentsCorner){ctx.font="46px serif";ctx.fillText("🌷🪑🌷",b.x+b.w/2,b.y+b.h+62)}
@@ -1180,7 +1225,9 @@ function drawMarketStall(mx,my,mc,ic,t){ /* depth-sorted market stall */
   ctx.font="38px serif";ctx.textAlign="center";
   for(let i=0;i<5;i++)ctx.fillText(ic,mx-64+i*32,my+12+Math.sin(t*2+i)*2);
   ctx.fillStyle="rgba(255,255,255,.94)";rr(mx-58,my+34,116,34,17);ctx.fill();
-  ctx.fillStyle="#24304d";ctx.font="1000 19px 'Segoe UI',Arial";ctx.fillText("שוק החסד",mx,my+58)}
+  ctx.fillStyle="#24304d";ctx.font="1000 19px 'Segoe UI',Arial";ctx.fillText("שוק החסד",mx,my+58);
+  frameLabelBlockers.push({x0:mx-58,x1:mx+58,y0:my+34,y1:my+68});
+  frameSigns.push({txt:"שוק החסד",cx:mx,cy:my+51,w:116,h:34,stroke:mc})}
 function drawRichScenery(t){
  /* rainbow over the plaza */
  ctx.save();ctx.globalAlpha=.5;ctx.lineCap="round";
@@ -1231,6 +1278,7 @@ function drawForeground(t){
   ctx.font="24px serif";ctx.textAlign="center";ctx.fillText("💗",0,12);ctx.restore()}
 }
 function draw(t){
+ frameLabelBlockers=[];frameSigns=[]; /* v2.4 per-frame sign/balloon blockers for labels */
  ctx.setTransform(DPR,0,0,DPR,0,0);
  /* sky + parallax layers: sun glow/rays, shaded clouds, distant rounded skyline,
     snow-capped mountains, three tree-dotted hill layers (all procedural) */
@@ -1412,6 +1460,7 @@ function draw(t){
   ctx.fillStyle="#78350f";rr(bx+108,842,46,11,5);ctx.fill();
   detailedFlower(bx+121,838,"#f472b6",1.5,t);detailedFlower(bx+134,832,"#fbbf24",1.6,t);detailedFlower(bx+146,839,"#c084fc",1.5,t)}
  for(let i=0;i<5;i++){const bx=340+i*520+Math.sin(t+i)*16,by=560+Math.cos(t*.8+i*2)*22;
+  frameLabelBlockers.push({x0:bx-26,x1:bx+26,y0:by-32,y1:by+86}); /* balloon + basket: labels never overlap */
   ctx.strokeStyle="rgba(36,48,77,.5)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,by+34);ctx.quadraticCurveTo(bx+8,by+58,bx,by+82);ctx.stroke();
   ctx.fillStyle=["#f472b6","#38bdf8","#fbbf24","#a78bfa","#4ade80"][i];ctx.beginPath();ctx.ellipse(bx,by,24,30,0,0,7);ctx.fill();
   ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.ellipse(bx-8,by-11,8,12,-.4,0,7);ctx.fill()}
@@ -1448,7 +1497,7 @@ function draw(t){
   ch.residents.filter(n=>inView(n.x,n.y,340)).forEach(n=>ents.push({y:n.y,f:()=>drawChar(n,t)}))}
  if(S.shop.pet)ents.push({y:dog.y,f:()=>drawDog(t)});
  /* bus */
- addOccluder(bus.y+48,{x0:bus.x-98,x1:bus.x+98,y0:bus.y-80,y1:bus.y+48});ents.push({y:bus.y+48,f:()=>{if(atlasReady){softShadow(bus.x,bus.y+44,92,13,.25);drawSprite("van",bus.x,bus.y+48,196,false);ctx.fillStyle="rgba(255,255,255,.94)";rr(bus.x-82,bus.y-76,164,34,17);ctx.fill();ctx.fillStyle="#24304d";ctx.font="1000 20px 'Segoe UI',Arial";ctx.textAlign="center";ctx.fillText("🚌 אוטובוס החסד",bus.x,bus.y-53);return}ctx.save();ctx.translate(bus.x,bus.y);
+ addOccluder(bus.y+48,{x0:bus.x-98,x1:bus.x+98,y0:bus.y-80,y1:bus.y+48});ents.push({y:bus.y+48,f:()=>{if(atlasReady){softShadow(bus.x,bus.y+44,92,13,.25);drawSprite("van",bus.x,bus.y+48,196,false);ctx.fillStyle="rgba(255,255,255,.94)";rr(bus.x-82,bus.y-76,164,34,17);ctx.fill();ctx.fillStyle="#24304d";ctx.font="1000 20px 'Segoe UI',Arial";ctx.textAlign="center";ctx.fillText("🚌 אוטובוס החסד",bus.x,bus.y-53);frameLabelBlockers.push({x0:bus.x-82,x1:bus.x+82,y0:bus.y-76,y1:bus.y-42});return}ctx.save();ctx.translate(bus.x,bus.y);
   ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(0,44,112,15,0,0,7);ctx.fill();
   ctx.fillStyle="#f59e0b";rr(-112,-62,224,100,24);ctx.fill();ctx.fillStyle="#fff";rr(-112,-62,224,30,16);ctx.fill();
   ctx.fillStyle="#bae6fd";for(let i=0;i<4;i++){rr(-94+i*52,-24,42,36,8);ctx.fill()}
@@ -1464,11 +1513,11 @@ function draw(t){
  pendingLabels=[];
  ents.sort((a,b)=>a.y-b.y).forEach(e=>{try{e.f()}catch(err){window.__cityRecover()}});
  drawPendingLabels();
- ctx.fillStyle="#e6517a";ctx.beginPath();const pBaseH=104*player.scale*(.82+AGES.indexOf(ageOf())*.055),pHead=player.y-pBaseH+4+pBaseH*spriteHeadFrac(S.char||0),my=pHead-58+Math.sin(t*5)*5; /* marker attached above player label/head */
+ ctx.fillStyle="#e6517a";ctx.beginPath();const pBaseH=104*player.scale*(.82+AGES.indexOf(ageOf())*.055),pHead=player.y-pBaseH+4+pBaseH*spriteHeadFrac(S.char||0),my=pHead-50+Math.sin(t*5)*3; /* v2.4 marker triangle tight between אני label and head */
  ctx.moveTo(player.x-13,my);ctx.lineTo(player.x+13,my);ctx.lineTo(player.x,my+18);ctx.closePath();ctx.fill();
  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();
  /* quest marker over giver */
- if(quest&&(quest.stage==="go"||quest.stage==="deliver")){const n=quest.target,nBaseH=(n.old?96:104)*n.scale,by=n.y-nBaseH+4+nBaseH*spriteHeadFrac(charVariant(n))-56+Math.sin(t*4)*6; /* exclamation clear of label/head, attached above target */
+ if(quest&&(quest.stage==="go"||quest.stage==="deliver")){const n=quest.target,nBaseH=(n.old?96:104)*n.scale,by=n.y-nBaseH+4+nBaseH*spriteHeadFrac(charVariant(n))-50+Math.sin(t*4)*3; /* exclamation clear of label/head, attached above target */
   ctx.fillStyle="#e6517a";ctx.beginPath();ctx.arc(n.x,by,21,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.stroke();
   ctx.fillStyle="#fff";ctx.font="1000 28px Arial";ctx.textAlign="center";ctx.fillText("!",n.x,by+10)}
  /* butterflies + particles */
@@ -1491,6 +1540,7 @@ function draw(t){
  ctx.globalAlpha=1;
  ctx.restore();
  if(QUALITY>=.6&&!safeMode)drawForeground(t);
+ drawEdgeSigns(); /* v2.4 מרפאה/edge signs above foliage, clamped on screen */
  /* ===== post-processing: warm color grade, day glow, vignette, petals + fireflies/sparkles ===== */
  if(QUALITY>=.6){ctx.save();
  ctx.globalCompositeOperation="overlay";
