@@ -1,4 +1,4 @@
-# עיר החסד — City of Kindness v2.4
+# עיר החסד — City of Kindness v2.5
 
 עולם פתוח חי בסגנון דמויות ילדים ואנשים ממשיות יותר זזות: הולכים בעיר צבעונית, מצלמה עוקבת,
 תושבים מסתובבים ומדברים, אוטובוס נוסע, מזרקה, פרפרים ופרחים.
@@ -27,6 +27,12 @@
 
 גרסה 1.0: תוויות שמות וסימן המשימה הורחקו מהראש והשיער, סמן השחקן לא מכסה את התווית, נוספו נפח פנים ותפרי בגד לדמויות, אבני פינה מעוגלות ואור מרפסת ואדנית מעוקלת לבתים, וצללית צמרת טבעית לא סימטרית וקשר גזע לעצים. עדיין קנבס 2.5D מסוגנן — לא תלת־ממד פוטוריאליסטי.
 
+
+## v2.5 polish
+- אני label always tight above the player head (label bottom headTop-18, pink triangle headTop-17..-3, head below), even in the spawn cluster: it is placed first, never displaced or faded, and other labels hide rather than touch it.
+- All building/market/bus/neighborhood signs are deferred to one collision-free pass: signs never overlap each other, the topbar/HUD, hint, minimap, mission card/banner or quest arrow; edge signs (גינה/בית/חנות/שוק החסד/מרפאה) are clamped fully inside the screen and readable, or hidden if mostly offscreen / no clean spot near their building. Duplicate signs show one readable copy.
+- NPC labels hide when the head is hidden behind scenery (fountain, stall, pillars) — no floating המורה/המוכר.
+- Move hint is persistent and clearly dismissible (✕ button); it also disappears on first walk, which the hint text itself explains — no unexplained 7-second vanishing.
 
 ## v2.4 label/HUD polish
 - Cluster labels move at most 26px sideways / 14px up from their own head — never far above/right, never over the שוק החסד stall sign, balloons or speech bubbles, never clipped at the top edge; if no clean spot exists near the head the label hides instead of floating (סבא/אני fixed).

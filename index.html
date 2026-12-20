@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v2.4</title>
+<title>עיר החסד — City of Kindness v2.5</title>
 <meta name="description" content="עולם פתוח רגוע לכל המשפחה: דמויות זזות בעיר חיה, עוזרים, אוספים יהלומי חסד ומשדרגים את הבית. בלי אלימות, בלי צ'אט חופשי לילדים.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -68,7 +68,8 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
 #startPanel .keys{margin-top:5px;font-size:13px}
 #startPanel .ladder{margin-top:8px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
 #startPanel .age{font-size:13px;padding:5px 8px;white-space:nowrap}
-#moveHint{pointer-events:none;z-index:35;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(36,48,77,.97);border:2px solid rgba(255,255,255,.95);color:#fff;font-weight:1000;font-size:16px;border-radius:999px;padding:10px 18px;display:none;white-space:normal;text-align:center;max-width:min(620px,calc(100vw - 396px));box-shadow:0 10px 26px rgba(0,0,0,.38)} /* v2.4 opaque hint pill above scenery, clear of minimap/arrow */
+#moveHint{pointer-events:none;align-items:center;gap:10px;z-index:35;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(36,48,77,.97);border:2px solid rgba(255,255,255,.95);color:#fff;font-weight:1000;font-size:16px;border-radius:999px;padding:10px 18px;display:none;white-space:normal;text-align:center;max-width:min(620px,calc(100vw - 396px));box-shadow:0 10px 26px rgba(0,0,0,.38)} /* v2.4 opaque hint pill above scenery, clear of minimap/arrow; v2.5 hint persistent until dismissed or first walk */
+#hintClose{pointer-events:auto;cursor:pointer;flex:none;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.16);color:#fff;font-weight:1000;font-size:15px;line-height:1;border-radius:999px;width:30px;height:30px;padding:0}
 @media(max-height:820px){#heroChar,#heroChar2{height:96px;width:150px}#startPanel .promise,#startPanel .keys{display:none}#startPanel h1{font-size:52px}.charCard canvas{width:58px!important;height:74px!important}}
 @media(max-width:1100px){#quest{top:176px}#toast{top:118px}}
 @media(pointer:coarse){#minimap{bottom:122px}}
@@ -174,7 +175,7 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
  <button class="big close" onclick="closePanels()">▶ חזרה לעיר</button>
 </div></div>
 
-<div class="hud" id="moveHint">👆 לחצו על מקום בעיר והדמות תלך לשם · או חצים / WASD</div>
+<div class="hud" id="moveHint"><span>👆 לחצו על מקום בעיר והדמות תלך לשם · או חצים / WASD · הרמז ייעלם כשתתחילו ללכת</span><button id="hintClose" aria-label="סגירת הרמז" title="סגירת הרמז">✕</button></div>
 <div class="rain" id="rain"></div>
 
 <script>
@@ -567,23 +568,31 @@ function charVariant(c){
 }
 let pendingLabels=[]; /* depth-sorted sprites, labels drawn attached after occlusion pass */
 let frameOccluders=[],frameView=null; /* v2.3 scenery in front of a character hides/fades its label */
-let frameLabelBlockers=[],frameSigns=[]; /* v2.4 signs/balloons labels must never overlap; edge signs redrawn clear of foliage */
+let frameLabelBlockers=[],frameSigns=[],framePlacedSigns=[],framePlayerHead=null; /* v2.4 signs/balloons labels must never overlap; v2.5 all signs deferred to one collision-free pass */
 function currentZoom(){return VW<700?.88:VW<1100?1.04:1.16}
 function rectsOverlap(a,b,pad=0){return a.x0-pad<b.x1&&a.x1+pad>b.x0&&a.y0-pad<b.y1&&a.y1+pad>b.y0}
 function overlapArea(a,b){return Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0))}
-function hudZonesWorld(){ /* v2.4 labels never under top menu/HUD/minimap: DOM rects -> world rects */
- const zoom=currentZoom(),zones=[];
+function hudZonesScreen(){ /* v2.5 screen rects signs/labels must never overlap: topbar, mission card/banner, minimap, hint, prompt, controls, quest arrow */
+ const zones=[];
  for(const id of["topbar","quest","minimap","moveHint","prompt","toast","joy","actions"]){
   const el=document.getElementById(id);if(!el)continue;
   const r=el.getBoundingClientRect();if(r.width<2||r.height<2)continue;
-  zones.push({x0:cam.x+(r.left-VW/2)/zoom,x1:cam.x+(r.right-VW/2)/zoom,y0:cam.y+(r.top-VH/2)/zoom,y1:cam.y+(r.bottom-VH/2)/zoom})}
+  zones.push({x0:r.left,x1:r.right,y0:r.top,y1:r.bottom})}
+ if(started&&quest){const tp=questTargetPos();
+  if(tp&&Math.hypot(tp.x-player.x,tp.y-player.y)>70){
+   const a=Math.atan2(tp.y-player.y,tp.x-player.x),ax=VW/2+Math.cos(a)*Math.min(VW,VH)*.34,ay=VH/2+Math.sin(a)*Math.min(VW,VH)*.34;
+   zones.push({x0:ax-62,x1:ax+62,y0:ay-34,y1:ay+52})}} /* quest-arrow pill zone */
  return zones}
+function hudZonesWorld(){ /* v2.4 labels never under top menu/HUD/minimap: DOM rects -> world rects */
+ const zoom=currentZoom();
+ return hudZonesScreen().map(r=>({x0:cam.x+(r.x0-VW/2)/zoom,x1:cam.x+(r.x1-VW/2)/zoom,y0:cam.y+(r.y0-VH/2)/zoom,y1:cam.y+(r.y1-VH/2)/zoom}))}
 function labelSpotClean(rect,placed,hudZones){ /* inside viewport, clear of HUD, signs, balloons, placed labels/bubbles */
  if(!frameView)return false;
  if(rect.x0<frameView.x0+5||rect.x1>frameView.x1-5||rect.y0<frameView.y0+5||rect.y1>frameView.y1-5)return false; /* never clipped at any edge */
  for(const z of hudZones)if(rectsOverlap(rect,z,3))return false;
  for(const b of frameLabelBlockers)if(rectsOverlap(rect,b,2))return false;
- for(const q of placed)if(overlapArea(rect,q)>(rect.x1-rect.x0)*(rect.y1-rect.y0)*.18)return false;
+ for(const q of placed){if(q.hard&&rectsOverlap(rect,q,2))return false; /* v2.5 אני label priority: other labels hide rather than touch it */
+  if(overlapArea(rect,q)>(rect.x1-rect.x0)*(rect.y1-rect.y0)*.18)return false}
  return true}
 function addOccluder(base,shape){frameOccluders.push(Object.assign({base},shape))} /* shape: {x0,x1,y0,y1} or {cx,cy,rx,ry} */
 function buildingOccluder(b){const cx=b.x+b.w/2,bottom=b.y+b.h+22,w=b.w*1.42;addOccluder(bottom,{x0:cx-w*.40,x1:cx+w*.40,y0:bottom-w*.72,y1:bottom})}
@@ -601,13 +610,14 @@ function labelAlpha(L,w2,top){
  for(const o of frameOccluders){
   if(L.c===player)break; /* player label helps locate you behind scenery */
   if(o.base<=L.c.y+2)continue; /* only scenery drawn in front of this character can hide it */
-  if(occluderCovers(o,L.x,L.headTop+12)||occluderCovers(o,L.x,top+10))return 0; /* head/label covered: hide, never float */
+  if(occluderCovers(o,L.x,L.headTop+5)||occluderCovers(o,L.x,L.headTop+16)||occluderCovers(o,L.x,L.headTop+28)||occluderCovers(o,L.x,top+10))return 0; /* v2.5 head hidden behind scenery: label hides, no floating המורה/המוכר */
  }
  return a}
 function queueLabel(c,x,headTop,bubble){ /* v2.2 label clearance: every drawn NPC/player gets a label anchored directly above its own head */
  if(c.noLabel||!c.name)return;
  if(pendingLabels.some(L=>L.c===c))return; /* never duplicate a label */
  pendingLabels.push({c,x,headTop,bubble:!!bubble});
+ if(c===player)framePlayerHead={x,headTop}; /* v2.5 exact head for tight אני label + pink triangle stack */
 }
 function drawPendingLabels(){
  const placed=[],hudZones=hudZonesWorld();
@@ -617,13 +627,15 @@ function drawPendingLabels(){
  for(const L of pendingLabels){
   ctx.font="900 13px 'Segoe UI',Arial";ctx.textAlign="center";
   const label=L.c.name,w2=ctx.measureText(label).width+15;
-  const baseTop=L.headTop-24; /* label anchored to head — v2.4 close above head like NPCs, tight to hair/accessory */
-  const alpha=labelAlpha(L,w2,baseTop);
+  const isPlayer=L.c===player;
+  const baseTop=isPlayer?L.headTop-39:L.headTop-24; /* label anchored to head — v2.5 אני label always tight above player head: label bottom headTop-18, pink triangle headTop-17..-3, head below */
+  const alpha=isPlayer?1:labelAlpha(L,w2,baseTop);
   if(alpha<.15)continue; /* hidden behind scenery / offscreen: no label at all */
   /* v2.4 cluster labels: small displacement only (max 26px side, 14px up), never far above/right,
      never over stall sign/balloon/speech bubble/HUD/top edge; hide if no clean spot near head */
   let best=null;
-  for(const dy of[0,-14,10])for(const off of[0,-14,14,-26,26]){
+  if(isPlayer)best={x:L.x,top:baseTop,rect:{x0:L.x-w2/2,x1:L.x+w2/2,y0:baseTop,y1:L.headTop,hard:true},cost:0}; /* v2.5 spawn cluster: אני never displaced/hidden, others yield */
+  for(const dy of(isPlayer?[]:[0,-14,10]))for(const off of[0,-14,14,-26,26]){
    const cx=L.x+off,ct=baseTop+dy,rect={x0:cx-w2/2,x1:cx+w2/2,y0:ct,y1:ct+21};
    if(!labelSpotClean(rect,placed,hudZones))continue;
    const clash=placed.reduce((s,q)=>s+overlapArea(rect,q),0);
@@ -655,20 +667,58 @@ function drawPendingLabels(){
  }
  pendingLabels=[];
 }
-function drawEdgeSigns(){ /* v2.4 edge signs (מרפאה etc.) redrawn above foreground foliage, clamped inside screen: never covered/clipped */
- const zoom=currentZoom();
- for(const s of frameSigns){
-  const sw=s.w*zoom,sh=s.h*zoom;
-  let sx=(s.cx-cam.x)*zoom+VW/2,sy=(s.cy-cam.y)*zoom+VH/2;
-  if(sx-sw/2>150&&sx+sw/2<VW-150&&sy-sh/2>160&&sy+sh/2<VH-150)continue; /* central signs already drawn in world */
-  sx=Math.max(sw/2+8,Math.min(VW-sw/2-8,sx));
-  sy=Math.max(sh/2+66,Math.min(VH-sh/2-8,sy)); /* below topbar, inside viewport */
-  ctx.save();ctx.shadowColor="rgba(40,70,140,.35)";ctx.shadowBlur=12;ctx.shadowOffsetY=3;
-  ctx.fillStyle="rgba(255,255,255,.97)";rr(sx-sw/2,sy-sh/2,sw,sh,sh/2);ctx.fill();ctx.restore();
-  ctx.strokeStyle=s.stroke||"#e6517a";ctx.lineWidth=3;rr(sx-sw/2+2,sy-sh/2+2,sw-4,sh-4,sh/2-2);ctx.stroke();
-  ctx.fillStyle="#24304d";ctx.font="1000 "+Math.round(25*zoom)+"px 'Segoe UI',Arial";ctx.textAlign="center";
-  ctx.fillText(s.txt,sx,sy+9*zoom)}
+function layoutSigns(){ /* v2.5 building signs never overlap each other/HUD/hint/minimap/mission banner: one deferred pass, clamp edge signs fully readable or hide */
+ const zoom=currentZoom(),hud=hudZonesScreen(),placed=[];
+ const reserve=(cx,cy,w,hh)=>placed.push({x0:cx-w/2,x1:cx+w/2,y0:cy-hh/2,y1:cy+hh/2});
+ const pl=pendingLabels.find(L=>L.c===player);
+ if(pl){ctx.font="900 13px 'Segoe UI',Arial";const w=(ctx.measureText(pl.c.name).width+15)*zoom;
+  reserve((pl.x-cam.x)*zoom+VW/2,(pl.headTop-19.5-cam.y)*zoom+VH/2,w+8,43*zoom)} /* אני label + triangle stack reserved */
+ if(quest&&(quest.stage==="go"||quest.stage==="deliver")){const n=quest.target,nBaseH=(n.old?96:104)*n.scale,
+  by=n.y-nBaseH+4+nBaseH*spriteHeadFrac(charVariant(n))-50;
+  reserve((n.x-cam.x)*zoom+VW/2,(by-cam.y)*zoom+VH/2,48*zoom,48*zoom)} /* quest ! marker reserved */
+ const seen=[];
+ const cands=frameSigns.map(s=>{
+  const sw=s.w*zoom,sh=s.h*zoom,sx=(s.cx-cam.x)*zoom+VW/2,sy=(s.cy-cam.y)*zoom+VH/2;
+  const vis=overlapArea({x0:sx-sw/2,x1:sx+sw/2,y0:sy-sh/2,y1:sy+sh/2},{x0:0,x1:VW,y0:0,y1:VH})/(sw*sh);
+  return{s,sw,sh,sx,sy,vis,dc:Math.hypot(sx-VW/2,sy-VH/2)}})
+  .filter(c=>c.vis>.28) /* mostly offscreen edge sign: hidden, never clamped in from far away */
+  .sort((a,b)=>b.vis-a.vis||a.dc-b.dc);
+ framePlacedSigns=[];
+ const offsets=[[0,0]];
+ for(let r=26;r<=156;r+=26)for(let dx=-r;dx<=r;dx+=26)for(let dy=-r;dy<=r;dy+=26)
+  if(Math.max(Math.abs(dx),Math.abs(dy))===r)offsets.push([dx,dy]);
+ offsets.sort((a,b)=>Math.hypot(a[0],a[1])-Math.hypot(b[0],b[1]));
+ for(const c of cands){
+  if(seen.some(q=>q.txt===c.s.txt&&Math.hypot(q.sx-c.sx,q.sy-c.sy)<64))continue; /* duplicate sign: one readable copy */
+  seen.push({txt:c.s.txt,sx:c.sx,sy:c.sy});
+  let done=null;
+  for(const[dx,dy]of offsets){
+   const sx=Math.max(c.sw/2+6,Math.min(VW-c.sw/2-6,c.sx+dx)); /* clamp edge sign fully inside screen */
+   const sy=Math.max(c.sh/2+6,Math.min(VH-c.sh/2-6,c.sy+dy));
+   if(Math.hypot(sx-c.sx,sy-c.sy)>170)continue; /* too far from its building: hide instead */
+   const rect={x0:sx-c.sw/2,x1:sx+c.sw/2,y0:sy-c.sh/2,y1:sy+c.sh/2};
+   if(hud.some(z=>rectsOverlap(rect,z,4)))continue;
+   if(placed.some(z=>rectsOverlap(rect,z,4)))continue;
+   done={s:c.s,sx,sy,sw:c.sw,sh:c.sh,rect};break}
+  if(!done)continue; /* no clean spot: sign hidden, never overlapping/illegible */
+  placed.push(done.rect);framePlacedSigns.push(done);
+  frameLabelBlockers.push({x0:cam.x+(done.rect.x0-VW/2)/zoom,x1:cam.x+(done.rect.x1-VW/2)/zoom,
+   y0:cam.y+(done.rect.y0-VH/2)/zoom,y1:cam.y+(done.rect.y1-VH/2)/zoom}); /* NPC labels avoid final sign spots */
+ }
  frameSigns=[];
+}
+function drawSigns(){ /* v2.5 deferred signs drawn once, above foliage, fully readable (גינה/בית/חנות/שוק החסד/מרפאה) */
+ const zoom=currentZoom();
+ for(const d of framePlacedSigns){
+  ctx.save();ctx.shadowColor="rgba(40,70,140,.35)";ctx.shadowBlur=12;ctx.shadowOffsetY=3;
+  const g=ctx.createLinearGradient(0,d.sy-d.sh/2,0,d.sy+d.sh/2);
+  g.addColorStop(0,"#ffffff");g.addColorStop(1,"#ffe9f0");ctx.fillStyle=g;
+  rr(d.sx-d.sw/2,d.sy-d.sh/2,d.sw,d.sh,d.sh/2);ctx.fill();ctx.restore();
+  ctx.strokeStyle=d.s.stroke||"#e6517a";ctx.lineWidth=3;
+  rr(d.sx-d.sw/2+2,d.sy-d.sh/2+2,d.sw-4,d.sh-4,d.sh/2-2);ctx.stroke();
+  ctx.fillStyle="#24304d";ctx.font="1000 "+Math.round((d.s.fs||25)*zoom)+"px 'Segoe UI',Arial";
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(d.s.txt,d.sx,d.sy+1);ctx.textBaseline="alphabetic"}
+ framePlacedSigns=[];
 }
 function drawChar(c,t){
  if(!atlasReady)return drawCharProcedural(c,t);
@@ -703,13 +753,7 @@ function drawBuilding(b,t){
  const r=spriteRect(name),top=bottom-w*r[3]/r[2];
  ctx.font="1000 25px 'Segoe UI',Arial";ctx.textAlign="center";
  const sign=b.shop&&S.shop.kindShop?"💗 חנות חסד":b.sign,sw=ctx.measureText(sign).width+38,sy=top-8;
- softShadow(cx,sy+46,sw*.55,9,.20);
- const signG=ctx.createLinearGradient(0,sy,0,sy+42);signG.addColorStop(0,"#ffffff");signG.addColorStop(1,"#ffe9f0");
- ctx.fillStyle=signG;rr(cx-sw/2,sy,sw,42,21);ctx.fill();
- ctx.strokeStyle=b.roof;ctx.lineWidth=3.4;rr(cx-sw/2+3,sy+3,sw-6,36,18);ctx.stroke();
- ctx.fillStyle="#24304d";ctx.fillText(sign,cx,sy+29);
- frameLabelBlockers.push({x0:cx-sw/2,x1:cx+sw/2,y0:sy,y1:sy+42});
- frameSigns.push({txt:sign,cx,cy:sy+21,w:sw,h:42,stroke:b.roof});
+ frameSigns.push({txt:sign,cx,cy:sy+21,w:sw,h:42,fs:25,stroke:b.roof}); /* v2.5 deferred sign */
 }
 function drawTree(tr,t){
  if(!atlasReady)return drawTreeProcedural(tr,t);
@@ -1074,21 +1118,11 @@ function drawBuildingProcedural(b,t){
  ctx.fillStyle="#9a6a3b";ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h+18,92,15,0,0,7);ctx.fill();
  ctx.fillStyle=TEX.wood;ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h+18,92,15,0,0,7);ctx.fill();
  for(let i=0;i<7;i++)detailedFlower(b.x+b.w/2-72+i*24,b.y+b.h+12,["#f472b6","#fbbf24","#fb7185","#c084fc"][i%4],1.25,t);
- /* hanging sign: chains, gradient board, border */
+ /* hanging sign deferred to v2.5 collision-free sign pass */
  ctx.font="1000 25px 'Segoe UI',Arial";ctx.textAlign="center";
  const sign=b.shop&&S.shop.kindShop?"💗 חנות חסד":b.sign;const w=ctx.measureText(sign).width+38;
  const signY=b.y-38;
- ctx.strokeStyle="rgba(60,45,35,.7)";ctx.lineWidth=2.6;
- for(const sd of[-1,1]){ctx.beginPath();ctx.moveTo(b.x+b.w/2+sd*w*.36,signY-16);ctx.lineTo(b.x+b.w/2+sd*w*.36,signY+2);ctx.stroke();
-  ctx.fillStyle="#f59e0b";ctx.beginPath();ctx.arc(b.x+b.w/2+sd*w*.36,signY+2,3.6,0,7);ctx.fill()}
- softShadow(b.x+b.w/2,signY+48,w*.55,9,.20);
- const signG=ctx.createLinearGradient(0,signY,0,signY+42);
- signG.addColorStop(0,"#ffffff");signG.addColorStop(1,"#ffe9f0");
- ctx.fillStyle=signG;rr(b.x+b.w/2-w/2,signY,w,42,21);ctx.fill();
- ctx.strokeStyle=b.roof;ctx.lineWidth=3.4;rr(b.x+b.w/2-w/2+3,signY+3,w-6,36,18);ctx.stroke();
- ctx.fillStyle="#24304d";ctx.fillText(sign,b.x+b.w/2,signY+29);
- frameLabelBlockers.push({x0:b.x+b.w/2-w/2,x1:b.x+b.w/2+w/2,y0:signY,y1:signY+42});
- frameSigns.push({txt:sign,cx:b.x+b.w/2,cy:signY+21,w,h:42,stroke:b.roof});
+ frameSigns.push({txt:sign,cx:b.x+b.w/2,cy:signY+21,w,h:42,fs:25,stroke:b.roof});
  if(b.home&&S.shop.house2){ctx.font="54px serif";ctx.fillText("🏡",b.x+b.w+8,b.y+30)}
  if(b.home&&S.shop.garden){for(let i=0;i<9;i++)detailedFlower(b.x+20+i*(b.w-30)/8,b.y+b.h+30,["#fbbf24","#f472b6","#fb7185"][i%3],2.1,t)}
  if(b.home&&S.shop.parentsCorner){ctx.font="46px serif";ctx.fillText("🌷🪑🌷",b.x+b.w/2,b.y+b.h+62)}
@@ -1224,10 +1258,7 @@ function drawMarketStall(mx,my,mc,ic,t){ /* depth-sorted market stall */
   ctx.strokeStyle="rgba(120,60,30,.35)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(mx-112,my-58);ctx.lineTo(mx+112,my-58);ctx.stroke();
   ctx.font="38px serif";ctx.textAlign="center";
   for(let i=0;i<5;i++)ctx.fillText(ic,mx-64+i*32,my+12+Math.sin(t*2+i)*2);
-  ctx.fillStyle="rgba(255,255,255,.94)";rr(mx-58,my+34,116,34,17);ctx.fill();
-  ctx.fillStyle="#24304d";ctx.font="1000 19px 'Segoe UI',Arial";ctx.fillText("שוק החסד",mx,my+58);
-  frameLabelBlockers.push({x0:mx-58,x1:mx+58,y0:my+34,y1:my+68});
-  frameSigns.push({txt:"שוק החסד",cx:mx,cy:my+51,w:116,h:34,stroke:mc})}
+  frameSigns.push({txt:"שוק החסד",cx:mx,cy:my+51,w:116,h:34,fs:19,stroke:mc})} /* v2.5 deferred sign */
 function drawRichScenery(t){
  /* rainbow over the plaza */
  ctx.save();ctx.globalAlpha=.5;ctx.lineCap="round";
@@ -1391,8 +1422,7 @@ function draw(t){
   ctx.strokeStyle="#fff";ctx.lineWidth=7;ctx.stroke();
   ctx.font="1000 27px 'Segoe UI',Arial";ctx.textAlign="center";
   const nw=ctx.measureText("💗 "+ch.name).width+38;
-  ctx.fillStyle="rgba(255,255,255,.94)";rr(ox+CHUNK_W/2-nw/2,oy+92,nw,44,22);ctx.fill();
-  ctx.fillStyle="#24304d";ctx.fillText("💗 "+ch.name,ox+CHUNK_W/2,oy+122);
+  frameSigns.push({txt:"💗 "+ch.name,cx:ox+CHUNK_W/2,cy:oy+114,w:nw,h:44,fs:27,stroke:"#e6517a"}); /* v2.5 deferred sign */
   for(const f of ch.flowers)if(inView(f.x,f.y,90))detailedFlower(f.x,f.y,f.c,1.05,t)}
  /* plaza + paths: stone paving rings, cobbles, warm gradient */
  const plazaG=ctx.createRadialGradient(1300,720,60,1300,760,470);
@@ -1497,11 +1527,11 @@ function draw(t){
   ch.residents.filter(n=>inView(n.x,n.y,340)).forEach(n=>ents.push({y:n.y,f:()=>drawChar(n,t)}))}
  if(S.shop.pet)ents.push({y:dog.y,f:()=>drawDog(t)});
  /* bus */
- addOccluder(bus.y+48,{x0:bus.x-98,x1:bus.x+98,y0:bus.y-80,y1:bus.y+48});ents.push({y:bus.y+48,f:()=>{if(atlasReady){softShadow(bus.x,bus.y+44,92,13,.25);drawSprite("van",bus.x,bus.y+48,196,false);ctx.fillStyle="rgba(255,255,255,.94)";rr(bus.x-82,bus.y-76,164,34,17);ctx.fill();ctx.fillStyle="#24304d";ctx.font="1000 20px 'Segoe UI',Arial";ctx.textAlign="center";ctx.fillText("🚌 אוטובוס החסד",bus.x,bus.y-53);frameLabelBlockers.push({x0:bus.x-82,x1:bus.x+82,y0:bus.y-76,y1:bus.y-42});return}ctx.save();ctx.translate(bus.x,bus.y);
+ addOccluder(bus.y+48,{x0:bus.x-98,x1:bus.x+98,y0:bus.y-80,y1:bus.y+48});ents.push({y:bus.y+48,f:()=>{if(atlasReady){softShadow(bus.x,bus.y+44,92,13,.25);drawSprite("van",bus.x,bus.y+48,196,false);frameSigns.push({txt:"🚌 אוטובוס החסד",cx:bus.x,cy:bus.y-59,w:164,h:34,fs:20,stroke:"#f59e0b"});return} /* v2.5 deferred sign */ctx.save();ctx.translate(bus.x,bus.y);
   ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(0,44,112,15,0,0,7);ctx.fill();
   ctx.fillStyle="#f59e0b";rr(-112,-62,224,100,24);ctx.fill();ctx.fillStyle="#fff";rr(-112,-62,224,30,16);ctx.fill();
   ctx.fillStyle="#bae6fd";for(let i=0;i<4;i++){rr(-94+i*52,-24,42,36,8);ctx.fill()}
-  ctx.fillStyle="#24304d";ctx.font="1000 21px 'Segoe UI',Arial";ctx.textAlign="center";ctx.fillText("🚌 אוטובוס החסד",0,-38);
+  frameSigns.push({txt:"🚌 אוטובוס החסד",cx:bus.x,cy:bus.y-46,w:176,h:34,fs:21,stroke:"#f59e0b"}); /* v2.5 deferred sign */
   ctx.fillStyle="#1e293b";for(const wx of[-70,70]){ctx.beginPath();ctx.arc(wx,40,21,0,7);ctx.fill();ctx.fillStyle="#e2e8f0";ctx.beginPath();ctx.arc(wx,40,9,0,7);ctx.fill();ctx.fillStyle="#1e293b"}
   ctx.restore()}});
  if(inView(1300,760,620)){addOccluder(822,{cx:1300,cy:760,rx:140,ry:62});addOccluder(822,{x0:1284,x1:1316,y0:636,y1:760});ents.push({y:822,f:()=>drawFountain(t)})}
@@ -1510,11 +1540,12 @@ function draw(t){
   if(inView(mx,my,340)){addOccluder(my+92,{x0:mx-112,x1:mx+112,y0:my-104,y1:my+92});ents.push({y:my+92,f:()=>drawMarketStall(mx,my,mc,ic,t)})}
  /* player depth-sorted by feet: never stands on tree canopy/buildings in front */
  ents.push({y:player.y,f:()=>{try{drawChar(player,t)}catch(err){ctx.fillStyle="#e6517a";ctx.beginPath();ctx.arc(player.x,player.y-38,18,0,7);ctx.fill()}}});
- pendingLabels=[];
+ pendingLabels=[];framePlayerHead=null;
  ents.sort((a,b)=>a.y-b.y).forEach(e=>{try{e.f()}catch(err){window.__cityRecover()}});
+ layoutSigns(); /* v2.5 signs placed first (אני reserved), NPC labels then avoid final sign spots */
  drawPendingLabels();
- ctx.fillStyle="#e6517a";ctx.beginPath();const pBaseH=104*player.scale*(.82+AGES.indexOf(ageOf())*.055),pHead=player.y-pBaseH+4+pBaseH*spriteHeadFrac(S.char||0),my=pHead-50+Math.sin(t*5)*3; /* v2.4 marker triangle tight between אני label and head */
- ctx.moveTo(player.x-13,my);ctx.lineTo(player.x+13,my);ctx.lineTo(player.x,my+18);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#e6517a";ctx.beginPath();const pBaseH=104*player.scale*(.82+AGES.indexOf(ageOf())*.055),pHead=framePlayerHead?framePlayerHead.headTop:player.y-pBaseH+4+pBaseH*spriteHeadFrac(S.char||0),px=framePlayerHead?framePlayerHead.x:player.x; /* v2.5 pink triangle tight between אני label and head: top headTop-17, tip headTop-3 */
+ ctx.moveTo(px-11,pHead-17);ctx.lineTo(px+11,pHead-17);ctx.lineTo(px,pHead-3);ctx.closePath();ctx.fill();
  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();
  /* quest marker over giver */
  if(quest&&(quest.stage==="go"||quest.stage==="deliver")){const n=quest.target,nBaseH=(n.old?96:104)*n.scale,by=n.y-nBaseH+4+nBaseH*spriteHeadFrac(charVariant(n))-50+Math.sin(t*4)*3; /* exclamation clear of label/head, attached above target */
@@ -1540,7 +1571,7 @@ function draw(t){
  ctx.globalAlpha=1;
  ctx.restore();
  if(QUALITY>=.6&&!safeMode)drawForeground(t);
- drawEdgeSigns(); /* v2.4 מרפאה/edge signs above foliage, clamped on screen */
+ drawSigns(); /* v2.5 deferred signs above foliage, clamped fully readable or hidden */
  /* ===== post-processing: warm color grade, day glow, vignette, petals + fireflies/sparkles ===== */
  if(QUALITY>=.6){ctx.save();
  ctx.globalCompositeOperation="overlay";
@@ -1623,7 +1654,7 @@ function updateFrame(now){
   player.vy+=(iy*sp-player.vy)*Math.min(1,dt*accel);
   if(Math.hypot(player.vx,player.vy)<4&&l<=.12){player.vx=0;player.vy=0}
   player.moving=Math.hypot(player.vx,player.vy)>18;
-  if(player.moving){player.x+=player.vx*dt;player.y+=player.vy*dt;player.phase+=dt*(run?13:9.5);if(Math.abs(player.vx)>24)player.dir=player.vx>0?1:-1}
+  if(player.moving){if(!hintDone)dismissMoveHint(); /* first walk dismisses hint, explained in hint text */player.x+=player.vx*dt;player.y+=player.vy*dt;player.phase+=dt*(run?13:9.5);if(Math.abs(player.vx)>24)player.dir=player.vx>0?1:-1}
   checkChunkEntry(); /* endless: crossing a chunk border generates a new neighborhood */
   for(const b of [...BUILDINGS,...nearbyChunks().flatMap(ch=>ch.houses)]){if(player.x>b.x-24&&player.x<b.x+b.w+24&&player.y>b.y+40&&player.y<b.y+b.h+16){
    const dl=player.x-(b.x-24),dr=(b.x+b.w+24)-player.x,db=(b.y+b.h+16)-player.y;
@@ -1690,7 +1721,10 @@ setInterval(()=>{if(performance.now()-lastFrameAt>3000){last=performance.now();l
  clearInput();ensurePlayerVisible();cam.x=player.x;cam.y=player.y-40;requestAnimationFrame(update)}},1000);
 
 /* ---------- HUD / panels ---------- */
-let toastTimer=null;
+let toastTimer=null,hintDone=false; /* v2.5 hint persistent or clearly dismissible, never disappears unexplained */
+function showMoveHint(){if(!hintDone)document.getElementById("moveHint").style.display="flex"}
+function dismissMoveHint(){hintDone=true;document.getElementById("moveHint").style.display="none"}
+document.getElementById("hintClose").onclick=dismissMoveHint;
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",3400)}
 function updateHUD(){
  const q=document.getElementById("quest"),pr=document.getElementById("prompt");
@@ -1770,7 +1804,7 @@ function startGame(skipQuest){
  document.getElementById("joy").style.display=touch?"block":"none";
  document.getElementById("actions").style.display=touch?"flex":"none";
  cam.x=player.x;cam.y=player.y-40;
- toast("🌈 ברוכים הבאים לעיר החסד!");const mh=document.getElementById("moveHint");mh.style.display="block";setTimeout(()=>mh.style.display="none",7000);
+ toast("🌈 ברוכים הבאים לעיר החסד!");showMoveHint(); /* stays until ✕ or first walk, as the hint itself says */
  if(!skipQuest&&!quest){const m=MISSIONS.find(x=>!S.done[x.id]&&x.age<=ageOf())||MISSIONS[0];setTimeout(()=>startQuest(m),900)}
 }
 function drawHero(){ /* large preview in BOTH start + החלפת דמות panels, never blank */
