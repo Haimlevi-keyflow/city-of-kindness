@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v1.0</title>
+<title>עיר החסד — City of Kindness v2.0</title>
 <meta name="description" content="עולם פתוח רגוע לכל המשפחה: דמויות זזות בעיר חיה, עוזרים, אוספים יהלומי חסד ומשדרגים את הבית. בלי אלימות, בלי צ'אט חופשי לילדים.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -65,6 +65,13 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
 #moveHint{pointer-events:none;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(36,48,77,.88);color:#fff;font-weight:1000;font-size:16px;border-radius:999px;padding:10px 18px;display:none;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.28)}
 @media(max-height:760px){#heroChar{height:132px;width:205px}.promise{font-size:15px;line-height:1.45}.sub{font-size:19px}h1{font-size:58px}}
 @media(max-width:700px){#moveHint{font-size:13px;bottom:164px;max-width:94vw;white-space:normal;text-align:center}.logo{font-size:19px;padding:6px 11px}.pill{font-size:15px;padding:5px 10px;border-width:2px}.hbtn{font-size:14px;padding:9px 12px}#quest{top:118px;padding:10px 13px}#quest h3{font-size:18px}#minimap{display:none!important}#prompt{bottom:170px}}
+.charGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px auto;max-width:620px}
+.charCard{cursor:pointer;background:linear-gradient(180deg,#fff,#e0f2fe);border:4px solid #dbeafe;border-radius:22px;padding:8px 4px;font-weight:1000;color:#24304d}
+.charCard.sel{border-color:#e6517a;background:#fff1f5;transform:scale(1.04);box-shadow:0 12px 24px rgba(230,81,122,.25)}
+.charCard canvas{width:82px;height:104px;display:block;margin:auto}
+.charCard small{display:block;color:#64748b;font-size:13px}
+.credits{text-align:right;line-height:1.8;font-size:17px;font-weight:700;color:#35507e}
+@media(max-width:700px){.charGrid{grid-template-columns:repeat(4,1fr);gap:6px}.charCard canvas{width:58px;height:76px}.charCard{font-size:14px}}
 </style>
 </head>
 <body>
@@ -78,6 +85,8 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
  <button class="hbtn" id="musicBtn" onclick="toggleMusic()">🎵 מוזיקה</button>
  <button class="hbtn" onclick="openPanel('missionsPanel')">💗 משימות</button>
  <button class="hbtn" onclick="openPanel('homePanel')">🏡 הבית שלי</button>
+ <button class="hbtn" onclick="openCharacterPanel()">🧒 החלפת דמות</button>
+ <button class="hbtn" onclick="openPanel('creditsPanel')">🎨 גרפיקה</button>
 </div>
 <div class="hud" id="quest"><h3 id="qTitle"></h3><p id="qText"></p><div class="dist" id="qDist"></div></div>
 <div class="hud" id="toast"></div>
@@ -91,7 +100,10 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
   <h1>עיר החסד</h1>
   <div class="sub">עולם פתוח אינסופי! הולכים, מגלים שכונות חדשות, פוגשים ילדים ואנשים ועושים טוב 💎</div>
   <canvas id="heroChar" width="360" height="235" aria-label="הדמות שלי"></canvas>
-  <div class="pick">
+  <div class="sub">בחרו דמות ילדותית יפה 👇</div>
+  <div class="charGrid" id="charGrid"></div>
+  <div class="sub" id="selectedCharLabel"></div>
+  <div class="pick hidden">
    <button id="pickBoy" class="sel" onclick="pick('boy')">👦 אני בן</button>
    <button id="pickGirl" onclick="pick('girl')">👧 אני בת</button>
   </div>
@@ -113,6 +125,23 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
  <h2>🏡 הבית שלי</h2><div class="sub">ביהלומי החסד משדרגים את הבית — השדרוגים מופיעים בעיר!</div>
  <div style="font-size:86px" id="houseView">🏠</div><div class="sub" id="houseMsg"></div>
  <div class="grid" id="shopGrid"></div>
+ <button class="big close" onclick="closePanels()">▶ חזרה לעיר</button>
+</div></div>
+
+<div class="overlay hidden" id="characterPanel"><div class="panel">
+ <h2>🧒 בוחרים דמות</h2><div class="sub">דמויות ילדותיות יפות — הבחירה נשמרת, והדמות גדלה מגיל 5 עד 18</div>
+ <canvas id="heroChar2" width="360" height="235" style="display:block;margin:auto;width:min(300px,72vw);height:196px"></canvas>
+ <div class="charGrid" id="charGrid2"></div><div class="sub" id="selectedCharLabel2"></div>
+ <button class="big close" onclick="closePanels()">▶ חזרה לעיר</button>
+</div></div>
+
+<div class="overlay hidden" id="creditsPanel"><div class="panel">
+ <h2>🎨 קרדיטים לגרפיקה</h2>
+ <div class="credits">
+  <p>הגרפיקה האמיתית במשחק מבוססת על ערכות חינמיות ברישיון <b>CC0 1.0</b> מאת <b>Kenney (kenney.nl)</b>: City Kit (Suburban), City Kit (Commercial), Nature Kit, City Kit (Roads), Car Kit, Platformer Characters ו־Animal Pack Redux.</p>
+  <p>CC0 מאפשר שימוש אישי ומסחרי, שינוי והפצה של המשחק. הקרדיט אינו חובה, אבל ניתן באהבה. חלק מהמודלים רונדרו לספרייטים ושונו בצבעי גגות/עצים/בגדים כדי ליצור עיר צבעונית ודמויות לבחירה.</p>
+  <p>אין במשחק נכסי Roblox/Fortnite, אין סממנים דתיים ואין אלימות.</p>
+ </div>
  <button class="big close" onclick="closePanels()">▶ חזרה לעיר</button>
 </div></div>
 
@@ -153,7 +182,7 @@ const SHOP=[
  {id:"parentsCorner",ic:"🌷",t:"פינה להורים",p:"ספסל, פרחים וצל להורים בחצר",cost:100},
  {id:"kindShop",ic:"💗",t:"חנות חסד",p:"שלט לב גדול על החנות בעיר",cost:200}
 ];
-let S;try{S=JSON.parse(localStorage.getItem("city-kindness-v1")||"null")}catch(e){S=null}S=Object.assign({d:0,done:{},shop:{},who:"boy",xp:0},S||{});
+let S;try{S=JSON.parse(localStorage.getItem("city-kindness-v1")||"null")}catch(e){S=null}S=Object.assign({d:0,done:{},shop:{},who:"boy",char:0,xp:0},S||{});
 function save(){localStorage.setItem("city-kindness-v1",JSON.stringify(S))}
 function ageOf(){let a=5;AGES.forEach((g,i)=>{if(S.xp>=i*60)a=g});return a}
 
@@ -468,7 +497,101 @@ function leafCluster(x,y,r,base,t,seed){
  ctx.strokeStyle="rgba(255,246,190,.55)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r*.86,Math.PI*1.05,Math.PI*1.55);ctx.stroke()
 }
 
+
+/* v2.0 REAL licensed graphics: Kenney CC0 atlas (houses/shops/trees/flowers/lamp/vehicles/dog/characters), procedural fallback */
+const ATLAS_SRC="assets/city-atlas.webp",ATLAS_MANIFEST={"house0": [0, 0, 361, 250], "house1": [365, 0, 361, 259], "house2": [730, 0, 360, 297], "house3": [1094, 0, 360, 278], "house4": [1458, 0, 360, 334], "house5": [0, 338, 361, 305], "house6": [365, 338, 361, 228], "house7": [730, 338, 360, 253], "house8": [1094, 338, 361, 250], "house9": [1459, 338, 361, 259], "house10": [0, 647, 360, 297], "shop0": [364, 647, 274, 359], "shop1": [642, 647, 330, 360], "shop2": [976, 647, 291, 359], "shop3": [1271, 647, 361, 251], "tree0": [1636, 647, 212, 361], "tree1": [0, 1012, 216, 359], "tree2": [220, 1012, 220, 360], "tree3": [444, 1012, 188, 361], "tree4": [636, 1012, 212, 361], "tree5": [852, 1012, 243, 359], "bush0": [1099, 1012, 358, 282], "bush1": [1461, 1012, 361, 308], "flower0": [0, 1377, 225, 361], "flower1": [229, 1377, 332, 361], "flower2": [565, 1377, 268, 361], "grass": [837, 1377, 358, 249], "lamp": [1199, 1377, 82, 359], "fence": [1285, 1377, 361, 169], "planter": [1650, 1377, 361, 211], "van": [0, 1742, 361, 309], "car0": [365, 1742, 361, 283], "car1": [730, 1742, 361, 267], "taxi": [1095, 1742, 361, 287], "dog": [1460, 1742, 240, 240], "char0_stand": [1704, 1742, 240, 330], "char0_walk1": [0, 2076, 240, 330], "char0_walk2": [244, 2076, 240, 330], "char0_cheer1": [488, 2076, 240, 330], "char1_stand": [732, 2076, 240, 330], "char1_walk1": [976, 2076, 240, 330], "char1_walk2": [1220, 2076, 240, 330], "char1_cheer1": [1464, 2076, 240, 330], "char2_stand": [1708, 2076, 240, 330], "char2_walk1": [0, 2410, 240, 330], "char2_walk2": [244, 2410, 240, 330], "char2_cheer1": [488, 2410, 240, 330], "char3_stand": [732, 2410, 240, 330], "char3_walk1": [976, 2410, 240, 330], "char3_walk2": [1220, 2410, 240, 330], "char3_cheer1": [1464, 2410, 240, 330], "char4_stand": [1708, 2410, 240, 330], "char4_walk1": [0, 2744, 240, 330], "char4_walk2": [244, 2744, 240, 330], "char4_cheer1": [488, 2744, 240, 330], "char5_stand": [732, 2744, 240, 330], "char5_walk1": [976, 2744, 240, 330], "char5_walk2": [1220, 2744, 240, 330], "char5_cheer1": [1464, 2744, 240, 330], "char6_stand": [1708, 2744, 240, 330], "char6_walk1": [0, 3078, 240, 330], "char6_walk2": [244, 3078, 240, 330], "char6_cheer1": [488, 3078, 240, 330], "char7_stand": [732, 3078, 240, 330], "char7_walk1": [976, 3078, 240, 330], "char7_walk2": [1220, 3078, 240, 330], "char7_cheer1": [1464, 3078, 240, 330], "old0_stand": [1708, 3078, 240, 330], "old0_walk1": [0, 3412, 240, 330], "old0_walk2": [244, 3412, 240, 330], "old0_cheer1": [488, 3412, 240, 330], "old1_stand": [732, 3412, 240, 330], "old1_walk1": [976, 3412, 240, 330], "old1_walk2": [1220, 3412, 240, 330], "old1_cheer1": [1464, 3412, 240, 330], "old2_stand": [1708, 3412, 240, 330], "old2_walk1": [0, 3746, 240, 330], "old2_walk2": [244, 3746, 240, 330], "old2_cheer1": [488, 3746, 240, 330], "old3_stand": [732, 3746, 240, 330], "old3_walk1": [976, 3746, 240, 330], "old3_walk2": [1220, 3746, 240, 330], "old3_cheer1": [1464, 3746, 240, 330], "old4_stand": [1708, 3746, 240, 330], "old4_walk1": [0, 4080, 240, 330], "old4_walk2": [244, 4080, 240, 330], "old4_cheer1": [488, 4080, 240, 330], "old5_stand": [732, 4080, 240, 330], "old5_walk1": [976, 4080, 240, 330], "old5_walk2": [1220, 4080, 240, 330], "old5_cheer1": [1464, 4080, 240, 330], "old6_stand": [1708, 4080, 240, 330], "old6_walk1": [0, 4414, 240, 330], "old6_walk2": [244, 4414, 240, 330], "old6_cheer1": [488, 4414, 240, 330], "old7_stand": [732, 4414, 240, 330], "old7_walk1": [976, 4414, 240, 330], "old7_walk2": [1220, 4414, 240, 330], "old7_cheer1": [1464, 4414, 240, 330]};
+const atlasImg=new Image();let atlasReady=false;atlasImg.onload=()=>{atlasReady=true;renderCharacterGrids();drawHero()};atlasImg.onerror=()=>{atlasReady=false};atlasImg.src=ATLAS_SRC;
+const CHARACTERS=[
+ {name:"נועם",kind:"boy",label:"חולצה ירוקה"},{name:"איתי",kind:"boy",label:"חולצה ליים"},
+ {name:"יונתן",kind:"boy",label:"חולצה כתומה"},{name:"עומר",kind:"boy",label:"חולצה סגולה"},
+ {name:"מיה",kind:"girl",label:"חולצה כחולה"},{name:"נועה",kind:"girl",label:"חולצה צהובה"},
+ {name:"תמר",kind:"girl",label:"חולצה ירוקה"},{name:"ליאן",kind:"girl",label:"חולצה ורודה"}];
+function spriteRect(name){return ATLAS_MANIFEST[name]}
+function drawSprite(name,cx,bottom,w,flip=false,alpha=1){
+ const r=spriteRect(name);if(!atlasReady||!r)return false;
+ const h=w*r[3]/r[2];ctx.save();ctx.globalAlpha=alpha;ctx.translate(cx,bottom);if(flip)ctx.scale(-1,1);
+ ctx.imageSmoothingEnabled=true;ctx.drawImage(atlasImg,r[0],r[1],r[2],r[3],-w/2,-h,w,h);ctx.restore();return true;
+}
+function charVariant(c){
+ if(c===player)return S.char||0;
+ let n=0;const id=c.id||c.name||"";for(let i=0;i<id.length;i++)n+=id.charCodeAt(i);
+ return n%8;
+}
 function drawChar(c,t){
+ if(!atlasReady)return drawCharProcedural(c,t);
+ const age=c.ageYears||30,ageGrow=c===player?(.82+AGES.indexOf(ageOf())*.055):(age<=12?.86:1);
+ const baseH=(c.old?96:104)*c.scale*ageGrow; /* half-size childlike sprite vs houses/trees */
+ const bob=c.moving?Math.abs(Math.sin(c.phase))*4:Math.sin(t*2+c.phase)*1.2;
+ const jumpY=c.jumpT>0?Math.sin((0.55-c.jumpT)/0.55*Math.PI)*42:0;
+ const frame=c.wave?"cheer1":c.moving?(Math.floor(c.phase/Math.PI)%2?"walk2":"walk1"):"stand";
+ const name=(c.old?"old":"char")+charVariant(c)+"_"+frame;
+ softShadow(c.x,c.y+6,30*c.scale,9,Math.max(.12,.30-jumpY*.003));
+ const r=spriteRect(name),w=baseH*r[2]/r[3]*(age>=16?.92:1);
+ drawSprite(name,c.x,c.y-bob-jumpY+4,w,c.dir<0);
+ /* label clearance above sprite head */
+ const nearLabel=!c.noLabel&&(!started||c===player||Math.hypot(player.x-c.x,player.y-c.y)<330||(quest&&quest.target===c));
+ if(c.noLabel||(!nearLabel&&!(c.sayT>0&&c.say)))return;
+ ctx.font="900 13px 'Segoe UI',Arial";ctx.textAlign="center";
+ const label=c.name,w2=ctx.measureText(label).width+15,top=c.y-bob-jumpY-baseH-30;
+ ctx.fillStyle="rgba(255,255,255,.90)";rr(c.x-w2/2,top,w2,21,10.5);ctx.fill();
+ ctx.strokeStyle="rgba(36,48,77,.16)";ctx.lineWidth=1.2;rr(c.x-w2/2,top,w2,21,10.5);ctx.stroke();
+ ctx.fillStyle="#24304d";ctx.fillText(label,c.x,top+15);
+ if(c.sayT>0&&c.say){ctx.font="800 17px 'Segoe UI',Arial";const w3=ctx.measureText(c.say).width+26;
+  ctx.fillStyle="#fff";rr(c.x-w3/2,top-46,w3,34,16);ctx.fill();
+  ctx.beginPath();ctx.moveTo(c.x-8,top-14);ctx.lineTo(c.x+8,top-14);ctx.lineTo(c.x,top-4);ctx.fill();
+  ctx.fillStyle="#e6517a";ctx.fillText(c.say,c.x,top-23)}
+}
+function drawBuilding(b,t){
+ if(!atlasReady)return drawBuildingProcedural(b,t);
+ const seed=Math.abs(Math.round(b.x*3+b.y*7));
+ const commercial=/מאפייה|בית ספר|חנות|ספרייה|מרכז|מרפאה|בית החסד/.test(b.sign||"");
+ const name="house"+(seed%11); /* commercial open-roof models avoided: pretty suburban houses for all, sign distinguishes shops */
+ const cx=b.x+b.w/2,bottom=b.y+b.h+22,w=b.w*1.42;
+ softShadow(cx,bottom+4,w*.42,24,.28);
+ drawSprite(name,cx,bottom,w,false);
+ /* garden sprites in front */
+ drawSprite("planter",b.x+42,b.y+b.h+28,92,false);drawSprite("flower"+(seed%3),b.x+b.w-38,b.y+b.h+30,54,false);
+ if(b.home&&S.shop.garden)for(let i=0;i<5;i++)drawSprite("flower"+(i%3),b.x+50+i*(b.w-80)/4,b.y+b.h+42,48,false);
+ if(b.home&&S.shop.parentsCorner){ctx.font="42px serif";ctx.textAlign="center";ctx.fillText("🌷🪑🌷",cx,b.y+b.h+66)}
+ /* hanging sign */
+ const r=spriteRect(name),top=bottom-w*r[3]/r[2];
+ ctx.font="1000 25px 'Segoe UI',Arial";ctx.textAlign="center";
+ const sign=b.shop&&S.shop.kindShop?"💗 חנות חסד":b.sign,sw=ctx.measureText(sign).width+38,sy=top-8;
+ softShadow(cx,sy+46,sw*.55,9,.20);
+ const signG=ctx.createLinearGradient(0,sy,0,sy+42);signG.addColorStop(0,"#ffffff");signG.addColorStop(1,"#ffe9f0");
+ ctx.fillStyle=signG;rr(cx-sw/2,sy,sw,42,21);ctx.fill();
+ ctx.strokeStyle=b.roof;ctx.lineWidth=3.4;rr(cx-sw/2+3,sy+3,sw-6,36,18);ctx.stroke();
+ ctx.fillStyle="#24304d";ctx.fillText(sign,cx,sy+29);
+}
+function drawTree(tr,t){
+ if(!atlasReady)return drawTreeProcedural(tr,t);
+ const seed=Math.abs(Math.round(tr.x+tr.y)),name="tree"+(seed%6),sway=Math.sin(t*1.25+tr.x*.01)*2.5;
+ softShadow(tr.x+8,tr.y+7,48*tr.s,13*tr.s,.28);
+ drawSprite(name,tr.x+sway,tr.y+8,118*tr.s,seed%2===0);
+ if(seed%3===0)drawSprite("flower"+(seed%3),tr.x+38*tr.s,tr.y+12,38*tr.s,false);
+}
+function drawDog(t){return drawDogProcedural(t)} /* Kenney dog is face-only; full-body procedural dog kept */
+function applyCharacter(){
+ const c=CHARACTERS[S.char||0];S.who=c.kind;player.girl=c.kind==="girl";
+ document.getElementById("pickBoy").classList.toggle("sel",c.kind==="boy");
+ document.getElementById("pickGirl").classList.toggle("sel",c.kind==="girl");
+ const txt="הדמות שלי: "+c.name+" · "+c.label;
+ const a=document.getElementById("selectedCharLabel"),b=document.getElementById("selectedCharLabel2");
+ if(a)a.textContent=txt;if(b)b.textContent=txt;
+ renderCharacterGrids();drawHero();
+}
+function selectCharacter(i){S.char=i;save();applyCharacter();toast("🧒 בחרתם את "+CHARACTERS[i].name)}
+function renderCharacterGrids(){
+ for(const gid of["charGrid","charGrid2"]){const grid=document.getElementById(gid);if(!grid)continue;
+  grid.innerHTML=CHARACTERS.map((c,i)=>`<button class="charCard ${(S.char||0)===i?"sel":""}" onclick="selectCharacter(${i})" aria-label="בחירת ${c.name}"><canvas width="160" height="200" data-char="${i}"></canvas>${c.kind==="boy"?"👦":"👧"} ${c.name}<small>${c.label}</small></button>`).join("");
+  grid.querySelectorAll("canvas[data-char]").forEach(cv2=>{const i=+cv2.dataset.char,g=cv2.getContext("2d");
+   const bg=g.createRadialGradient(80,88,8,80,96,92);bg.addColorStop(0,"#fff1f5");bg.addColorStop(1,"#dbeafe");g.fillStyle=bg;g.beginPath();g.arc(80,96,76,0,7);g.fill();
+   if(atlasReady){const r=spriteRect("char"+i+"_stand"),w=118,hh=w*r[3]/r[2];g.drawImage(atlasImg,r[0],r[1],r[2],r[3],80-w/2,192-hh,w,hh)}
+   else{g.font="72px serif";g.textAlign="center";g.fillText(CHARACTERS[i].kind==="boy"?"👦":"👧",80,128)}})}
+}
+function openCharacterPanel(){openPanel("characterPanel");applyCharacter()}
+
+function drawCharProcedural(c,t){
  const s=c.scale*1.13*0.5*(c.old?.97:1),age=c.ageYears||30,kid=age<=12; /* v1.0: half-size realistic beautiful characters (50% smaller), labels clear of heads */
  const totalH=c.old?168:178,headH=Math.max(24,Math.min(36,38-age*.45)); /* realistic head ratio: child ~1/5, adult ~1/7.4 */
  const hipY=-(54+Math.min(15,age*.55)),shoulderY=-totalH+headH+13,headCY=-totalH+headH/2;
@@ -614,7 +737,7 @@ function drawChar(c,t){
   ctx.fillStyle="#e6517a";ctx.fillText(c.say,c.x,top-23)}
 }
 
-function drawDog(t){
+function drawDogProcedural(t){
  const x=dog.x,y=dog.y,bob=dog.moving?Math.abs(Math.sin(dog.phase))*4:0;
  ctx.save();ctx.translate(x,y-bob);ctx.scale(dog.dir*.68,.68); /* dog proportional to half-size people */
  ctx.fillStyle="rgba(30,60,30,.25)";ctx.beginPath();ctx.ellipse(0,4,26,7,0,0,7);ctx.fill();
@@ -632,7 +755,7 @@ function drawDog(t){
 }
 
 /* ---------- world drawing ---------- */
-function drawBuilding(b,t){
+function drawBuildingProcedural(b,t){
  /* v0.6 detailed building: rounded/beveled walls, brick/stucco + stone + wood textures,
     tiled shingle roof, windows with curtains/reflections/shutters, striped awning,
     paneled door, hanging sign, flower boxes, vines, chimney smoke, soft shadows */
@@ -832,7 +955,7 @@ function drawBuilding(b,t){
  if(b.home&&S.shop.garden){for(let i=0;i<9;i++)detailedFlower(b.x+20+i*(b.w-30)/8,b.y+b.h+30,["#fbbf24","#f472b6","#fb7185"][i%3],2.1,t)}
  if(b.home&&S.shop.parentsCorner){ctx.font="46px serif";ctx.fillText("🌷🪑🌷",b.x+b.w/2,b.y+b.h+62)}
 }
-function drawTree(tr,t){
+function drawTreeProcedural(tr,t){
  /* v0.6 detailed tree: tapered bark trunk, branches, roots, layered foliage, fruit/blossom */
  const sway=Math.sin(t*1.25+tr.x*.01)*3.4,seed=Math.round(tr.x+tr.y);
  softShadow(tr.x+10,tr.y+8,58*tr.s,15*tr.s,.30);
@@ -1167,7 +1290,7 @@ function draw(t){
   ctx.fillStyle="rgba(255,255,255,.94)";rr(cx,912+i*24,120,14,5);ctx.fill();
   ctx.fillStyle="rgba(71,85,105,.30)";ctx.fillRect(cx+14+hash2(cx,i)*70,916+i*24,22,5)}}
  /* flowers */
- for(const f of FLOWERS)if(inView(f.x,f.y,70))detailedFlower(f.x,f.y+Math.sin(t*2.4+f.p)*1.4,f.c,1.15,t);
+ for(const f of FLOWERS)if(inView(f.x,f.y,70)){if(atlasReady)drawSprite("flower"+(Math.abs(Math.round(f.x+f.y))%3),f.x,f.y+12,34,false);else detailedFlower(f.x,f.y+Math.sin(t*2.4+f.p)*1.4,f.c,1.15,t)}
  /* quest points */
  if(quest&&quest.stage==="collect")for(const p of quest.points){if(p.got)continue;
   const pu=1+Math.sin(t*5+p.x)*.16;ctx.save();ctx.translate(p.x,p.y-26+Math.sin(t*3+p.x)*8);ctx.scale(pu,pu);
@@ -1202,6 +1325,7 @@ function draw(t){
  BUILDINGS.filter(b=>inView(b.x+b.w/2,b.y+b.h/2,620)).forEach(b=>ents.push({y:b.y+b.h,f:()=>drawBuilding(b,t)}));
  TREES.filter(tr=>inView(tr.x,tr.y,300)).forEach(tr=>ents.push({y:tr.y,f:()=>drawTree(tr,t)}));
  LAMPS.filter(l=>inView(l.x,l.y,220)).forEach(l=>ents.push({y:l.y,f:()=>{
+  if(atlasReady){softShadow(l.x+8,l.y+5,30,8,.26);glowDot(l.x,l.y-112,54,"rgba(255,224,138,.95)",.45);drawSprite("lamp",l.x,l.y+4,54,false);detailedFlower(l.x+28,l.y-58,"#f472b6",1.1,t);return}
   softShadow(l.x+8,l.y+5,30,8,.26);
   glowDot(l.x,l.y-112,62,"rgba(255,224,138,.95)",.55);
   const postG=ctx.createLinearGradient(l.x-6,0,l.x+6,0);postG.addColorStop(0,"#64748b");postG.addColorStop(.5,"#334155");postG.addColorStop(1,"#1e293b");
@@ -1226,7 +1350,7 @@ function draw(t){
  if(S.shop.pet)ents.push({y:dog.y,f:()=>drawDog(t)});
  /* player entity drawn after depth sort below (v0.7 player always visible) */
  /* bus */
- ents.push({y:bus.y+40,f:()=>{ctx.save();ctx.translate(bus.x,bus.y);
+ ents.push({y:bus.y+40,f:()=>{if(atlasReady){softShadow(bus.x,bus.y+44,112,15,.25);drawSprite("van",bus.x,bus.y+48,238,false);ctx.fillStyle="rgba(255,255,255,.94)";rr(bus.x-82,bus.y-92,164,34,17);ctx.fill();ctx.fillStyle="#24304d";ctx.font="1000 20px 'Segoe UI',Arial";ctx.textAlign="center";ctx.fillText("🚌 אוטובוס החסד",bus.x,bus.y-69);return}ctx.save();ctx.translate(bus.x,bus.y);
   ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(0,44,112,15,0,0,7);ctx.fill();
   ctx.fillStyle="#f59e0b";rr(-112,-62,224,100,24);ctx.fill();ctx.fillStyle="#fff";rr(-112,-62,224,30,16);ctx.fill();
   ctx.fillStyle="#bae6fd";for(let i=0;i<4;i++){rr(-94+i*52,-24,42,36,8);ctx.fill()}
@@ -1240,7 +1364,7 @@ function draw(t){
  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(player.x,player.y+6,36+Math.sin(t*4)*3,13,0,0,7);ctx.stroke();ctx.restore();
  try{drawChar(player,t)}catch(err){ctx.fillStyle="#e6517a";ctx.beginPath();ctx.arc(player.x,player.y-38,18,0,7);ctx.fill();
   ctx.fillStyle="#fff";ctx.font="1000 30px Arial";ctx.textAlign="center";ctx.fillText("💗",player.x,player.y-58)}
- ctx.fillStyle="#e6517a";ctx.beginPath();const my=player.y-148+Math.sin(t*5)*5; /* v1.0 marker clear of name label/head */
+ ctx.fillStyle="#e6517a";ctx.beginPath();const my=player.y-132+Math.sin(t*5)*5; /* v1.0 marker clear of name label/head */
  ctx.moveTo(player.x-13,my);ctx.lineTo(player.x+13,my);ctx.lineTo(player.x,my+18);ctx.closePath();ctx.fill();
  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();
  /* quest marker over giver */
@@ -1482,10 +1606,7 @@ function toggleMusic(){ensureAudio();musicOn=!musicOn;
   play();musicTimer=setInterval(play,620)}
  toast(musicOn?"🎵 מוזיקה רגועה פועלת":"🔇 המוזיקה כבויה")}
 function rain(){const r=document.getElementById("rain");r.innerHTML="";for(let i=0;i<42;i++){const s=document.createElement("span");s.textContent=["💎","💗","⭐","🌸"][i%4];s.style.left=Math.random()*98+"%";s.style.fontSize=(22+Math.random()*26)+"px";s.style.animationDelay=(Math.random()*.7)+"s";r.appendChild(s)}setTimeout(()=>r.innerHTML="",3600)}
-function pick(w){S.who=w;save();player.girl=w==="girl";player.shirt=w==="girl"?"#e6517a":"#0ea5e9";player.hair="#6b3f1d";player.hairStyle=w==="girl"?"ponytail":"spiky";player.dress=false;
- document.getElementById("pickBoy").classList.toggle("sel",w==="boy");
- document.getElementById("pickGirl").classList.toggle("sel",w==="girl");
- if(typeof drawHero==="function")drawHero()}
+function pick(w){S.char=w==="girl"?4:0;save();applyCharacter()}
 function startGame(skipQuest){
  started=true;closePanels();clearInput();
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -1507,12 +1628,13 @@ function drawHero(){
  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=4;ctx.beginPath();ctx.arc(180,118,150,0,7);ctx.stroke();
  for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.4;
   detailedFlower(180+Math.cos(a)*146,118+Math.sin(a)*104,["#f472b6","#fbbf24","#c084fc","#fb7185"][i%4],1.5,i)}
- ctx.save();ctx.translate(180,224);ctx.scale(2.04,2.04); /* homepage showcase hero; in-game characters are half-size */
- drawChar(Object.assign({},player,{x:0,y:0,dir:1,moving:false,vx:0,vy:0,wave:true,noLabel:true,say:"",sayT:0,jumpT:0,phase:1.2}),1.6);
- ctx.restore();
+ if(atlasReady){const r=spriteRect("char"+(S.char||0)+"_cheer1"),w=150,hh=w*r[3]/r[2];
+  ctx.drawImage(atlasImg,r[0],r[1],r[2],r[3],180-w/2,228-hh,w,hh)}
+ else{ctx.save();ctx.translate(180,224);ctx.scale(2.04,2.04);
+  drawCharProcedural(Object.assign({},player,{x:0,y:0,dir:1,moving:false,vx:0,vy:0,wave:true,noLabel:true,say:"",sayT:0,jumpT:0,phase:1.2}),1.6);ctx.restore()}
  ctx=mainCtx;
 }
-pick(S.who);refresh();drawHero();
+if(S.char===undefined||S.char===null)S.char=S.who==="girl"?4:0;applyCharacter();refresh();drawHero();
 </script>
 </body>
 </html>
