@@ -1,10 +1,10 @@
 const fs=require("fs"),assert=require("assert");
 const h=fs.readFileSync(__dirname+"/index.html","utf8");
-["כל מעשה טוב משנה עולם 💛 v7.0","THREE.WebGLRenderer","CapsuleGeometry","castShadow","rainbow","castle","fountain","Kindness Market","Kindness Bus","אוטובוס החסד","ללוות סבתא במעבר החציה","Help Grandma cross","city-kindness-lang","city-kindness-char","joyVec","pointerup","camYaw","MISSIONS","CHARS","makeKid","labelSprite","doHelp","diamonds","age"].forEach(s=>assert(h.includes(s),"missing "+s));
+["כל מעשה טוב משנה עולם 💛 v7.2","THREE.WebGLRenderer","CapsuleGeometry","castShadow","rainbow","castle","fountain","Kindness Market","Kindness Bus","אוטובוס החסד","ללוות סבתא במעבר החציה","Help Grandma cross","city-kindness-lang","city-kindness-char","joyVec","pointerup","camYaw","MISSIONS","CHARS","makeKid","labelSprite","doHelp","diamonds","age"].forEach(s=>assert(h.includes(s),"missing "+s));
 ["כיפה","תפילין","מגן דוד","חרב","נשק"].forEach(s=>assert(!h.includes(s),"forbidden "+s));
 assert(fs.existsSync(__dirname+"/index-2d.html"),"2d fallback missing");
 assert(fs.existsSync(__dirname+"/assets/city-atlas.webp"),"atlas missing");
-["startLang","toggleLang","body.start-open .hud","class=\"start-open\"","addCollider","colliders","WORLD_BOUND","lostpointercapture","targetAge","markerCone","TubeGeometry","plazaTexture","__drops","setCharMode","camBlockedAt","PLAYER_BOUND=57.4","camera.position.set(0,10.6,31.5)"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
+["startLang","openLangPanel","body.start-open .hud","class=\"start-open\"","addCollider","colliders","WORLD_BOUND","lostpointercapture","targetAge","markerCone","TubeGeometry","plazaTexture","__drops","setCharMode","camBlockedAt","PLAYER_BOUND=57.4","camera.position.set(0,10.6,31.5)"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 ["boy1","girl1","grandma","mskirt","meye","chips","balloons","birds","sparkles","bench","planter","backdrop-filter","cheerT","__cheer"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 console.log("city-of-kindness v5.1 tests OK");
 ["#top button,#top .pill{pointer-events:auto","clearMovement","stopPropagation","joyUpdate","translate(-50%,-50%)","registerFader","setFaderOpacity","faders","PLAYER_BOUND","hitBound","edge:","s.scale.set(1.15,1.15,1)","depthTest:true","sm.position.set(0,5.28,4.46)","bg:'#fb8c00'","playerLabel.visible","horiz<8.5","camDist=innerWidth<innerHeight?19.5:15"].forEach(x=>assert(h.includes(x),"missing v4.5 fix "+x));
@@ -20,7 +20,7 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 // v4.5: spawn deck, camera zoom, occlusion fade, HUD/label/sign clipping, seam, edge marker
 ["spawnPromenade","0xffe3ae","plazaRim","roadLevel","CircleGeometry(265,64)","edgeMarker","edgeDist","edgeArrow",
 "labelOpacity","applyLabel","polygonOffsetFactor:-2","camera.fov=innerWidth<innerHeight?70:58",
-"camBlockedAt","1-Math.exp(-dt*6.5)","dt*60","__cityDebug","version:'7.0'",
+"camBlockedAt","1-Math.exp(-dt*6.5)","dt*60","__cityDebug","version:'7.2'",
 "white-space:normal;text-align:center","flex-wrap:nowrap","max-height:38dvh","clamp(camPitch+dy*.0035,.22,.52)"]
 .forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 assert(!h.includes("0x54687c"),"grey road deck colour must be gone");
@@ -35,7 +35,7 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 "top:calc(96px","camDist=innerWidth<innerHeight?19.5:15","camera.fov=innerWidth<innerHeight?70:58",
 "Math.sin(camYaw)*2.6","promenadeTexture","flower beds","welcomeSign","Welcome to the City of Kindness",
 "ברוכים הבאים לעיר החסד","pendingSigns","wallTexture","stone plinth","corner trim","eaves trim",
-"screenBlock","playerNDC","occDist<camHeadDist-.3","f.r+3.2","goal=blocking?0:1","version:'7.0'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
+"screenBlock","playerNDC","occDist<camHeadDist-.3","f.r+3.2","goal=blocking?0:1","version:'7.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
 .forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 assert(!h.includes("#logo{max-width:31vw}"),"HUD title must not truncate in portrait");
 assert(!h.includes("camDist=innerWidth<innerHeight?15:13"),"portrait camera must be wider");
@@ -50,7 +50,7 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 "addBoxCollider","addBoxCollider(bx,hz,1.75,1.85,0,1.5)","addBoxCollider(x,z,1.25,.55,rot,1.5,g)",
 "bench(-10.5,30,.25)","addCollider(p[0],p[1],1.7,3.2)","addCollider(x,z,.88,1.5,g)",
 "surfaceHeightAt","characterBaseY","playerBaseY","n.g.position.y=n.baseY",
-"g.userData.baseY=38+(i%3)*5","b.position.y=b.userData.baseY","version:'7.0'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
+"g.userData.baseY=38+(i%3)*5","b.position.y=b.userData.baseY","version:'7.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
 .forEach(x=>assert(h.includes(x),"missing v4.6 "+x));
 assert(!h.includes("welcomeSign.position.set(0,6.25"),"gate sign must clear fountain cone");
 assert(!h.includes("bench(0,31,0)"),"bench must not sit inside spawn camera");
@@ -68,7 +68,7 @@ console.log("city-of-kindness v4.6 defect-fix tests OK");
 "occTargets","_right","addScaledVector(_right,.62)",
 "occDist<camHeadDist+f.r+3","dist-.35","goal=blocking?0:1",
 "Math.min(f.opacity,.04)","dt*60",
-'x:4.2,z:6.8,d:5',"version:'7.0'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
+'x:4.2,z:6.8,d:5',"version:'7.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
 .forEach(x=>assert(h.includes(x),"missing v4.9 "+x));
 assert(!h.includes("19.5))"),"promenade bunting/poles must not sit between camera and player");
 assert(!h.includes("for(let s=0;s<4;s++)"),"south plaza bunting chord must be skipped");
@@ -91,7 +91,7 @@ console.log("city-of-kindness v4.9 defect-fix tests OK");
 "HELP_RANGE=3.8","missionDistance","formatDistance","d.toFixed(1)","missionTarget",
 "let escort=null","startEscort","updateEscort","phase:'greet'","escort.phase='walk'","escort.phase='thanks'",
 "path:[[gn.x,gn.z],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]]","zebra crossing",
-"completeMission(m)","version:'7.0'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"].forEach(x=>assert(h.includes(x),"missing v4.9 "+x));
+"completeMission(m)","version:'7.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"].forEach(x=>assert(h.includes(x),"missing v4.9 "+x));
 assert(!h.includes("goal=blocking?.03:1"),"faded occluder must fully hide, no ghost cone");
 assert(!h.includes("marker.position.set(m.x,4.7"),"! must clear the nameplate");
 assert(!h.includes("if(d>4){toast(T[lang].far)"),"help range must use accurate HELP_RANGE");
@@ -108,9 +108,9 @@ console.log("city-of-kindness v4.9 defect-fix tests OK");
 // bilingual text, timed feasibility and gentle-retry rules.
 {
   // v7.0 fuller bodies + entrance phrase removed
- assert(h.includes("fullX=cfg.full||(1.12+(nameSeed%4)*.02)"),"fullness 1.12-1.18");
+ assert(h.includes("fullX=cfg.full||(1.22+(nameSeed%4)*.02)"),"fullness 1.22-1.28");
  assert(h.includes("model.scale.set(k*widthX,k,k*fullZ)"),"x/z fuller, height same");
- assert(h.includes("propScale=k*1.07"),"accessories fit fuller body");
+ assert(h.includes("propScale=k*1.13"),"accessories fit fuller body");
  assert(!h.includes("גרפיקה בינלאומית")&&!h.includes("International 3D graphics"),"entrance graphics phrase deleted");
  assert(h.includes('sub:"עולם פתוח של מעשים טובים 💛"'),"hebrew subtitle clean");
  const vm=require("vm");
@@ -221,7 +221,7 @@ console.log("city-of-kindness v4.9 live-defect-fix tests OK");
  "crossing","crossText","crossFill","updateCrossingBanner","escortProgress",
  "lookBoth","onRoad","safeSide","zebraStripes","escort.onRoad","escort.safeSide",
  "for(let hz=11.9;hz<=29.5;hz+=3.4)","x:-13.5,z:12.5",
- "points:[[3.8,16],[-3.8,20],[4.2,28.5]]","version:'7.0'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
+ "points:[[3.8,16],[-3.8,20],[4.2,28.5]]","version:'7.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
 .forEach(x=>assert(h.includes(x),"missing v5.1 "+x));
 assert(!h.includes('follow:"עקבו אחרי הניצוצות ✨",choose:'),"duplicate choose key must not overwrite hero-choice text");
 assert(!h.includes("targetAge>14"),"tap-to-move must pathfind/replan, not silently time out stuck");
@@ -230,9 +230,9 @@ assert(!h.includes("points:[[6,16],[-6,20],[10,24]]"),"flowers must not sit insi
 assert(!h.includes("clamp(camPitch+dy*.0035,.28,.60)"),"camera pitch must keep sky in frame");
 { // Pathfinding simulation with the real findPath + approximated colliders
   // v7.0 fuller bodies + entrance phrase removed
- assert(h.includes("fullX=cfg.full||(1.12+(nameSeed%4)*.02)"),"fullness 1.12-1.18");
+ assert(h.includes("fullX=cfg.full||(1.22+(nameSeed%4)*.02)"),"fullness 1.22-1.28");
  assert(h.includes("model.scale.set(k*widthX,k,k*fullZ)"),"x/z fuller, height same");
- assert(h.includes("propScale=k*1.07"),"accessories fit fuller body");
+ assert(h.includes("propScale=k*1.13"),"accessories fit fuller body");
  assert(!h.includes("גרפיקה בינלאומית")&&!h.includes("International 3D graphics"),"entrance graphics phrase deleted");
  assert(h.includes('sub:"עולם פתוח של מעשים טובים 💛"'),"hebrew subtitle clean");
  const vm=require("vm");
@@ -303,7 +303,7 @@ console.log("city-of-kindness v5.1 live-defect-fix tests OK");
    assert(fs.existsSync(f),"animation clip missing "+c);
    assert(fs.readFileSync(f).toString("ascii",0,4)==="glTF","clip GLB valid "+c);}
  const server=fs.readFileSync(__dirname+"/server.js","utf8");
- assert(server.includes('version:"7.0"')&&server.includes("model/gltf-binary"),
+ assert(server.includes('version:"7.2"')&&server.includes("model/gltf-binary"),
    "server serves GLB + v6.0 healthz");
  const credits=fs.readFileSync(__dirname+"/assets/CREDITS.md","utf8");
  assert(credits.includes("Rocketbox")&&credits.includes("MIT"),
@@ -320,9 +320,9 @@ console.log("city-of-kindness v5.1 live-defect-fix tests OK");
 // inconsistency. v5.1 rounded characters + harder age missions preserved.
 {
   // v7.0 fuller bodies + entrance phrase removed
- assert(h.includes("fullX=cfg.full||(1.12+(nameSeed%4)*.02)"),"fullness 1.12-1.18");
+ assert(h.includes("fullX=cfg.full||(1.22+(nameSeed%4)*.02)"),"fullness 1.22-1.28");
  assert(h.includes("model.scale.set(k*widthX,k,k*fullZ)"),"x/z fuller, height same");
- assert(h.includes("propScale=k*1.07"),"accessories fit fuller body");
+ assert(h.includes("propScale=k*1.13"),"accessories fit fuller body");
  assert(!h.includes("גרפיקה בינלאומית")&&!h.includes("International 3D graphics"),"entrance graphics phrase deleted");
  assert(h.includes('sub:"עולם פתוח של מעשים טובים 💛"'),"hebrew subtitle clean");
  const vm=require("vm");
@@ -398,12 +398,12 @@ console.log("city-of-kindness v5.1 live-defect-fix tests OK");
    // gems: reconciled total, labelled reward, no double award
    "MISSIONS.slice(0,S.mission).reduce((sum,m)=>sum+missionReward(m),0)",
    "🎁 ${t.reward} <bdi>+${missionReward(m)}💎</bdi>","completingMission",
-   "יהלומים · ${T.he.total}: ${S.diamonds}",
+   "${T[lang].gems} · ${T[lang].total}: ${S.diamonds}",
    // visual-shaped colliders, no invisible giant circles
    "addBoxCollider(x,z,4.75,4.25,rot,10.5)","addCollider(x,z,.78*s,8.2*s)",
    "addBoxCollider(x,z,2.65,1.55,rot,4.4,g)",
    "addBoxCollider(x,z,bus?4.65:2.45,bus?1.65:1.25,rot",
-   "version:'7.0'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"].forEach(x=>assert(h.includes(x),"missing v5.2 "+x));
+   "version:'7.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"].forEach(x=>assert(h.includes(x),"missing v5.2 "+x));
   assert(!h.includes("addCollider(x,z,6.6,10.5)"),"house must not use invisible giant circle");
   assert(!h.includes("addCollider(x,z,2.7*s,8.2*s)"),"tree canopy must not block walking");
   assert(!h.includes("toast(T[lang].far+' · '"),"far Help must auto-walk, not contradict guidance");
@@ -427,10 +427,10 @@ console.log("city-of-kindness v5.1 live-defect-fix tests OK");
  "vel.length()*dt*1.6","camBlockedAt","blockH+1.1","surfaceHeightAt(camera.position.x,camera.position.z)+1.45",
  "PerspectiveCamera(55,1,.1,520)","repeat(4,minmax(0,1fr))","width:min(76px,100%)",
  "scale(.64)","max-height:720px",'dir="ltr">🎂 5→18',"unicode-bidi:plaintext",
- "יהלומים · ${T.he.total}","armSequence","seqShowUntil","seqOrder","hiddenOrder",
+ "${T[lang].gems} · ${T[lang].total}","armSequence","seqShowUntil","seqOrder","hiddenOrder",
  "__showSequence","memorize","opts.map(c=>","pw=Math.min(472","lab.position.y=cfg.height+.55",
  "playerLabel.position.y=playerHeightForAge(S.age)+.55","marker.position.set(q.x,5.45","opacity*=.28",
- "min=1.9","min=1.65","version:'7.0'"].forEach(x=>assert(h.includes(x),"missing v6.0 "+x));
+ "min=1.9","min=1.65","version:'7.2'"].forEach(x=>assert(h.includes(x),"missing v6.0 "+x));
 assert(!h.includes("st.sequence.join(' ')}<br>⭐"),"memory order must hide after memorizing");
 assert(!h.includes("let camT=1"),"old camera pull-in must be gone");
 assert(!h.includes("clamp(camPos.y,2.6,"),"camera must clear actual ground surface");
@@ -444,7 +444,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
 // mission box too big. NPCs must never be occlusion-faders, collect
 // markers must say WHAT to collect, quest card compact top-corner.
 {const fs=require("fs"),h=fs.readFileSync(__dirname+"/index.html","utf8");
- ["version:'7.0'","NPCs (Grandma!) are NEVER occlusion-faders",
+ ["version:'7.2'","NPCs (Grandma!) are NEVER occlusion-faders",
   "player.visible=true","n.g.visible=true","collectItemMeta","collectLabelSprite",
   "items:[[\"🍞\",\"לחם\",\"Bread\"]","לאסוף","collectWhat",
   "width:min(212px,54vw)","width:min(176px,50vw)","#quest.collapsed .qbody{display:none}",
@@ -468,7 +468,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
 // be visible: preload all models behind an opaque loading screen with
 // progress (HE/EN), Enter disabled until player+NPCs+previews ready.
 {const fs=require("fs"),h=fs.readFileSync(__dirname+"/index.html","utf8");
- ["version:'7.0'","NO fallback/placeholder character is EVER shown",
+ ["version:'7.2'","NO fallback/placeholder character is EVER shown",
   "MODEL_FILES","CLIP_FILES","preloadCharacters","updateLoadingUI",
   "loadBox","loadFill","loadPct","loadRetry","thumb-loading",
   "body.start-open #c{visibility:hidden}","SkeletonUtils.clone(template)",
@@ -488,9 +488,9 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
  assert(models===16&&clips===10,"preload covers 16 models + 10 clips: "+models+"/"+clips);
  // Whole module script must parse (a missing comma once broke startup).
  // v7.0 fuller bodies + entrance phrase removed
- assert(h.includes("fullX=cfg.full||(1.12+(nameSeed%4)*.02)"),"fullness 1.12-1.18");
+ assert(h.includes("fullX=cfg.full||(1.22+(nameSeed%4)*.02)"),"fullness 1.22-1.28");
  assert(h.includes("model.scale.set(k*widthX,k,k*fullZ)"),"x/z fuller, height same");
- assert(h.includes("propScale=k*1.07"),"accessories fit fuller body");
+ assert(h.includes("propScale=k*1.13"),"accessories fit fuller body");
  assert(!h.includes("גרפיקה בינלאומית")&&!h.includes("International 3D graphics"),"entrance graphics phrase deleted");
  assert(h.includes('sub:"עולם פתוח של מעשים טובים 💛"'),"hebrew subtitle clean");
  const vm=require("vm");
@@ -501,7 +501,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
 
 // v6.3 live defects: adult NPCs giant ~3x house floating (scale x6.6
 // from an unposed skinned Box3), camera inside NPC clothes, overlap.
-{["version:'7.0'","v6.3 ROOT-CAUSE FIX (giant floating adults)",
+{["version:'7.2'","v6.3 ROOT-CAUSE FIX (giant floating adults)",
  "u.mixer.update(0)","setFromObject(model,true)","u.measuredHeight=nativeH*k",
  "model.position.set(-cx*k*widthX,-rel.y*k,-cz*k*fullZ)",
  "camera vs characters: the camera must never sit inside an NPC",
@@ -518,7 +518,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
 // v6.4 user request: emphasize the good deed BIG and bold — after every
 // step and mission a large banner: יופי! עשית מעשה טוב 💛 + the specific
 // deed + diamonds, Hebrew/English, hearts/confetti, auto-fade, non-blocking.
-{["version:'7.0'","deedBanner","יופי! עשית מעשה טוב",
+{["version:'7.2'","deedBanner","יופי! עשית מעשה טוב",
  "Great! You did a good deed","עזרת לסבתא לחצות את הכביש בבטחה",
  "הבאת זר פרחים יפה לאמא","You helped Grandma cross the street safely",
  "const DEEDS=[","function showDeed(","showDeed(doneStep?",
@@ -536,7 +536,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
 // after missions, big bold with 💛, Hebrew+English, fade, non-blocking,
 // not too frequent.
 {const fs=require("fs"),h=fs.readFileSync(__dirname+"/index.html","utf8");
- ["version:'7.0'","const MOTTOES=[","mottoBanner","mottoText","showMotto",
+ ["version:'7.2'","const MOTTOES=[","mottoBanner","mottoText","showMotto",
   "mottoAfterMission","startEntranceMotto","updateEntranceMotto","brandLine",
   "כל מעשה טוב משנה עולם","גדלים עם לב גדול","עשה טוב, היה גיבור",
   "הלב שלך יכול לשנות הכל","מעשה קטן, אור גדול","בואו נעשה טוב ביחד",
@@ -557,9 +557,9 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
  assert(!h.includes("$('title').textContent=t.title"),
   "entrance title must not be set back to City of Kindness");
  // v7.0 fuller bodies + entrance phrase removed
- assert(h.includes("fullX=cfg.full||(1.12+(nameSeed%4)*.02)"),"fullness 1.12-1.18");
+ assert(h.includes("fullX=cfg.full||(1.22+(nameSeed%4)*.02)"),"fullness 1.22-1.28");
  assert(h.includes("model.scale.set(k*widthX,k,k*fullZ)"),"x/z fuller, height same");
- assert(h.includes("propScale=k*1.07"),"accessories fit fuller body");
+ assert(h.includes("propScale=k*1.13"),"accessories fit fuller body");
  assert(!h.includes("גרפיקה בינלאומית")&&!h.includes("International 3D graphics"),"entrance graphics phrase deleted");
  assert(h.includes('sub:"עולם פתוח של מעשים טובים 💛"'),"hebrew subtitle clean");
  const vm=require("vm");
@@ -572,7 +572,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
 // both banners (white text readable on bright sky), positioned below the
 // mission card, emoji rain smaller/fainter/behind the deed line.
 {const fs=require("fs"),h=fs.readFileSync(__dirname+"/index.html","utf8");
- ["version:'7.0'","positionBannerBelowQuest",
+ ["version:'7.2'","positionBannerBelowQuest",
   "background:linear-gradient(160deg,rgba(10,32,64,.88),rgba(18,64,102,.84))",
   "background:linear-gradient(160deg,rgba(10,32,64,.86),rgba(18,64,102,.82))",
   "backdrop-filter:blur(10px);border:3px solid rgba(255,213,79,.9)",
@@ -606,13 +606,12 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
 // auto-resumes/enters (iOS fallback). Everything else preserved.
 {const fs=require("fs"),h=fs.readFileSync(__dirname+"/index.html","utf8"),
  server=fs.readFileSync(__dirname+"/server.js","utf8");
- ["version:'7.0'","v7.0</title>","rel=\"manifest\" href=\"manifest.webmanifest\"",
+ ["version:'7.2'","v7.2</title>","rel=\"manifest\" href=\"manifest.webmanifest\"",
   "apple-touch-icon","theme-color","viewport-fit=cover",
   "rotateOverlay","rotateCard","rotatePhone","rotateTitle","rotateSub",
-  "rotateAlt","rotateTry","@keyframes rotatePhone","prefers-reduced-motion",
+  "rotateAlt","@keyframes rotatePhone","prefers-reduced-motion",
   "סובבו את הטלפון לרוחב","Turn your phone sideways",
   "המשחק עובד רק במסך רחב","plays in landscape only",
-  "נסו לעבור לרוחב","Try landscape",
   "let landscapeBlocked=false,pendingEnter=false,gameEntered=false,landscapeGateArmed=false",
   "landscapeGateArmed=true;pendingEnter=true",
   "function isPortraitViewport(){return innerHeight>innerWidth}",
@@ -622,7 +621,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
   "requestFullscreen({navigationUI:'hide'})","webkitRequestFullscreen",
   "screen.orientation.lock('landscape')",
   "pendingEnter=true","completeEnter()","async function enterGame()",
-  "$('enter').onclick=enterGame","$('rotateTry').onclick",
+  "$('enter').onclick=enterGame",
   "addEventListener('orientationchange'","addEventListener('fullscreenchange'",
   "visualViewport.addEventListener('resize',updateLandscapeGate)",
   "setInterval(()=>{if(landscapeGateArmed||pendingEnter)updateLandscapeGate()},500)",
@@ -646,13 +645,13 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
   assert(buf.slice(1,4).toString()==="PNG","icon is PNG: "+icon.src);
   const w=buf.readUInt32BE(16),hh=buf.readUInt32BE(20);
   assert(icon.sizes===w+"x"+hh,"icon size matches manifest: "+icon.src+" "+w+"x"+hh)}
- assert(server.includes('version:"7.0"')&&
+ assert(server.includes('version:"7.2"')&&
   server.includes('"/manifest.webmanifest"')&&
   server.includes('application/manifest+json')&&
   server.includes('"/icon-192.png"')&&server.includes('"/icon-512.png"'),
-  "server serves manifest + icons, healthz 7.0");
+  "server serves manifest + icons, healthz 7.2");
  const pkg=JSON.parse(fs.readFileSync(__dirname+"/package.json","utf8"));
- assert(pkg.version==="7.0.0","package version 7.0.0");
+ assert(pkg.version==="7.2.0","package version 7.2.0");
  // gate logic: portrait blocks only pending-enter / in-play on touch devices
  const gate=(touch,portrait,pending,inPlay)=>touch&&portrait&&(pending||inPlay);
  assert(gate(true,true,true,false)&&gate(true,true,false,true),
@@ -661,16 +660,16 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
   !gate(true,true,false,false),
   "landscape / desktop / character-select are not blocked");
  // v7.0 fuller bodies + entrance phrase removed
- assert(h.includes("fullX=cfg.full||(1.12+(nameSeed%4)*.02)"),"fullness 1.12-1.18");
+ assert(h.includes("fullX=cfg.full||(1.22+(nameSeed%4)*.02)"),"fullness 1.22-1.28");
  assert(h.includes("model.scale.set(k*widthX,k,k*fullZ)"),"x/z fuller, height same");
- assert(h.includes("propScale=k*1.07"),"accessories fit fuller body");
+ assert(h.includes("propScale=k*1.13"),"accessories fit fuller body");
  assert(!h.includes("גרפיקה בינלאומית")&&!h.includes("International 3D graphics"),"entrance graphics phrase deleted");
  assert(h.includes('sub:"עולם פתוח של מעשים טובים 💛"'),"hebrew subtitle clean");
  const vm=require("vm");
  const script=h.match(/<script type="module">([\s\S]*)<\/script>/)[1]
    .replace(/^import[^;]+;$/gm,"");
  new vm.Script(script);
- console.log("city-of-kindness v6.7 landscape-required tests OK (version 7.0)");}
+ console.log("city-of-kindness v6.7 landscape-required tests OK (version 7.1)");}
 
 // v6.8 user request: a mode to switch to other ages. Clear big selector
 // 5/7/9/11/13/15/18 in HUD (🎂 button) and on the start screen; switching
@@ -678,7 +677,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
 // confirm step (mission progress restarts at that age, diamonds kept).
 {const fs=require("fs"),h=fs.readFileSync(__dirname+"/index.html","utf8"),
  server=fs.readFileSync(__dirname+"/server.js","utf8");
- ["version:'7.0'","v7.0</title>","const AGES=[5,7,9,11,13,15,18]",
+ ["version:'7.2'","v7.2</title>","const AGES=[5,7,9,11,13,15,18]",
   "agePickLabel","startAges","agePanel","ageGrid","ageConfirm","ageYes","ageNo",
   "בחרו גיל — אפשר לעבור לגיל אחר","Choose an age — you can switch ages",
   "לאיזה גיל עוברים?","Which age shall we play?",
@@ -694,9 +693,9 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
   "screen.orientation.lock('landscape')","rotateOverlay",
   "NO fallback/placeholder character is EVER shown"]
  .forEach(x=>assert(h.includes(x),"missing v6.8 "+x));
- assert(server.includes('version:"7.0"'),"healthz 7.0");
+ assert(server.includes('version:"7.2"'),"healthz 7.2");
  const pkg=JSON.parse(fs.readFileSync(__dirname+"/package.json","utf8"));
- assert(pkg.version==="7.0.0","package version 7.0.0");
+ assert(pkg.version==="7.2.0","package version 7.2.0");
  // age -> first mission mapping against the real mission ages in the file
  const ages=[...h.matchAll(/\{age:(\d+),he:/g)].map(m=>+m[1]);
  assert(JSON.stringify(ages)==="[5,5,7,7,9,9,11,12,13,15,16,18]",
@@ -710,9 +709,9 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
  assert(S.diamonds===before&&S.mission===9&&S.step===0,
   "switch keeps diamonds, restarts progress at age 15 mission");
  // v7.0 fuller bodies + entrance phrase removed
- assert(h.includes("fullX=cfg.full||(1.12+(nameSeed%4)*.02)"),"fullness 1.12-1.18");
+ assert(h.includes("fullX=cfg.full||(1.22+(nameSeed%4)*.02)"),"fullness 1.22-1.28");
  assert(h.includes("model.scale.set(k*widthX,k,k*fullZ)"),"x/z fuller, height same");
- assert(h.includes("propScale=k*1.07"),"accessories fit fuller body");
+ assert(h.includes("propScale=k*1.13"),"accessories fit fuller body");
  assert(!h.includes("גרפיקה בינלאומית")&&!h.includes("International 3D graphics"),"entrance graphics phrase deleted");
  assert(h.includes('sub:"עולם פתוח של מעשים טובים 💛"'),"hebrew subtitle clean");
  const vm=require("vm");
@@ -727,7 +726,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
 // guidance, bigger rewards); gentle retry, no diamond loss, all ages.
 {const fs=require("fs"),h=fs.readFileSync(__dirname+"/index.html","utf8"),
  server=fs.readFileSync(__dirname+"/server.js","utf8");
- ["version:'7.0'","v7.0</title>","const DIFFICULTY={",
+ ["version:'7.2'","v7.2</title>","const DIFFICULTY={",
   "קל מאוד","Very easy","אתגר אלופים","Champion challenge",
   "function difficultyForAge(age)","function currentDifficulty()",
   "function difficultyLabel(age)","function missionReward(m)",
@@ -742,9 +741,9 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
   "screen.orientation.lock('landscape')","const AGES=[5,7,9,11,13,15,18]",
   "לא איבדתם יהלומים","no diamonds lost"]
  .forEach(x=>assert(h.includes(x),"missing v7.0 "+x));
- assert(server.includes('version:"7.0"'),"healthz 7.0");
+ assert(server.includes('version:"7.2"'),"healthz 7.2");
  const pkg=JSON.parse(fs.readFileSync(__dirname+"/package.json","utf8"));
- assert(pkg.version==="7.0.0","package version 7.0.0");
+ assert(pkg.version==="7.2.0","package version 7.2.0");
  // parse the real DIFFICULTY table and verify monotonic scaling
  const rows=[...h.matchAll(/^(\d+):\{stars:(\d+),he:"([^"]+)",en:"([^"]+)",time:([\d.]+),help:([\d.]+),collect:([\d.]+),reward:([\d.]+),guide:(\d+),mem:([\d.]+),hint:(\d)\}/gm)]
   .map(m=>({age:+m[1],stars:+m[2],he:m[3],en:m[4],time:+m[5],help:+m[6],
@@ -769,9 +768,9 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
  assert(Math.round(32*rows[6].reward)===51,"age18 reward 32->51 diamonds");
  assert(Math.round(5*rows[0].reward)===5,"age5 reward unchanged");
  // v7.0 fuller bodies + entrance phrase removed
- assert(h.includes("fullX=cfg.full||(1.12+(nameSeed%4)*.02)"),"fullness 1.12-1.18");
+ assert(h.includes("fullX=cfg.full||(1.22+(nameSeed%4)*.02)"),"fullness 1.22-1.28");
  assert(h.includes("model.scale.set(k*widthX,k,k*fullZ)"),"x/z fuller, height same");
- assert(h.includes("propScale=k*1.07"),"accessories fit fuller body");
+ assert(h.includes("propScale=k*1.13"),"accessories fit fuller body");
  assert(!h.includes("גרפיקה בינלאומית")&&!h.includes("International 3D graphics"),"entrance graphics phrase deleted");
  assert(h.includes('sub:"עולם פתוח של מעשים טובים 💛"'),"hebrew subtitle clean");
  const vm=require("vm");
@@ -779,3 +778,97 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
    .replace(/^import[^;]+;$/gm,"");
  new vm.Script(script);
  console.log("city-of-kindness v7.0 fuller-characters tests OK");}
+
+
+// v7.1: landscape truly required (no bypass button), characters
+// noticeably fuller x1.22-1.28, pink/red hair artifacts reduced.
+{const fs=require("fs"),h=fs.readFileSync(__dirname+"/index.html","utf8"),
+ server=fs.readFileSync(__dirname+"/server.js","utf8");
+ ["version:'7.2'","v7.2</title>","rotateOverlay","סובבו את הטלפון לרוחב",
+  "Turn your phone sideways","screen.orientation.lock('landscape')",
+  "fullX=cfg.full||(1.22+(nameSeed%4)*.02)",
+  "widthX=Math.max(1.22,Math.min(1.28,(cfg.width||1)*fullX))",
+  "fullZ=1+(widthX-1)*.88","model.scale.set(k*widthX,k,k*fullZ)",
+  "propScale=k*1.13","const DIFFICULTY={","const AGES=[5,7,9,11,13,15,18]",
+  "if(h<.16&&r>=g&&g>=b&&!(df/mx>=.72&&mx>.55))continue;",
+  "o.material.name.includes('opacity')","0xe9eef2"]
+ .forEach(x=>assert(h.includes(x),"missing v7.1 "+x));
+ // no bypass: overlay markup contains no button at all, and no
+ // continue-anyway / try-landscape control exists anywhere in UI code
+ const overlay=h.match(/<div id="rotateOverlay"[\s\S]*?<\/div><\/div>/)[0];
+ assert(!overlay.includes("<button"),"rotate overlay must have NO button");
+ assert(!h.includes("rotateTry"),"rotateTry control removed");
+ assert(!h.includes("נסו לעבור לרוחב")&&!h.includes("Try landscape"),
+  "no try/bypass landscape button text");
+ // every selectable character lands in x1.22-1.28 after cfg.width
+ const chars=[...h.matchAll(/\{name:"([^"]+)",en:"[^"]+"[^\n]*?model:"[^"]+"(?:,hue:-?\d+)?(?:,width:([\d.]+))?/g)];
+ assert(chars.length===8,"8 selectable chars parsed, got "+chars.length);
+ chars.forEach(m=>{const seed=[...m[1]].reduce((a,c)=>a+c.charCodeAt(0),0);
+  const fullX=1.22+(seed%4)*.02;
+  const widthX=Math.max(1.22,Math.min(1.28,(m[2]?+m[2]:1)*fullX));
+  assert(widthX>=1.22&&widthX<=1.28,m[1]+" widthX "+widthX+" in 1.22-1.28")});
+ assert(server.includes('version:"7.2"'),"healthz 7.2");
+ const pkg=JSON.parse(fs.readFileSync(__dirname+"/package.json","utf8"));
+ assert(pkg.version==="7.2.0","package version 7.2.0");
+ const vm=require("vm");
+ const script=h.match(/<script type="module">([\s\S]*)<\/script>/)[1]
+   .replace(/^import[^;]+;$/gm,"");
+ new vm.Script(script);
+ console.log("city-of-kindness v7.1 landscape-no-bypass/fuller/hair tests OK");}
+
+
+// v7.2: French + Spanish full languages — 4-language picker
+// (עברית/English/Français/Español), saved, LTR; every UI key and
+// every English data string (missions/steps/choices/items/deeds/
+// mottoes/difficulty/names/signs) translated to fr+es.
+{const fs=require("fs"),h=fs.readFileSync(__dirname+"/index.html","utf8"),
+ server=fs.readFileSync(__dirname+"/server.js","utf8");
+ ["version:'7.2'","v7.2</title>","const LANGS=['he','en','fr','es']",
+  "Français","Español","Ville de la Bonté","Ciudad de la Bondad",
+  "Bravo ! Tu as fait une bonne action","¡Bravo! Hiciste una buena acción",
+  "Chaque bonne action change le monde","Cada buena acción cambia el mundo",
+  "Tourne ton téléphone à l'horizontale","Gira tu teléfono a horizontal",
+  "Défi des champions","Desafío de campeones","langPanel","openLangPanel",
+  "function setLang(l)","localStorage.setItem('city-kindness-lang',lang)",
+  "עברית · English · Français · Español"]
+ .forEach(x=>assert(h.includes(x),"missing v7.2 "+x));
+ // T dictionary: identical key sets in all 4 languages
+ let s=h.slice(h.indexOf("const T={"),h.indexOf("// v7.2: French"));
+ s=s.replace("const T=","").trim().replace(/;$/,"");
+ const T=eval("("+s+")");
+ const base=Object.keys(T.en).sort();
+ assert(base.length>=70,"T.en keys "+base.length);
+ for(const l of ["he","fr","es"]){
+  assert(JSON.stringify(Object.keys(T[l]).sort())===JSON.stringify(base),
+   "T."+l+" key parity with en");
+  for(const k of base)assert(typeof T[l][k]==="string"&&T[l][k].length>0,
+   "T."+l+"."+k+" non-empty");}
+ // TR coverage: every en: data string + npc/sign/item English has fr+es
+ const TR=JSON.parse(h.match(/const TR=(\{.*?\});\nconst LANGS/s)[1]);
+ const ens=new Set([...h.matchAll(/\ben:"([^"]+)"/g)].map(m=>m[1]));
+ const npc=h.match(/const NPCDEF=\[(.*?)\];/)[1];
+ [...npc.matchAll(/\["[^"]+","([^"]+)"/g)].forEach(m=>ens.add(m[1]));
+ [...h.matchAll(/house\([^)]*?"[^"]+","([^"]+)"/g)].forEach(m=>ens.add(m[1]));
+ [...h.matchAll(/signTexture\('[^']+','([^']+)'/g)].forEach(m=>ens.add(m[1]));
+ [...h.matchAll(/signTexture\("[^"]+","([^"]+)"/g)].forEach(m=>ens.add(m[1]));
+ [...h.matchAll(/\["[^"]+","[^"]+","([^"]+)"\]/g)].forEach(m=>ens.add(m[1]));
+ const missing=[...ens].filter(e=>!TR[e]);
+ assert(missing.length===0,"TR missing fr/es for: "+missing.join(" | "));
+ for(const [en,t] of Object.entries(TR))
+  assert(Array.isArray(t)&&t.length===2&&t[0]&&t[1],"TR pair for "+en);
+ assert(Object.keys(TR).length>=140,"TR entries "+Object.keys(TR).length);
+ // picker markup: 4 big buttons, current marked, no old toggle
+ for(const l of ["he","en","fr","es"])
+  assert(h.includes('data-lang="'+l+'"'),"picker button "+l);
+ assert(!h.includes("toggleLang"),"old he/en toggle removed");
+ assert(h.includes("document.documentElement.dir=lang==='he'?'rtl':'ltr'"),
+  "fr/es LTR, he RTL");
+ assert(server.includes('version:"7.2"'),"healthz 7.2");
+ const pkg=JSON.parse(fs.readFileSync(__dirname+"/package.json","utf8"));
+ assert(pkg.version==="7.2.0","package version 7.2.0");
+ const vm=require("vm");
+ const script=h.match(/<script type="module">([\s\S]*)<\/script>/)[1]
+   .replace(/^import[^;]+;$/gm,"");
+ new vm.Script(script);
+ console.log("city-of-kindness v7.2 french-spanish tests OK ("+
+  Object.keys(TR).length+" data strings x fr/es, "+base.length+" UI keys x4)");}

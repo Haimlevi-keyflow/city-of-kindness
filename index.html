@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
-<title>כל מעשה טוב משנה עולם 💛 v7.0</title>
+<title>כל מעשה טוב משנה עולם 💛 v7.2</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -138,7 +138,6 @@ h1{margin:2px 0 0;font-size:clamp(38px,6.5vw,56px);font-weight:950;letter-spacin
 #rotateTitle{margin:0;font-size:clamp(38px,10vw,58px);font-weight:1000;line-height:1.12;color:#fff;text-shadow:0 3px 0 rgba(4,20,44,.65),0 8px 26px rgba(0,0,0,.4)}
 #rotateSub{margin:14px 0 0;font-size:clamp(20px,5.4vw,27px);font-weight:900;line-height:1.35;color:#ffe9a8}
 #rotateAlt{margin:10px 0 0;font-size:clamp(16px,4.4vw,20px);font-weight:800;line-height:1.35;color:rgba(255,255,255,.88)}
-#rotateTry{margin-top:22px;background:linear-gradient(145deg,#ffd54f,#ffb300);color:#0d2a52;border:3px solid #fff3cf;border-radius:999px;padding:15px 30px;font-size:clamp(19px,5vw,24px);font-weight:1000;box-shadow:0 18px 42px rgba(255,179,0,.4)}
 @media(prefers-reduced-motion:reduce){.rotatePhone{animation:none;transform:rotate(-90deg)}}
 
 /* v6.8: age-switch mode — big simple age selector in HUD + start.
@@ -167,6 +166,12 @@ h1{margin:2px 0 0;font-size:clamp(38px,6.5vw,56px);font-weight:950;letter-spacin
 #ageClose{margin-top:12px;background:transparent;color:#456;box-shadow:none;border-color:rgba(13,42,82,.25)}
 @media(max-height:720px){#agePickLabel{margin-top:4px;font-size:15px}.ageRow{margin:4px auto 0}.ageRow button{min-width:50px;min-height:42px;font-size:18px;padding:5px 7px}}
 @media(max-width:560px){.ageRow button{min-width:48px;min-height:48px;font-size:18px;padding:6px 7px}.ageGrid button{min-width:58px;min-height:58px;font-size:23px}}
+#langPanel{position:fixed;inset:0;z-index:58;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(6,24,48,.62);backdrop-filter:blur(6px)}
+#langPanel.show{display:flex}
+.langCard{width:min(94vw,520px);background:linear-gradient(170deg,rgba(255,255,255,.98),rgba(232,244,255,.95));border:3px solid rgba(255,213,79,.95);border-radius:34px;padding:22px;text-align:center;box-shadow:0 34px 90px rgba(2,14,34,.6)}
+.langGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.langGrid button{min-height:64px;font-size:24px;font-weight:1000;border-radius:20px;background:linear-gradient(160deg,#fff,#eaf4ff);color:#0d2a52;border:3px solid rgba(13,42,82,.18)}
+.langGrid button.current{background:linear-gradient(145deg,#ffd54f,#ffb300);border-color:#fff3cf}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 </head><body class="start-open"><canvas id="c"></canvas>
@@ -174,10 +179,11 @@ h1{margin:2px 0 0;font-size:clamp(38px,6.5vw,56px);font-weight:950;letter-spacin
 <div class="hud" id="quest"></div><div class="hud" id="arrow"><span id="arrowGlyph">⬆</span></div><div class="hud" id="edgeMarker"><span id="edgeArrow">➤</span><b id="edgeIcon">!</b><span id="edgeDist"></span></div><div class="hud" id="toast"></div><div id="deedBanner" role="status" aria-live="polite"><div class="confetti"></div><div class="deedTitle"></div><div class="deedWhat"></div><div class="deedGems"></div></div><div id="mottoBanner" role="status" aria-live="polite"><span class="mottoHeart">💛</span><div class="mottoText"></div></div>
 <div class="hud" id="joy"><div id="stick"></div></div><button class="hud" id="act">💛 עזרה</button>
 <div id="start"><div class="card"><button id="startLang">🌐 English</button><div style="font-size:34px">🌈🏡💛</div><h1 id="title">כל מעשה טוב משנה עולם</h1><div class="brandLine" id="brandLine">עיר החסד</div>
-<div class="sub" id="subtitle"></div><div class="chips"><span>✨ 3D</span><span>💛 Kindness</span><span>🌍 עברית · English</span><span dir="ltr">🎂 5→18</span></div><div id="agePickLabel"></div><div class="ageRow" id="startAges" role="group" aria-label="Age"></div><div id="choose" style="font-weight:900"></div><div id="chars"></div>
+<div class="sub" id="subtitle"></div><div class="chips"><span>✨ 3D</span><span>💛 Kindness</span><span>🌍 עברית · English · Français · Español</span><span dir="ltr">🎂 5→18</span></div><div id="agePickLabel"></div><div class="ageRow" id="startAges" role="group" aria-label="Age"></div><div id="choose" style="font-weight:900"></div><div id="chars"></div>
 <div id="loadBox" role="status" aria-live="polite"><div id="loadTitle"></div><div id="loadSub"></div><div id="loadBar"><div id="loadFill"></div></div><div id="loadPct" dir="ltr">0%</div><button id="loadRetry"></button></div>
 <button id="enter" disabled></button><br><button id="resetStart"></button><div id="hint" style="margin-top:12px;color:#456;font-weight:700"></div><div id="credits" style="margin-top:8px;color:#789;font-size:12px;font-weight:700">דמויות ריאליסטיות: Microsoft Rocketbox · MIT</div></div></div>
-<div id="rotateOverlay" role="dialog" aria-modal="true" aria-labelledby="rotateTitle" aria-describedby="rotateSub"><div class="rotateCard"><div class="rotatePhone" aria-hidden="true"><span>💛</span></div><h2 id="rotateTitle">סובבו את הטלפון לרוחב</h2><p id="rotateSub">כדי לשחק בעיר החסד, המשחק עובד רק במסך רחב 💛</p><p id="rotateAlt" dir="ltr">Turn your phone sideways</p><button id="rotateTry" type="button">📱 נסו לעבור לרוחב</button></div></div>
+<div id="rotateOverlay" role="dialog" aria-modal="true" aria-labelledby="rotateTitle" aria-describedby="rotateSub"><div class="rotateCard"><div class="rotatePhone" aria-hidden="true"><span>💛</span></div><h2 id="rotateTitle">סובבו את הטלפון לרוחב</h2><p id="rotateSub">כדי לשחק בעיר החסד, המשחק עובד רק במסך רחב 💛</p><p id="rotateAlt" dir="ltr">Turn your phone sideways</p></div></div>
+<div id="langPanel" role="dialog" aria-modal="true" aria-label="Language"><div class="langCard"><div style="font-size:40px">🌐</div><div class="langGrid"><button type="button" data-lang="he">עברית</button><button type="button" data-lang="en">English</button><button type="button" data-lang="fr">Français</button><button type="button" data-lang="es">Español</button></div></div></div>
 <div id="agePanel" role="dialog" aria-modal="true" aria-labelledby="ageTitle"><div class="ageCard"><h2 id="ageTitle"></h2><p id="ageSub"></p><div class="ageGrid" id="ageGrid" role="group" aria-label="Age"></div><div id="ageConfirm"><div id="ageConfirmText"></div><div class="ageConfirmBtns"><button id="ageYes" type="button"></button><button id="ageNo" type="button"></button></div></div><button id="ageClose" type="button"></button></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -284,7 +290,7 @@ const DIFFICULTY={
 18:{stars:7,he:"אתגר אלופים",en:"Champion challenge",time:.75,help:.85,collect:1,reward:1.6,guide:5,mem:.55,hint:0}};
 function difficultyForAge(age){let b=5;for(const a of [5,7,9,11,13,15,18])if(age>=a)b=a;return DIFFICULTY[b]}
 function currentDifficulty(){return difficultyForAge(MISSIONS[S.mission]?MISSIONS[S.mission].age:S.age)}
-function difficultyLabel(age){const d=difficultyForAge(age);return '⭐'.repeat(d.stars)+' '+(lang==='he'?d.he:d.en)}
+function difficultyLabel(age){const d=difficultyForAge(age);return '⭐'.repeat(d.stars)+' '+pick(d)}
 function missionReward(m){return Math.round(m.d*difficultyForAge(m.age).reward)}
 function stepTime(st){return st&&st.time?Math.round(st.time*currentDifficulty().time):null}
 function collectNeed(st){if(!st||!st.points)return 0;
@@ -292,18 +298,44 @@ function collectNeed(st){if(!st||!st.points)return 0;
 function helpRange(){return 3.8*currentDifficulty().help}
 function pointRadius(st){return (st.type==='collect'?2.4:3)*currentDifficulty().help}
 let lang=localStorage.getItem('city-kindness-lang')||'he';
+if(!['he','en','fr','es'].includes(lang))lang='he';
 let sel=+localStorage.getItem('city-kindness-char')||0;
 let S=JSON.parse(localStorage.getItem('city-kindness-v4')||'{"diamonds":0,"age":5,"mission":0,"step":0,"gotList":[],"seq":0}');
 S.mission=Math.min(Math.max(0,S.mission|0),MISSIONS.length);S.step=Math.max(0,S.step|0);S.gotList=Array.isArray(S.gotList)?S.gotList:[];S.seq=Math.max(0,S.seq|0);if(MISSIONS[S.mission]){S.age=MISSIONS[S.mission].age;if(S.step>=MISSIONS[S.mission].steps.length)S.step=0}
 S.diamonds=S.preserveDiamonds?Math.max(0,S.diamonds|0):MISSIONS.slice(0,S.mission).reduce((sum,m)=>sum+missionReward(m),0); // gem total reconciled with completed missions (kept as-is after an age switch)
-const T={he:{title:"עיר החסד",sub:"עולם פתוח של מעשים טובים 💛",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה · 🎥 לאיפוס מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛",step:"שלב",ageMission:"משימה לגיל",collected:"נאספו",tryAgain:"לא נורא, נסו שוב — לא איבדתם יהלומים 💛",stepDone:"מעולה! לשלב הבא ⭐",timeUp:"הזמן נגמר, מתחילים את השלב מחדש בלי לאבד יהלומים 💛",follow:"עקבו אחרי הניצוצות ✨",answer:"בחרו תשובה 👇",sequence:"הסדר לזכור",helpGo:"💛 קדימה!",helpFollow:"✨ לניצוצות",helpChoose:"👇 בחרו",helpOrder:"📚 הסדר",helpCollect:"✨ אוספים!",helpRoute:"✨ לנקודה",reward:"פרס",total:"סך הכול",collecting:"אוספים עכשיו ✨",checkpoint:"הגעתם לנקודה ✨",lookBoth:"👀 מסתכלים לשני הצדדים…",onRoad:"🚶 על מעבר החציה — לאט ובטוח",safeSide:"✅ הגענו לצד הבטוח!",tapGo:"✨ הולכים לשם…",tapBlocked:"לא מצאתי דרך לשם — נסו מקום פתוח 💛",camReset:"🎥 מצלמה",reset:"🔄 התחילו מחדש",resetConfirm:"לחצו שוב על 🔄 לאישור איפוס ההתקדמות",resetDone:"התחלנו מחדש! המשימה הראשונה: ללוות את סבתא 💛",replay:"🔄 שחקו שוב מההתחלה",memorize:"זכרו את הסדר… 👀",hiddenOrder:"הסדר מוסתר — לחצו מהזיכרון 🧠",showAgain:"👀 הצג שוב",loading:"💛 מכינים את הדמויות האמיתיות…",loadingSub:"רגע אחד — הילדים, אמא, אבא וסבתא מתלבשים",loadingEnter:"⏳ מכינים את העיר…",loadReady:"✅ הדמויות מוכנות!",loadReadySub:"כולם כאן — אפשר להיכנס לעיר",loadError:"לא הצלחנו לטעון את הדמויות 💛",loadErrorSub:"בדקו את החיבור לאינטרנט ונסו שוב",retry:"🔄 נסו שוב",deedTitle:"יופי! עשית מעשה טוב",deedStep:"יופי! מעשה טוב בדרך",rotateTitle:"סובבו את הטלפון לרוחב",rotateSub:"כדי לשחק בעיר החסד, המשחק עובד רק במסך רחב 💛",rotateTry:"📱 נסו לעבור לרוחב",agePick:"🎂 בחרו גיל — אפשר לעבור לגיל אחר",ageTitle:"🎂 לאיזה גיל עוברים?",ageSub:"בחרו גיל והמשימות והדמות יתאימו לגיל הזה 💛",ageConfirm:"לעבור לגיל {age}?\nהמשימות יתחילו מהמשימה של גיל {age}: {mission}\nהיהלומים נשמרים 💎 {diamonds}",ageYes:"✅ כן, עוברים",ageNo:"ביטול",ageClose:"סגירה ✖",ageNow:"עכשיו",ageDone:"🎂 עברנו לגיל {age}! המשימה: {mission} 💛",ageAlready:"כבר נמצאים במשימה של גיל {age} 💛",ageBtn:"🎂 גיל {age} ▾",diffHint:"💡 רמז: חשבו מה הכי עוזר לכולם"},
-en:{title:"City of Kindness",sub:"An open world of good deeds 💛",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera · 🎥 resets camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛",step:"Step",ageMission:"Mission for age",collected:"Collected",tryAgain:"No worries, try again — no diamonds lost 💛",stepDone:"Great! Next step ⭐",timeUp:"Time is up — restart this step with no diamonds lost 💛",follow:"Follow the sparkles ✨",answer:"Choose an answer 👇",sequence:"Order to remember",helpGo:"💛 Go!",helpFollow:"✨ Sparkles",helpChoose:"👇 Choose",helpOrder:"📚 Order",helpCollect:"✨ Collect!",helpRoute:"✨ Checkpoint",reward:"Reward",total:"total",collecting:"Collecting now ✨",checkpoint:"At the checkpoint ✨",lookBoth:"👀 Look both ways…",onRoad:"🚶 On the crossing — slow and safe",safeSide:"✅ We reached the safe side!",tapGo:"✨ Walking there…",tapBlocked:"No path there — try an open spot 💛",camReset:"🎥 Camera",reset:"🔄 Start over",resetConfirm:"Tap 🔄 again to confirm resetting progress",resetDone:"Starting over! First mission: help Grandma 💛",replay:"🔄 Play again from the start",memorize:"Memorize the order… 👀",hiddenOrder:"Order hidden — tap from memory 🧠",showAgain:"👀 Show again",loading:"💛 Preparing the real characters…",loadingSub:"One moment — the kids, Mom, Dad and Grandma are getting ready",loadingEnter:"⏳ Preparing the city…",loadReady:"✅ Characters ready!",loadReadySub:"Everyone is here — you can enter the city",loadError:"We could not load the characters 💛",loadErrorSub:"Check your internet connection and try again",retry:"🔄 Try again",deedTitle:"Great! You did a good deed",deedStep:"Great! A good deed on the way",rotateTitle:"Turn your phone sideways",rotateSub:"City of Kindness plays in landscape only 💛",rotateTry:"📱 Try landscape",agePick:"🎂 Choose an age — you can switch ages",ageTitle:"🎂 Which age shall we play?",ageSub:"Pick an age and the missions and character will match it 💛",ageConfirm:"Switch to age {age}?\nMissions will start from the age {age} mission: {mission}\nYour diamonds stay 💎 {diamonds}",ageYes:"✅ Yes, switch",ageNo:"Cancel",ageClose:"Close ✖",ageNow:"now",ageDone:"🎂 Now age {age}! Mission: {mission} 💛",ageAlready:"You are already on the age {age} mission 💛",ageBtn:"🎂 Age {age} ▾",diffHint:"💡 Hint: think what helps everyone most"}};
+const T={he:{title:"עיר החסד",sub:"עולם פתוח של מעשים טובים 💛",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה · 🎥 לאיפוס מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛",step:"שלב",ageMission:"משימה לגיל",collected:"נאספו",tryAgain:"לא נורא, נסו שוב — לא איבדתם יהלומים 💛",stepDone:"מעולה! לשלב הבא ⭐",timeUp:"הזמן נגמר, מתחילים את השלב מחדש בלי לאבד יהלומים 💛",follow:"עקבו אחרי הניצוצות ✨",answer:"בחרו תשובה 👇",sequence:"הסדר לזכור",helpGo:"💛 קדימה!",helpFollow:"✨ לניצוצות",helpChoose:"👇 בחרו",helpOrder:"📚 הסדר",helpCollect:"✨ אוספים!",helpRoute:"✨ לנקודה",reward:"פרס",total:"סך הכול",collecting:"אוספים עכשיו ✨",checkpoint:"הגעתם לנקודה ✨",lookBoth:"👀 מסתכלים לשני הצדדים…",onRoad:"🚶 על מעבר החציה — לאט ובטוח",safeSide:"✅ הגענו לצד הבטוח!",tapGo:"✨ הולכים לשם…",tapBlocked:"לא מצאתי דרך לשם — נסו מקום פתוח 💛",camReset:"🎥 מצלמה",reset:"🔄 התחילו מחדש",resetConfirm:"לחצו שוב על 🔄 לאישור איפוס ההתקדמות",resetDone:"התחלנו מחדש! המשימה הראשונה: ללוות את סבתא 💛",replay:"🔄 שחקו שוב מההתחלה",memorize:"זכרו את הסדר… 👀",hiddenOrder:"הסדר מוסתר — לחצו מהזיכרון 🧠",showAgain:"👀 הצג שוב",loading:"💛 מכינים את הדמויות האמיתיות…",loadingSub:"רגע אחד — הילדים, אמא, אבא וסבתא מתלבשים",loadingEnter:"⏳ מכינים את העיר…",loadReady:"✅ הדמויות מוכנות!",loadReadySub:"כולם כאן — אפשר להיכנס לעיר",loadError:"לא הצלחנו לטעון את הדמויות 💛",loadErrorSub:"בדקו את החיבור לאינטרנט ונסו שוב",retry:"🔄 נסו שוב",deedTitle:"יופי! עשית מעשה טוב",deedStep:"יופי! מעשה טוב בדרך",rotateTitle:"סובבו את הטלפון לרוחב",rotateSub:"כדי לשחק בעיר החסד, המשחק עובד רק במסך רחב 💛",agePick:"🎂 בחרו גיל — אפשר לעבור לגיל אחר",ageTitle:"🎂 לאיזה גיל עוברים?",ageSub:"בחרו גיל והמשימות והדמות יתאימו לגיל הזה 💛",ageConfirm:"לעבור לגיל {age}?\nהמשימות יתחילו מהמשימה של גיל {age}: {mission}\nהיהלומים נשמרים 💎 {diamonds}",ageYes:"✅ כן, עוברים",ageNo:"ביטול",ageClose:"סגירה ✖",ageNow:"עכשיו",ageDone:"🎂 עברנו לגיל {age}! המשימה: {mission} 💛",ageAlready:"כבר נמצאים במשימה של גיל {age} 💛",ageBtn:"🎂 גיל {age} ▾",gems:"יהלומים",credits:"דמויות ריאליסטיות: Microsoft Rocketbox · MIT",diffHint:"💡 רמז: חשבו מה הכי עוזר לכולם"},
+en:{title:"City of Kindness",sub:"An open world of good deeds 💛",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera · 🎥 resets camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛",step:"Step",ageMission:"Mission for age",collected:"Collected",tryAgain:"No worries, try again — no diamonds lost 💛",stepDone:"Great! Next step ⭐",timeUp:"Time is up — restart this step with no diamonds lost 💛",follow:"Follow the sparkles ✨",answer:"Choose an answer 👇",sequence:"Order to remember",helpGo:"💛 Go!",helpFollow:"✨ Sparkles",helpChoose:"👇 Choose",helpOrder:"📚 Order",helpCollect:"✨ Collect!",helpRoute:"✨ Checkpoint",reward:"Reward",total:"total",collecting:"Collecting now ✨",checkpoint:"At the checkpoint ✨",lookBoth:"👀 Look both ways…",onRoad:"🚶 On the crossing — slow and safe",safeSide:"✅ We reached the safe side!",tapGo:"✨ Walking there…",tapBlocked:"No path there — try an open spot 💛",camReset:"🎥 Camera",reset:"🔄 Start over",resetConfirm:"Tap 🔄 again to confirm resetting progress",resetDone:"Starting over! First mission: help Grandma 💛",replay:"🔄 Play again from the start",memorize:"Memorize the order… 👀",hiddenOrder:"Order hidden — tap from memory 🧠",showAgain:"👀 Show again",loading:"💛 Preparing the real characters…",loadingSub:"One moment — the kids, Mom, Dad and Grandma are getting ready",loadingEnter:"⏳ Preparing the city…",loadReady:"✅ Characters ready!",loadReadySub:"Everyone is here — you can enter the city",loadError:"We could not load the characters 💛",loadErrorSub:"Check your internet connection and try again",retry:"🔄 Try again",deedTitle:"Great! You did a good deed",deedStep:"Great! A good deed on the way",rotateTitle:"Turn your phone sideways",rotateSub:"City of Kindness plays in landscape only 💛",agePick:"🎂 Choose an age — you can switch ages",ageTitle:"🎂 Which age shall we play?",ageSub:"Pick an age and the missions and character will match it 💛",ageConfirm:"Switch to age {age}?\nMissions will start from the age {age} mission: {mission}\nYour diamonds stay 💎 {diamonds}",ageYes:"✅ Yes, switch",ageNo:"Cancel",ageClose:"Close ✖",ageNow:"now",ageDone:"🎂 Now age {age}! Mission: {mission} 💛",ageAlready:"You are already on the age {age} mission 💛",ageBtn:"🎂 Age {age} ▾",gems:"diamonds",credits:"Realistic characters: Microsoft Rocketbox · MIT",diffHint:"💡 Hint: think what helps everyone most"},
+fr:{title:"Ville de la Bonté",sub:"Un monde ouvert de bonnes actions 💛",choose:"Choisis ton personnage",enter:"Entrer dans la ville ! ▶",hint:"WASD / flèches / joystick / touche un endroit · glisse pour tourner la caméra · 🎥 réinitialise la caméra",help:"💛 Aider",quest:"Mission de bonté",done:"Bravo ! Tu as gagné",far:"Va vers le personnage avec le !",all:"Toutes les missions sont terminées ! Champions de la bonté 🏆",edge:"C'est le bord de la ville 🌈",greet:"Bonjour Mamie ! Je vais marcher avec toi 💛",crossing:"On traverse ensemble en sécurité…",thanks:"Merci beaucoup, gentil enfant ! 💛",ready:"Tu peux aider maintenant 💛",step:"Étape",ageMission:"Mission pour l'âge",collected:"Ramassé",tryAgain:"Pas de souci, réessaie — aucun diamant perdu 💛",stepDone:"Super ! Étape suivante ⭐",timeUp:"Le temps est écoulé — recommence cette étape sans perdre de diamants 💛",follow:"Suis les étincelles ✨",answer:"Choisis une réponse 👇",sequence:"Ordre à retenir",helpGo:"💛 Allons-y !",helpFollow:"✨ Étincelles",helpChoose:"👇 Choisir",helpOrder:"📚 Ordre",helpCollect:"✨ Ramasser !",helpRoute:"✨ Point de passage",reward:"Récompense",total:"total",collecting:"Ramassage en cours ✨",checkpoint:"Au point de passage ✨",lookBoth:"👀 Regarde des deux côtés…",onRoad:"🚶 Sur le passage piéton — lentement et en sécurité",safeSide:"✅ Nous sommes arrivés de l'autre côté !",tapGo:"✨ On y va…",tapBlocked:"Pas de chemin par là — essaie un endroit dégagé 💛",camReset:"🎥 Caméra",reset:"🔄 Recommencer",resetConfirm:"Touche encore 🔄 pour confirmer la réinitialisation",resetDone:"On recommence ! Première mission : aider Mamie 💛",replay:"🔄 Rejouer depuis le début",memorize:"Retiens l'ordre… 👀",hiddenOrder:"Ordre caché — touche de mémoire 🧠",showAgain:"👀 Montrer encore",loading:"💛 Préparation des vrais personnages…",loadingSub:"Un instant — les enfants, Maman, Papa et Mamie se préparent",loadingEnter:"⏳ Préparation de la ville…",loadReady:"✅ Personnages prêts !",loadReadySub:"Tout le monde est là — tu peux entrer dans la ville",loadError:"Impossible de charger les personnages 💛",loadErrorSub:"Vérifie ta connexion internet et réessaie",retry:"🔄 Réessayer",deedTitle:"Bravo ! Tu as fait une bonne action",deedStep:"Bravo ! Une bonne action en route",rotateTitle:"Tourne ton téléphone à l'horizontale",rotateSub:"La Ville de la Bonté se joue uniquement en mode paysage 💛",agePick:"🎂 Choisis un âge — tu peux changer d'âge",ageTitle:"🎂 Quel âge allons-nous jouer ?",ageSub:"Choisis un âge et les missions et le personnage s'y adapteront 💛",ageConfirm:"Passer à l'âge {age} ?\nLes missions commenceront à la mission de {age} ans : {mission}\nTes diamants restent 💎 {diamonds}",ageYes:"✅ Oui, on y va",ageNo:"Annuler",ageClose:"Fermer ✖",ageNow:"maintenant",ageDone:"🎂 Maintenant {age} ans ! Mission : {mission} 💛",ageAlready:"Tu es déjà sur la mission de {age} ans 💛",ageBtn:"🎂 {age} ans ▾",gems:"diamants",credits:"Personnages réalistes : Microsoft Rocketbox · MIT",diffHint:"💡 Indice : pense à ce qui aide le plus tout le monde"},
+es:{title:"Ciudad de la Bondad",sub:"Un mundo abierto de buenas acciones 💛",choose:"Elige tu personaje",enter:"¡Entrar en la ciudad! ▶",hint:"WASD / flechas / joystick / toca un lugar · arrastra para girar la cámara · 🎥 reinicia la cámara",help:"💛 Ayudar",quest:"Misión de bondad",done:"¡Muy bien! Ganaste",far:"Ve al personaje con el !",all:"¡Todas las misiones completadas! Campeones de la bondad 🏆",edge:"Este es el borde de la ciudad 🌈",greet:"¡Hola, abuela! Caminaré contigo 💛",crossing:"Cruzando juntos con seguridad…",thanks:"¡Muchas gracias, niño/a bueno/a! 💛",ready:"Ya puedes ayudar 💛",step:"Paso",ageMission:"Misión para la edad",collected:"Recogido",tryAgain:"No pasa nada, inténtalo otra vez — sin perder diamantes 💛",stepDone:"¡Genial! Siguiente paso ⭐",timeUp:"Se acabó el tiempo — reinicia este paso sin perder diamantes 💛",follow:"Sigue los destellos ✨",answer:"Elige una respuesta 👇",sequence:"Orden para recordar",helpGo:"💛 ¡Vamos!",helpFollow:"✨ Destellos",helpChoose:"👇 Elegir",helpOrder:"📚 Orden",helpCollect:"✨ ¡Recoger!",helpRoute:"✨ Punto de control",reward:"Recompensa",total:"total",collecting:"Recogiendo ahora ✨",checkpoint:"En el punto de control ✨",lookBoth:"👀 Mira a ambos lados…",onRoad:"🚶 En el paso de peatones — despacio y con seguridad",safeSide:"✅ ¡Llegamos al otro lado!",tapGo:"✨ Caminando hacia allí…",tapBlocked:"No hay camino por ahí — prueba un lugar despejado 💛",camReset:"🎥 Cámara",reset:"🔄 Empezar de nuevo",resetConfirm:"Toca 🔄 otra vez para confirmar el reinicio",resetDone:"¡Empezamos de nuevo! Primera misión: ayudar a la abuela 💛",replay:"🔄 Jugar otra vez desde el principio",memorize:"Memoriza el orden… 👀",hiddenOrder:"Orden oculto — toca de memoria 🧠",showAgain:"👀 Mostrar otra vez",loading:"💛 Preparando los personajes reales…",loadingSub:"Un momento — los niños, mamá, papá y la abuela se están preparando",loadingEnter:"⏳ Preparando la ciudad…",loadReady:"✅ ¡Personajes listos!",loadReadySub:"Todos están aquí — ya puedes entrar en la ciudad",loadError:"No pudimos cargar los personajes 💛",loadErrorSub:"Revisa tu conexión a internet e inténtalo otra vez",retry:"🔄 Intentar otra vez",deedTitle:"¡Bravo! Hiciste una buena acción",deedStep:"¡Bravo! Una buena acción en camino",rotateTitle:"Gira tu teléfono a horizontal",rotateSub:"La Ciudad de la Bondad solo se juega en horizontal 💛",agePick:"🎂 Elige una edad — puedes cambiar de edad",ageTitle:"🎂 ¿Qué edad vamos a jugar?",ageSub:"Elige una edad y las misiones y el personaje se adaptarán 💛",ageConfirm:"¿Cambiar a la edad {age}?\nLas misiones empezarán en la misión de {age} años: {mission}\nTus diamantes se quedan 💎 {diamonds}",ageYes:"✅ Sí, cambiar",ageNo:"Cancelar",ageClose:"Cerrar ✖",ageNow:"ahora",ageDone:"🎂 ¡Ahora {age} años! Misión: {mission} 💛",ageAlready:"Ya estás en la misión de {age} años 💛",ageBtn:"🎂 {age} años ▾",gems:"diamantes",credits:"Personajes realistas: Microsoft Rocketbox · MIT",diffHint:"💡 Pista: piensa qué ayuda más a todos"}};
+
+// v7.2: French + Spanish full languages. TR maps every English data
+// string (missions, steps, choices, items, deeds, mottoes, difficulty,
+// NPC/character names, signs) to [fr,es]; T.fr/T.es hold all UI text.
+// pick(obj) reads obj[lang] with English fallback; trEn(en) does the
+// same for bare English literals (signs, labels).
+const TR={"Noam":["Noam","Noam"],"Itay":["Itay","Itay"],"Yonatan":["Yonatan","Yonatan"],"Omer":["Omer","Omer"],"Maya":["Maya","Maya"],"Noa":["Noa","Noa"],"Tamar":["Tamar","Tamar"],"Lian":["Lian","Lian"],"Help Grandma cross the street": ["Aider Mamie à traverser la rue", "Ayudar a la abuela a cruzar la calle"], "Go to Grandma and press Help": ["Va vers Mamie et appuie sur Aider", "Ve con la abuela y pulsa Ayudar"], "A flower bouquet for Mom": ["Un bouquet de fleurs pour Maman", "Un ramo de flores para mamá"], "Collect 3 glowing flowers": ["Ramasse 3 fleurs brillantes", "Recoge 3 flores brillantes"], "Bring the bouquet to Mom and press Help": ["Apporte le bouquet à Maman et appuie sur Aider", "Lleva el ramo a mamá y pulsa Ayudar"], "Food basket for a neighbor": ["Panier de nourriture pour un voisin", "Cesta de comida para un vecino"], "Pick up a basket at the market": ["Prends un panier au marché", "Recoge una cesta en el mercado"], "Collect bread, fruit and milk": ["Ramasse du pain, des fruits et du lait", "Recoge pan, fruta y leche"], "Deliver the basket to the neighbor": ["Livre le panier au voisin", "Entrega la cesta al vecino"], "A clean, blooming garden": ["Un jardin propre et fleuri", "Un jardín limpio y florido"], "Collect 4 bottles from the garden": ["Ramasse 4 bouteilles dans le jardin", "Recoge 4 botellas del jardín"], "Where does a plastic bottle go?": ["Où va une bouteille en plastique ?", "¿Dónde va una botella de plástico?"], "🍌 Organic bin": ["🍌 Poubelle organique", "🍌 Contenedor orgánico"], "♻️ Recycling bin": ["♻️ Poubelle de recyclage", "♻️ Contenedor de reciclaje"], "🌸 In the flower bed": ["🌸 Dans le parterre de fleurs", "🌸 En el cantero de flores"], "Plant flowers with the gardener": ["Plante des fleurs avec la jardinière", "Planta flores con la jardinera"], "A warm meal on time": ["Un repas chaud à temps", "Una comida caliente a tiempo"], "Go to the kitchen and take a tray": ["Va à la cuisine et prends un plateau", "Ve a la cocina y toma una bandeja"], "Collect 3 dishes from the kitchen": ["Ramasse 3 plats dans la cuisine", "Recoge 3 platos de la cocina"], "Follow the checkpoints before the food gets cold!": ["Suis les points de passage avant que le repas refroidisse !", "¡Sigue los puntos de control antes de que la comida se enfríe!"], "The teacher's books in order": ["Les livres de la maîtresse dans l'ordre", "Los libros de la maestra en orden"], "Go to the teacher and remember the book order": ["Va vers la maîtresse et retiens l'ordre des livres", "Ve con la maestra y recuerda el orden de los libros"], "Tap the books in the same order": ["Touche les livres dans le même ordre", "Toca los libros en el mismo orden"], "Deliver books to 3 classrooms in order": ["Livre les livres à 3 classes dans l'ordre", "Entrega libros a 3 aulas en orden"], "Help chain: the lost cat": ["Chaîne d'aide : le chat perdu", "Cadena de ayuda: el gato perdido"], "Collect 3 clues: collar, toy and paw prints": ["Ramasse 3 indices : collier, jouet et empreintes", "Recoge 3 pistas: collar, juguete y huellas"], "Where do the paw prints lead?": ["Où mènent les empreintes ?", "¿Adónde llevan las huellas?"], "🌳 To the tree": ["🌳 Vers l'arbre", "🌳 Al árbol"], "🏠 To the roof": ["🏠 Vers le toit", "🏠 Al techo"], "💧 To the fountain": ["💧 Vers la fontaine", "💧 A la fuente"], "Follow the trail without skipping": ["Suis la piste sans sauter d'étape", "Sigue el rastro sin saltar pasos"], "Feed the cat with Ori": ["Nourris le chat avec Ori", "Alimenta al gato con Ori"], "A library for everyone": ["Une bibliothèque pour tous", "Una biblioteca para todos"], "Collect 6 donated books around the city": ["Ramasse 6 livres donnés dans la ville", "Recoge 6 libros donados por la ciudad"], "How should the books be sorted?": ["Comment trier les livres ?", "¿Cómo hay que ordenar los libros?"], "🎲 Randomly": ["🎲 Au hasard", "🎲 Al azar"], "🌈 Only by color": ["🌈 Seulement par couleur", "🌈 Solo por color"], "🔤 By topic and age": ["🔤 Par sujet et par âge", "🔤 Por tema y edad"], "You have 20 tokens. What is the smart plan?": ["Tu as 20 jetons. Quel est le plan malin ?", "Tienes 20 fichas. ¿Cuál es el plan inteligente?"], "🪑 One golden chair (20)": ["🪑 Une chaise en or (20)", "🪑 Una silla de oro (20)"], "📚 Shelves 12 + reading corner 8": ["📚 Étagères 12 + coin lecture 8", "📚 Estanterías 12 + rincón de lectura 8"], "🎈 Balloons for 20": ["🎈 Des ballons pour 20", "🎈 Globos por 20"], "Open the library with the librarian": ["Ouvre la bibliothèque avec la bibliothécaire", "Abre la biblioteca con la bibliotecaria"], "Community kitchen": ["Cuisine communautaire", "Cocina comunitaria"], "Collect 5 ingredients from different suppliers": ["Ramasse 5 ingrédients chez différents fournisseurs", "Recoge 5 ingredientes de distintos proveedores"], "Which basket is balanced and healthy?": ["Quel panier est équilibré et sain ?", "¿Qué cesta es equilibrada y saludable?"], "🥗 Vegetables, bread and protein": ["🥗 Légumes, pain et protéines", "🥗 Verduras, pan y proteínas"], "🍬 Only sweets": ["🍬 Seulement des bonbons", "🍬 Solo dulces"], "🥤 Only sweet drinks": ["🥤 Seulement des boissons sucrées", "🥤 Solo bebidas dulces"], "Deliver meals to 3 homes before sunset": ["Livre des repas à 3 maisons avant le coucher du soleil", "Entrega comidas a 3 casas antes del atardecer"], "The park project": ["Le projet du parc", "El proyecto del parque"], "Inspect 4 park spots in order": ["Inspecte 4 endroits du parc dans l'ordre", "Inspecciona 4 lugares del parque en orden"], "Collect tools and materials": ["Ramasse des outils et des matériaux", "Recoge herramientas y materiales"], "Budget 30: what helps the most people?": ["Budget 30 : qu'est-ce qui aide le plus de gens ?", "Presupuesto 30: ¿qué ayuda a más personas?"], "🗿 A giant statue (30)": ["🗿 Une statue géante (30)", "🗿 Una estatua gigante (30)"], "🎡 A Ferris wheel (30)": ["🎡 Une grande roue (30)", "🎡 Una noria (30)"], "🌳 Shade 12 + benches 10 + water 8": ["🌳 Ombre 12 + bancs 10 + eau 8", "🌳 Sombra 12 + bancos 10 + agua 8"], "Build the park with the coach": ["Construis le parc avec le coach", "Construye el parque con el entrenador"], "Kindness festival": ["Festival de la bonté", "Festival de la bondad"], "Invite volunteers from 3 places": ["Invite des bénévoles de 3 endroits", "Invita voluntarios de 3 lugares"], "Arrange the festival schedule": ["Organise le programme du festival", "Organiza el programa del festival"], "Which route is accessible to everyone?": ["Quel chemin est accessible à tous ?", "¿Qué ruta es accesible para todos?"], "🪜 Only steep stairs": ["🪜 Seulement des escaliers raides", "🪜 Solo escaleras empinadas"], "♿ A wide ramp with shade": ["♿ Une large rampe avec de l'ombre", "♿ Una rampa ancha con sombra"], "🪨 Over the rocks": ["🪨 Par-dessus les rochers", "🪨 Sobre las rocas"], "Bring supplies to 3 stalls on time": ["Apporte le matériel à 3 stands à temps", "Lleva suministros a 3 puestos a tiempo"], "A lovely corner for parents and community": ["Un joli coin pour les parents et la communauté", "Un rincón bonito para los padres y la comunidad"], "Collect 5 memories and photos from neighbors": ["Ramasse 5 souvenirs et photos des voisins", "Recoge 5 recuerdos y fotos de los vecinos"], "Budget 40: a plan that lasts for years": ["Budget 40 : un plan qui dure des années", "Presupuesto 40: un plan que dura años"], "🌳 Trees 16 + benches 14 + lights 10": ["🌳 Arbres 16 + bancs 14 + lumières 10", "🌳 Árboles 16 + bancos 14 + luces 10"], "🎆 Fireworks for one evening (40)": ["🎆 Feu d'artifice pour une soirée (40)", "🎆 Fuegos artificiales por una noche (40)"], "🪧 Only a giant sign (40)": ["🪧 Seulement un panneau géant (40)", "🪧 Solo un cartel gigante (40)"], "Invite neighbors from 3 streets": ["Invite les voisins de 3 rues", "Invita a vecinos de 3 calles"], "Build and open the corner with Dad": ["Construis et inaugure le coin avec Papa", "Construye e inaugura el rincón con papá"], "Flower": ["Fleur", "Flor"], "Bread": ["Pain", "Pan"], "Fruit": ["Fruits", "Fruta"], "Milk": ["Lait", "Leche"], "Bottle": ["Bouteille", "Botella"], "Dish": ["Plat", "Plato"], "Collar": ["Collier", "Collar"], "Toy": ["Jouet", "Juguete"], "Paw prints": ["Empreintes", "Huellas"], "Book": ["Livre", "Libro"], "Ingredient": ["Ingrédient", "Ingrediente"], "Tool": ["Outil", "Herramienta"], "Material": ["Matériau", "Material"], "Photo": ["Photo", "Foto"], "Memory": ["Souvenir", "Recuerdo"], "You helped Grandma cross the street safely": ["Tu as aidé Mamie à traverser la rue en sécurité", "Ayudaste a la abuela a cruzar la calle con seguridad"], "You brought Mom a beautiful flower bouquet": ["Tu as apporté un beau bouquet de fleurs à Maman", "Trajiste un hermoso ramo de flores a mamá"], "You delivered a food basket to a neighbor": ["Tu as livré un panier de nourriture à un voisin", "Entregaste una cesta de comida a un vecino"], "You cleaned the garden and planted flowers": ["Tu as nettoyé le jardin et planté des fleurs", "Limpiaste el jardín y plantaste flores"], "You delivered a warm meal on time": ["Tu as livré un repas chaud à temps", "Entregaste una comida caliente a tiempo"], "You helped the teacher with the books": ["Tu as aidé la maîtresse avec les livres", "Ayudaste a la maestra con los libros"], "You found the lost cat and fed it": ["Tu as trouvé le chat perdu et tu l'as nourri", "Encontraste al gato perdido y lo alimentaste"], "You opened a library for everyone": ["Tu as ouvert une bibliothèque pour tous", "Abriste una biblioteca para todos"], "You cooked and shared meals at the community kitchen": ["Tu as cuisiné et partagé des repas à la cuisine communautaire", "Cocinaste y compartiste comidas en la cocina comunitaria"], "You built a beautiful park for everyone": ["Tu as construit un beau parc pour tous", "Construiste un parque hermoso para todos"], "You organized a kindness festival for everyone": ["Tu as organisé un festival de la bonté pour tous", "Organizaste un festival de la bondad para todos"], "You built a lovely corner for parents and community": ["Tu as construit un joli coin pour les parents et la communauté", "Construiste un rincón bonito para los padres y la comunidad"], "Every good deed changes the world": ["Chaque bonne action change le monde", "Cada buena acción cambia el mundo"], "Growing up with a big heart": ["Grandir avec un grand cœur", "Crecer con un corazón grande"], "Do good, be a hero": ["Fais le bien, sois un héros", "Haz el bien, sé un héroe"], "Your heart can change everything": ["Ton cœur peut tout changer", "Tu corazón puede cambiarlo todo"], "A small deed, a big light": ["Un petit geste, une grande lumière", "Una pequeña acción, una gran luz"], "Let's do good together": ["Faisons le bien ensemble", "Hagamos el bien juntos"], "One good deed every day": ["Une bonne action chaque jour", "Una buena acción cada día"], "Very easy": ["Très facile", "Muy fácil"], "Easy": ["Facile", "Fácil"], "Medium": ["Moyen", "Medio"], "Challenging": ["Défi", "Desafiante"], "Hard": ["Difficile", "Difícil"], "Very hard": ["Très difficile", "Muy difícil"], "Champion challenge": ["Défi des champions", "Desafío de campeones"], "Grandma": ["Mamie", "Abuela"], "Mom": ["Maman", "Mamá"], "Neighbor": ["Voisin", "Vecino"], "Gardener": ["Jardinière", "Jardinera"], "Aunt": ["Tante", "Tía"], "Teacher": ["Maîtresse", "Maestra"], "Ori": ["Ori", "Ori"], "Librarian": ["Bibliothécaire", "Bibliotecaria"], "Baker": ["Boulangère", "Panadera"], "Coach": ["Coach", "Entrenador"], "Mayor": ["Maire", "Alcalde"], "Dad": ["Papa", "Papá"], "Me": ["Moi", "Yo"], "Welcome to the City of Kindness": ["Bienvenue dans la Ville de la Bonté", "Bienvenidos a la Ciudad de la Bondad"], "Our Home": ["Notre maison", "Nuestra casa"], "Bakery": ["Boulangerie", "Panadería"], "Art Studio": ["Atelier d'art", "Taller de arte"], "Garden": ["Jardin", "Jardín"], "Kindness Market": ["Marché de la Bonté", "Mercado de la Bondad"], "Clinic": ["Clinique", "Clínica"], "Library": ["Bibliothèque", "Biblioteca"], "School": ["École", "Escuela"], "Kindness Hall": ["Salle de la Bonté", "Salón de la Bondad"], "Kindness Bus": ["Bus de la Bonté", "Autobús de la Bondad"], "Collect": ["Ramasser", "Recoger"], "Checkpoint": ["Point de passage", "Punto de control"], "Point": ["Point", "Punto"], "Unmute music": ["Activer la musique", "Activar la música"], "Mute music": ["Couper la musique", "Silenciar la música"]};
+const LANGS=['he','en','fr','es'];
+const LANG_NAMES={he:'עברית',en:'English',fr:'Français',es:'Español'};
+function pick(o){return o?(o[lang]||o.en||o.he||''):''}
+function trEn(en){const t=TR[en];return t&&(lang==='fr'||lang==='es')?t[lang==='fr'?0:1]:en}
+function npcName(i){const n=NPCDEF[i];return lang==='he'?n[0]:trEn(n[1])}
+(function applyTranslations(){
+ const put=o=>{if(!o||!o.en)return;const t=TR[o.en];if(t){o.fr=t[0];o.es=t[1]}};
+ MISSIONS.forEach(m=>{put(m);m.steps.forEach(st=>{put(st);
+  (st.choices||[]).forEach(put);
+  (st.items||[]).forEach(it=>{const t=TR[it[2]];if(t){it[3]=t[0];it[4]=t[1]}})})});
+ DEEDS.forEach(put);MOTTOES.forEach(put);
+ Object.values(DIFFICULTY).forEach(put);
+ CHARS.forEach(c=>{c.he=c.name;const t=TR[c.en];c.fr=t?t[0]:c.en;c.es=t?t[1]:c.en});
+})();
 function save(){localStorage.setItem('city-kindness-v4',JSON.stringify(S))}
 // v6.7 landscape-required gate: entering play on a phone/tablet requests
 // fullscreen + screen.orientation.lock('landscape') where supported
 // (Android / installed PWA; manifest also declares orientation:landscape).
 // iOS Safari cannot lock orientation, so portrait shows a big rotate
 // overlay instead, pauses play, and auto-resumes in landscape.
+// v7.1: NO bypass button (no 'ממשיכים בכל זאת' / continue-anyway) —
+// the overlay has no buttons at all; landscape is truly required.
 let landscapeBlocked=false,pendingEnter=false,gameEntered=false,landscapeGateArmed=false;
 function isPortraitViewport(){return innerHeight>innerWidth}
 function landscapeRequiredDevice(){try{
@@ -312,13 +344,13 @@ function landscapeRequiredDevice(){try{
  catch(_){return navigator.maxTouchPoints>0}}
 function updateRotateOverlayText(){const el=$('rotateOverlay');if(!el)return;
  if(el.dataset.lang===lang)return;el.dataset.lang=lang;
- const other=lang==='he'?'en':'he';
+ const other=lang==='he'?'en':lang==='en'?'he':'en';
  el.dir=lang==='he'?'rtl':'ltr';
  $('rotateTitle').textContent=T[lang].rotateTitle;
  $('rotateSub').textContent=T[lang].rotateSub;
  const alt=$('rotateAlt');alt.dir=other==='he'?'rtl':'ltr';
  alt.textContent=T[other].rotateTitle;
- $('rotateTry').textContent=T[lang].rotateTry}
+}
 function setLandscapeBlocked(blocked){
  const changed=blocked!==landscapeBlocked;
  landscapeBlocked=blocked;
@@ -486,7 +518,7 @@ const heart=sph(1.5,0xff4081,0,8.2,-20);heart.scale.set(1,1.15,.55);
 function signTexture(he,en,bg){const cv=document.createElement('canvas');cv.width=768;cv.height=128;const x=cv.getContext('2d');
 x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(12,12,744,104,30);else x.rect(12,12,744,104);x.fill();
 x.strokeStyle='#fff';x.lineWidth=9;x.stroke();
-const label=lang==='he'?he:en;let fs=56;x.font='900 '+fs+'px Arial';
+const label=lang==='he'?he:trEn(en);let fs=56;x.font='900 '+fs+'px Arial';
 while(x.measureText(label).width>596&&fs>22){fs-=4;x.font='900 '+fs+'px Arial'}
 x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle='rgba(60,20,0,.45)';
 x.strokeText(label,384,68);x.fillStyle='#fff';x.fillText(label,384,68);
@@ -663,7 +695,11 @@ function hueShiftTexture(tex,deg){
     if(df<.2||mx<.08)continue; // neutrals stay
     let h;if(mx===r)h=((g-b)/df)%6;else if(mx===g)h=(b-r)/df+2;else h=(r-g)/df+4;
     h/=6;if(h<0)h+=1;
-    // protect skin hues (orange-brown, moderate saturation)
+    // v7.1 protect skin AND hair: warm hues (red/brown/blonde) at
+    // natural saturation/value are never hue-shifted, so clothing
+    // variants cannot turn hair pink/red. Only strongly saturated
+    // warm clothing (df/mx>=.72 and bright) still shifts.
+    if(h<.16&&r>=g&&g>=b&&!(df/mx>=.72&&mx>.55))continue;
     if(h>.02&&h<.14&&df/mx<.55)continue;
     h=(h+shift)%1;if(h<0)h+=1;
     const s=df/mx,v=mx,c=v*s,xx=c*(1-Math.abs((h*6)%2-1)),m=v-c;
@@ -749,6 +785,11 @@ function buildRealistic(g,cfg,height,template,clips){
     if(o.material){o.material=o.material.clone();
       if(cfg.hue&&o.material.name.includes('body')&&o.material.map){
         o.material.map=hueShiftTexture(o.material.map,cfg.hue)}
+      // v7.1: slightly cool, desaturating tint on head/hair-card
+      // materials reduces pink/red hair artifacts under warm sun.
+      if(o.material.name.includes('head')||o.material.name.includes('opacity')){
+        o.material.color=new THREE.Color(cfg.greyHead?0xa8adb8:0xe9eef2);
+        if('roughness' in o.material)o.material.roughness=1}
       if(cfg.greyHead&&o.material.name.includes('head'))
         o.material.color=new THREE.Color(0xa8adb8);
       o.material.needsUpdate=true}}});
@@ -789,19 +830,22 @@ function buildRealistic(g,cfg,height,template,clips){
     bb.min.y-g.position.y,(bb.min.z+bb.max.z)/2-g.position.z);
   const cs=Math.cos(-g.rotation.y),sn=Math.sin(-g.rotation.y);
   const cx=cs*rel.x+sn*rel.z,cz=-sn*rel.x+cs*rel.z;
-  // v7.0 fuller, rounder bodies (חיים: לא רזות שדופות): width/depth
-  // scale 1.12-1.18 varying per character, height unchanged, feet
-  // still exactly grounded; cheeks/clothing gain volume, no caricature.
+  // v7.1 fuller, rounder bodies — more noticeable (חיים: לא רזות
+  // שדופות, שייראו אמיתיות): body/limb width scale x1.22-1.28
+  // varying per character (clamped so every character, incl. the
+  // slimmer cfg.width variants, lands in that range), depth nearly
+  // as much so limbs/torso gain real volume, height unchanged,
+  // feet still exactly grounded; natural, no caricature/distortion.
   const nameSeed=[...(cfg.name||cfg.model||'')].reduce((a,c)=>a+c.charCodeAt(0),0);
-  const fullX=cfg.full||(1.12+(nameSeed%4)*.02); // 1.12..1.18
-  const fullZ=1+(fullX-1)*.82; // depth slightly less than width
-  const widthX=(cfg.width||1)*fullX;
+  const fullX=cfg.full||(1.22+(nameSeed%4)*.02); // 1.22..1.28
+  const widthX=Math.max(1.22,Math.min(1.28,(cfg.width||1)*fullX));
+  const fullZ=1+(widthX-1)*.88; // depth slightly less than width
   model.scale.set(k*widthX,k,k*fullZ);
   model.position.set(-cx*k*widthX,-rel.y*k,-cz*k*fullZ);
-  u.fullX=fullX;u.fullZ=fullZ;
+  u.fullX=widthX;u.fullZ=fullZ;
   u.modelScale=k;u.nativeHeight=nativeH;
   u.measuredHeight=nativeH*k;u.feetY=0;
-  model.userData.propScale=k*1.07; // accessories fit fuller body
+  model.userData.propScale=k*1.13; // accessories fit fuller body
   u.bones=addCharProps(model,cfg);
   u.materials=[];model.traverse(o=>{if(o.isMesh&&o.material&&
     !u.materials.includes(o.material))u.materials.push(o.material)});
@@ -864,13 +908,13 @@ function characterBaseY(x,z){return surfaceHeightAt(x,z)} // realistic model fee
 let player=makeKid(playerCfgForAge(CHARS[sel],S.age),playerHeightForAge(S.age));
 player.position.set(0,characterBaseY(0,13),13);scene.add(player);
 let playerBaseY=player.position.y;
-let playerLabel=labelSprite(lang==='he'?'אני':'Me');
+let playerLabel=labelSprite(lang==='he'?'אני':trEn('Me'));
 playerLabel.position.y=playerHeightForAge(S.age)+.55;player.add(playerLabel);
 function rebuildPlayer(){const pos=player.position.clone(),rot=player.rotation.y;
 scene.remove(player);
 player=makeKid(playerCfgForAge(CHARS[sel],S.age),playerHeightForAge(S.age));
 player.position.copy(pos);player.rotation.y=rot;scene.add(player);
-playerLabel=labelSprite(lang==='he'?'אני':'Me');
+playerLabel=labelSprite(lang==='he'?'אני':trEn('Me'));
 playerLabel.position.y=playerHeightForAge(S.age)+.55;player.add(playerLabel)}
 const NPCSTYLE=[
 // סבתא Grandma — mature woman, grey-tinted hair, glasses, scarf, gentle stoop
@@ -901,7 +945,7 @@ const npcs=MISSIONS.map((m,i)=>{const cfg=NPCSTYLE[i];
 const g=makeKid(cfg,cfg.height);
 const baseY=characterBaseY(m.x,m.z);
 g.position.set(m.x,baseY,m.z);g.rotation.y=Math.atan2(-m.x,-m.z);scene.add(g);
-const lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);
+const lab=labelSprite(npcName(i));
 lab.position.y=cfg.height+.55;g.add(lab);
 // v6.1: NPCs (Grandma!) are NEVER occlusion-faders — reaching Grandma
 // must never make her (or the player beside her) disappear.
@@ -949,7 +993,7 @@ return guideRoute}
 // UI
 const charThumbs={};
 function renderChars(){$('chars').innerHTML=CHARS.map((c,i)=>
-`<div class="char ${i===sel?'sel':''}" data-i="${i}">${charThumbs[i]?`<img class="thumb" alt="" src="${charThumbs[i]}">`:`<div class="thumb-loading"><span>💛</span></div>`}<b>${lang==='he'?c.name:c.en}</b></div>`).join('');
+`<div class="char ${i===sel?'sel':''}" data-i="${i}">${charThumbs[i]?`<img class="thumb" alt="" src="${charThumbs[i]}">`:`<div class="thumb-loading"><span>💛</span></div>`}<b>${pick(c)}</b></div>`).join('');
 document.querySelectorAll('.char').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;
 localStorage.setItem('city-kindness-char',sel);rebuildPlayer();renderChars()})}
 // Render each selectable real child large for the character screen.
@@ -1011,7 +1055,7 @@ preloadCharacters();
 let audioCtx=null,masterGain=null,musicGain=null,sfxGain=null,musicTimer=null,musicStep=0,nextNoteAt=0;
 let soundMuted=localStorage.getItem('city-kindness-muted')==='1';
 function updateSoundBtn(){const b=$('soundBtn');if(b){b.textContent=soundMuted?'🔇':'🔊';
-b.title=lang==='he'?(soundMuted?'הפעל מוזיקה':'השתק מוזיקה'):(soundMuted?'Unmute music':'Mute music')}}
+b.title=lang==='he'?(soundMuted?'הפעל מוזיקה':'השתק מוזיקה'):trEn(soundMuted?'Unmute music':'Mute music')}}
 function ensureAudio(){if(landscapeBlocked)return false;if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return true}
 try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
 masterGain=audioCtx.createGain();masterGain.gain.value=soundMuted?0:1;masterGain.connect(audioCtx.destination);
@@ -1143,7 +1187,7 @@ function selectAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
  pendingAge=age;renderAgeSelectors();
  $('agePanel').classList.add('show');
  $('ageConfirmText').innerText=T[lang].ageConfirm
-  .replaceAll('{age}',age).replace('{mission}',lang==='he'?m.he:m.en)
+  .replaceAll('{age}',age).replace('{mission}',pick(m))
   .replace('{diamonds}',S.diamonds)+'\n'+difficultyLabel(m.age);
  $('ageConfirm').classList.add('show');sfx('click')}
 function switchAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
@@ -1161,16 +1205,16 @@ function switchAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
  guideRouteKey='';resetStepProgress();questSig='';save();
  closeAgePanel();refresh();startEntranceMotto(); // start title + age row update now, not on next motto tick
  toast(T[lang].ageDone.replace('{age}',m.age)
-  .replace('{mission}',lang==='he'?m.he:m.en));sfx('success')}
+  .replace('{mission}',pick(m)));sfx('success')}
 function refresh(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=mottoText(mottoIdx)+' 💛 v7.0';
+document.title=mottoText(mottoIdx)+' 💛 v7.2';
 updateEntranceMotto(false);$('brandLine').textContent='💛 '+t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
-$('logo').textContent='💛 '+t.title;if($('mottoBanner').classList.contains('show')){$('mottoBanner').dir=lang==='he'?'rtl':'ltr';$('mottoBanner').querySelector('.mottoText').textContent=mottoText(mottoIdx-1)}$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent=lang==='he'?'🌐 English':'🌐 עברית';
+$('logo').textContent='💛 '+t.title;if($('mottoBanner').classList.contains('show')){$('mottoBanner').dir=lang==='he'?'rtl':'ltr';$('mottoBanner').querySelector('.mottoText').textContent=mottoText(mottoIdx-1)}$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent='🌐 '+LANG_NAMES[lang];$('credits').textContent=t.credits;document.querySelectorAll('#langPanel button').forEach(b=>b.classList.toggle('current',b.dataset.lang===lang));
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent=T[lang].ageBtn.replace('{age}',S.age);$('agePickLabel').textContent=T[lang].agePick;$('ageTitle').textContent=T[lang].ageTitle;$('ageSub').textContent=T[lang].ageSub;$('ageYes').textContent=T[lang].ageYes;$('ageNo').textContent=T[lang].ageNo;$('ageClose').textContent=T[lang].ageClose;renderAgeSelectors();
 $('resetBtn').title=t.reset;updateSoundBtn();$('resetStart').textContent=t.reset;
 signMeshes.forEach(s=>{s.mesh.material.map=signTexture(s.he,s.en,s.bg||'#e91e63');s.mesh.material.needsUpdate=true});
-npcs.forEach((n,i)=>{const old=n.lab;n.g.remove(old);n.lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);n.lab.position.y=NPCSTYLE[i].height+.55;n.g.add(n.lab)});
-player.remove(playerLabel);playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=playerHeightForAge(S.age)+.55;player.add(playerLabel);
+npcs.forEach((n,i)=>{const old=n.lab;n.g.remove(old);n.lab=labelSprite(npcName(i));n.lab.position.y=NPCSTYLE[i].height+.55;n.g.add(n.lab)});
+player.remove(playerLabel);playerLabel=labelSprite(lang==='he'?'אני':trEn('Me'));playerLabel.position.y=playerHeightForAge(S.age)+.55;player.add(playerLabel);
 renderChars();questSig='';buildStepMarkers();updateQuest();updateLandscapeGate()}
 const HELP_RANGE=3.8; // centre-to-centre in world units; bodies are ~0.65 radius each
 const METERS_PER_UNIT=.6; // character height ~3 units, so display metres at this scale
@@ -1190,9 +1234,9 @@ return n?{x:n.g.position.x,z:n.g.position.z}:m}
 function missionDistance(m){const q=missionTarget(m);return Math.hypot(player.position.x-q.x,player.position.z-q.z)}
 function formatDistance(d){const meters=d*METERS_PER_UNIT;return (meters<10?meters.toFixed(1):Math.round(meters))+'m'}
 function collectItemMeta(st,i){
-if(st&&st.items&&st.items[i])return{icon:st.items[i][0],label:lang==='he'?st.items[i][1]:st.items[i][2]};
-if(st&&st.type==='timed')return{icon:'⏱️',label:lang==='he'?'נקודה':'Checkpoint'};
-return{icon:'⭐',label:lang==='he'?'נקודה':'Point'}}
+if(st&&st.items&&st.items[i])return{icon:st.items[i][0],label:st.items[i][{he:1,en:2,fr:3,es:4}[lang]]||st.items[i][2]};
+if(st&&st.type==='timed')return{icon:'⏱️',label:lang==='he'?'נקודה':trEn('Checkpoint')};
+return{icon:'⭐',label:lang==='he'?'נקודה':trEn('Point')}}
 function collectLabelSprite(text){const cv=document.createElement('canvas');cv.width=512;cv.height=160;
 const x=cv.getContext('2d');x.beginPath();
 if(x.roundRect)x.roundRect(56,18,400,112,56);else x.rect(56,18,400,112);
@@ -1226,7 +1270,7 @@ function advanceStep(){const m=MISSIONS[S.mission];if(!m)return;
 if(S.step>=m.steps.length-1){completeMission(m);return}
 const doneStep=currentStep();
 S.step++;resetStepProgress();sfx('step');
-showDeed(doneStep?(lang==='he'?doneStep.he:doneStep.en):'',0,undefined,true);
+showDeed(doneStep?pick(doneStep):'',0,undefined,true);
 toast(T[lang].stepDone);questSig='';updateQuest()}
 window.__missionChoice=function(i){const st=currentStep();if(!st)return;
 if(st.type==='sequence'){if(i===S.seq){S.seq++;save();sfx('collect');
@@ -1254,7 +1298,7 @@ const near=d<=helpRange();
 let extra='';
 if(st.points){const ni=nextPointIndex(st),meta=ni>=0?collectItemMeta(st,ni):null;
 extra+=`<br>✨ ${t.collected}: <b><bdi>${S.gotList.length}/${collectNeed(st)}</bdi></b>`+
-(meta?`<br><span class="collectWhat">${meta.icon} ${lang==='he'?'לאסוף':'Collect'}: ${meta.label}</span>`:'')}
+(meta?`<br><span class="collectWhat">${meta.icon} ${lang==='he'?'לאסוף':trEn('Collect')}: ${meta.label}</span>`:'')}
 if(st.time)extra+=`<br><span class="timer">⏱️ ${Math.max(0,Math.ceil(stepTimeLeft===null?stepTime(st):stepTimeLeft))}s</span>`;
 const seqVisible=st.type==='sequence'&&Date.now()<seqShowUntil;
 if(st.type==='sequence')extra+=seqVisible?`<br>${t.memorize}<br><span dir="ltr">${st.sequence.join(' ')}</span><br>⭐ <bdi>${S.seq}/${st.sequence.length}</bdi>`
@@ -1262,7 +1306,7 @@ if(st.type==='sequence')extra+=seqVisible?`<br>${t.memorize}<br><span dir="ltr">
 const canChoose=near&&(st.type==='choice'||st.type==='resource'||st.type==='sequence');
 if(canChoose){if(st.type==='sequence'&&(!seqOrder||seqStepKey!==S.mission+':'+S.step))armSequence();
 const opts=st.type==='sequence'?(seqOrder||st.sequence.map((_,i)=>i)).map(i=>({he:st.sequence[i],en:st.sequence[i],i})):st.choices.map((c,i)=>({...c,i}));
-extra+=(currentDifficulty().hint?`<br>${t.diffHint}`:'')+`<br>${t.answer}<div class="choices">`+opts.map(c=>`<button onclick="window.__missionChoice(${c.i})">${lang==='he'?c.he:c.en}</button>`).join('')+'</div>'}
+extra+=(currentDifficulty().hint?`<br>${t.diffHint}`:'')+`<br>${t.answer}<div class="choices">`+opts.map(c=>`<button onclick="window.__missionChoice(${c.i})">${pick(c)}</button>`).join('')+'</div>'}
 else if(st.type==='collect')extra+=`<br>${d<=pointRadius(st)?t.collecting:t.follow}`;
 else if(st.type==='route'||st.type==='timed')extra+=`<br>${d<=pointRadius(st)?t.checkpoint:t.follow}`;
 else if(near&&!escortStage)extra+=`<br>${t.ready}`;
@@ -1271,7 +1315,7 @@ const dots=m.steps.map((_,i)=>i<S.step?'●':i===S.step?'◉':'○').join(' ');
 const sig=[lang,S.mission,S.step,S.gotList.join(','),S.seq,seqVisible,canChoose,Math.ceil(stepTimeLeft||0),escortStage,near,d.toFixed(1),S.diamonds,m.d].join('|');
 if(sig!==questSig){questSig=sig;
 $('quest').classList.toggle('expanded',!!canChoose||st.type==='sequence');
-$('quest').innerHTML=`<div class="qhead"><b>💛 ${lang==='he'?m.he:m.en}</b><button class="qtoggle" aria-label="toggle">${$('quest').classList.contains('collapsed')?'▾':'▴'}</button></div><div class="qbody"><span class="steps">${dots}</span> ${t.step} <bdi>${S.step+1}/${m.steps.length}</bdi> · 🎂 <bdi>${m.age}</bdi> · ${difficultyLabel(m.age)}<br>${st.type==='collect'?(lang==='he'?st.he:st.en).replace(/\d+/,collectNeed(st)):(lang==='he'?st.he:st.en)}<br><span class="dist" dir="ltr">${formatDistance(d)}</span> · 🎁 ${t.reward} <bdi>+${missionReward(m)}💎</bdi>${escortStage?'<br>'+escortStage:''}${extra}</div>`}
+$('quest').innerHTML=`<div class="qhead"><b>💛 ${pick(m)}</b><button class="qtoggle" aria-label="toggle">${$('quest').classList.contains('collapsed')?'▾':'▴'}</button></div><div class="qbody"><span class="steps">${dots}</span> ${t.step} <bdi>${S.step+1}/${m.steps.length}</bdi> · 🎂 <bdi>${m.age}</bdi> · ${difficultyLabel(m.age)}<br>${st.type==='collect'?pick(st).replace(/\d+/,collectNeed(st)):pick(st)}<br><span class="dist" dir="ltr">${formatDistance(d)}</span> · 🎁 ${t.reward} <bdi>+${missionReward(m)}💎</bdi>${escortStage?'<br>'+escortStage:''}${extra}</div>`}
 const act=$('act');
 const personStep=['goto','escort','choice','resource','sequence'].includes(st.type);
 act.textContent=escort?t.crossing:canChoose?(st.type==='sequence'?t.helpOrder:t.helpChoose):
@@ -1288,8 +1332,15 @@ marker.position.set(q.x,5.45+Math.sin(performance.now()/300)*.18,q.z);ring.posit
 function resetJoystick(){joyId=null;joyVec={x:0,y:0};const st=$('stick');
 if(st){st.style.transition='transform .14s ease-out';st.style.transform='translate(-50%,-50%)'}}
 function clearMovement(){target=null;pathQueue=[];tapMarker.visible=false;vel.set(0,0,0);resetJoystick()}
-function toggleLang(){clearMovement();lang=lang==='he'?'en':'he';localStorage.setItem('city-kindness-lang',lang);refresh()}
-$('langBtn').onclick=toggleLang;$('startLang').onclick=toggleLang;
+function setLang(l){if(!LANGS.includes(l))return;clearMovement();lang=l;
+ localStorage.setItem('city-kindness-lang',lang);
+ $('langPanel').classList.remove('show');refresh()}
+function openLangPanel(){clearMovement();
+ document.querySelectorAll('#langPanel button').forEach(b=>b.classList.toggle('current',b.dataset.lang===lang));
+ $('langPanel').classList.add('show')}
+$('langBtn').onclick=openLangPanel;$('startLang').onclick=openLangPanel;
+document.querySelectorAll('#langPanel button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+$('langPanel').addEventListener('click',e=>{if(e.target.id==='langPanel')$('langPanel').classList.remove('show')});
 function openStart(){pendingEnter=false;clearMovement();
  $('start').style.display='flex';document.body.classList.add('start-open');
  refresh();startEntranceMotto(); // title, age row and difficulty current immediately
@@ -1310,7 +1361,6 @@ async function enterGame(){if(!modelsReady)return;
   if(isPortraitViewport()){pendingEnter=true;updateLandscapeGate();return}}
  completeEnter()}
 $('enter').onclick=enterGame;
-$('rotateTry').onclick=async()=>{await requestLandscapeMode();updateLandscapeGate()};
 function resetCamera(){camResetT=1;toast(T[lang].camReset)}
 $('camBtn').onclick=()=>{sfx('click');resetCamera()};
 $('soundBtn').onclick=()=>toggleSound();updateSoundBtn();
@@ -1345,8 +1395,8 @@ if(MISSIONS[S.mission])S.age=MISSIONS[S.mission].age;
 rebuildPlayer();save();buildStepMarkers();questSig=''; // grows taller with age; teen model from 15
 $('diam').textContent='💎 '+S.diamonds;
 sfx('success');if(window.__cheer)__cheer();
-showDeed(DEEDS[deedIdx]?(lang==='he'?DEEDS[deedIdx].he:DEEDS[deedIdx].en):(lang==='he'?m.he:m.en),reward,S.diamonds,false);mottoAfterMission();
-toast(lang==='he'?`💎 ${T.he.done} +${reward} יהלומים · ${T.he.total}: ${S.diamonds}`:`💎 ${T.en.done} +${reward} · ${T.en.total} ${S.diamonds}`);refresh();completingMission=false;
+showDeed(DEEDS[deedIdx]?pick(DEEDS[deedIdx]):pick(m),reward,S.diamonds,false);mottoAfterMission();
+toast(`💎 ${T[lang].done} +${reward} ${T[lang].gems} · ${T[lang].total}: ${S.diamonds}`);refresh();completingMission=false;
 for(let i=0;i<24;i++){const h=sph(.16,[0xff4081,0xffd54f,0x69f0ae][i%3],q.x+(Math.random()-.5)*3,2+Math.random()*2,q.z+(Math.random()-.5)*3);
 h.material=new THREE.MeshBasicMaterial({color:h.material.color});setTimeout(()=>scene.remove(h),1400)}}
 function startEscort(m){clearMovement();
@@ -1823,7 +1873,7 @@ zebraStripes.forEach((s,i)=>{s.material.color.setHex(escort&&escort.phase==='wal
 player.visible=true;if(player.userData.model)player.userData.model.visible=true;
 npcs.forEach(n=>{n.g.visible=true;if(n.g.userData.model)n.g.userData.model.visible=true});
 if(!document.body.classList.contains('start-open'))renderer.render(scene,camera)}
-window.__cityDebug={version:'7.0',DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
+window.__cityDebug={version:'7.2',TR,LANGS,pick,trEn,setLang,openLangPanel,lang:()=>lang,DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
 player:()=>player,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 // Final collect: groups registered before all meshes were added
 // (bench, fountain jets/drops) must fade/raycast as a whole.
