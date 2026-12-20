@@ -1,4 +1,4 @@
-# עיר החסד — City of Kindness v2.5
+# עיר החסד — City of Kindness v2.6
 
 עולם פתוח חי בסגנון דמויות ילדים ואנשים ממשיות יותר זזות: הולכים בעיר צבעונית, מצלמה עוקבת,
 תושבים מסתובבים ומדברים, אוטובוס נוסע, מזרקה, פרפרים ופרחים.
@@ -27,6 +27,11 @@
 
 גרסה 1.0: תוויות שמות וסימן המשימה הורחקו מהראש והשיער, סמן השחקן לא מכסה את התווית, נוספו נפח פנים ותפרי בגד לדמויות, אבני פינה מעוגלות ואור מרפסת ואדנית מעוקלת לבתים, וצללית צמרת טבעית לא סימטרית וקשר גזע לעצים. עדיין קנבס 2.5D מסוגנן — לא תלת־ממד פוטוריאליסטי.
 
+
+## v2.6 minor
+- אני label + pink triangle fade/hide together when the player is hidden behind a market stall or other scenery — they never float over the apples. Partial cover fades gradually.
+- המורה/סבא (and all NPC) labels are never covered by the stall apple/produce row or by foreground balloons: both are registered as label blockers, so labels shift slightly or hide instead of sitting under them.
+- Quest card steps to the other side of the screen when it would overlap the fountain top, and fades if no clean side exists (narrow screens); it returns to its default side when clear.
 
 ## v2.5 polish
 - אני label always tight above the player head (label bottom headTop-18, pink triangle headTop-17..-3, head below), even in the spawn cluster: it is placed first, never displaced or faded, and other labels hide rather than touch it.

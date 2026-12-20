@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v2.5</title>
+<title>עיר החסד — City of Kindness v2.6</title>
 <meta name="description" content="עולם פתוח רגוע לכל המשפחה: דמויות זזות בעיר חיה, עוזרים, אוספים יהלומי חסד ומשדרגים את הבית. בלי אלימות, בלי צ'אט חופשי לילדים.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -17,7 +17,7 @@ html,body{height:100%;overflow:hidden;background:#7ec8ff;color:#24304d}
 .sp{flex:1}
 .hbtn{pointer-events:auto;cursor:pointer;border:0;background:linear-gradient(180deg,#ffb347,#ff8a3d);color:#fff;font-weight:1000;font-size:15px;border-radius:999px;padding:9px 14px;white-space:nowrap;box-shadow:0 5px 0 #d96a1e}
 .hbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d96a1e}
-#quest{pointer-events:none;top:124px;right:12px;z-index:19; /* v2.4 mission card clear of top-right logo pill, minimap bottom-left */max-width:min(360px,86vw);background:rgba(255,255,255,.94);border-radius:22px;padding:13px 16px;box-shadow:0 12px 30px rgba(40,70,140,.28);border-bottom:7px solid #4ade80;display:none}
+#quest{pointer-events:none;top:124px;transition:left .35s,right .35s,opacity .35s;right:12px;z-index:19; /* v2.4 mission card clear of top-right logo pill, minimap bottom-left */max-width:min(360px,86vw);background:rgba(255,255,255,.94);border-radius:22px;padding:13px 16px;box-shadow:0 12px 30px rgba(40,70,140,.28);border-bottom:7px solid #4ade80;display:none}
 #quest h3{font-size:21px}#quest p{font-size:16px;font-weight:700;color:#4b5b7d;line-height:1.45;margin-top:3px}
 #quest .dist{font-weight:1000;color:#e6517a;margin-top:5px;font-size:17px}
 #toast{pointer-events:none;top:66px;z-index:36;left:50%;transform:translateX(-50%);background:rgba(36,48,77,.92);color:#fff;font-size:20px;font-weight:1000;border-radius:999px;padding:12px 24px;display:none;max-width:92vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3)}
@@ -568,7 +568,7 @@ function charVariant(c){
 }
 let pendingLabels=[]; /* depth-sorted sprites, labels drawn attached after occlusion pass */
 let frameOccluders=[],frameView=null; /* v2.3 scenery in front of a character hides/fades its label */
-let frameLabelBlockers=[],frameSigns=[],framePlacedSigns=[],framePlayerHead=null; /* v2.4 signs/balloons labels must never overlap; v2.5 all signs deferred to one collision-free pass */
+let frameLabelBlockers=[],frameSigns=[],framePlacedSigns=[],framePlayerHead=null,framePlayerLabelAlpha=1; /* v2.6 אני label+triangle fade/hide together behind stall/scenery */ /* v2.4 signs/balloons labels must never overlap; v2.5 all signs deferred to one collision-free pass */
 function currentZoom(){return VW<700?.88:VW<1100?1.04:1.16}
 function rectsOverlap(a,b,pad=0){return a.x0-pad<b.x1&&a.x1+pad>b.x0&&a.y0-pad<b.y1&&a.y1+pad>b.y0}
 function overlapArea(a,b){return Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0))}
@@ -602,16 +602,21 @@ function occluderCovers(o,x,y){
  return x>o.x0&&x<o.x1&&y>o.y0&&y<o.y1}
 function labelAlpha(L,w2,top){
  /* v2.3 labels hide/fade when NPC hidden behind scenery or offscreen edge: no floating המורה/המוכר, no clipped אבא/סבא */
- let a=1; /* v2.4 player label also fades at edge/under HUD; only scenery occlusion is exempt */
+ let a=1;
  if(frameView){
   const edge=Math.min(L.x-w2/2-frameView.x0,frameView.x1-(L.x+w2/2),top-frameView.y0,frameView.y1-(top+21),frameView.y1-L.headTop);
   a=Math.min(a,Math.max(0,Math.min(1,(edge+6)/34))); /* fade out at screen edge instead of clipping */
  }
- for(const o of frameOccluders){
-  if(L.c===player)break; /* player label helps locate you behind scenery */
+ /* v2.6 אני label/triangle fade/hide when player hidden behind stall/scenery — never float over apples;
+    המורה/סבא likewise: graded by how much of head+label front scenery covers */
+ const pts=[[L.x,L.headTop+5],[L.x,L.headTop+16],[L.x,L.headTop+28],[L.x,top+10],
+  [L.x-w2/3,top+10],[L.x+w2/3,top+10],[L.x-w2/3,L.headTop+14],[L.x+w2/3,L.headTop+14]];
+ let covered=0;
+ for(const[px,py]of pts)for(const o of frameOccluders){
   if(o.base<=L.c.y+2)continue; /* only scenery drawn in front of this character can hide it */
-  if(occluderCovers(o,L.x,L.headTop+5)||occluderCovers(o,L.x,L.headTop+16)||occluderCovers(o,L.x,L.headTop+28)||occluderCovers(o,L.x,top+10))return 0; /* v2.5 head hidden behind scenery: label hides, no floating המורה/המוכר */
- }
+  if(occluderCovers(o,px,py)){covered++;break}}
+ if(covered>=3)return 0; /* head hidden behind scenery: label hides, no floating המורה/המוכר */
+ if(covered>0)a=Math.min(a,1-covered*.28); /* partial cover: fade */
  return a}
 function queueLabel(c,x,headTop,bubble){ /* v2.2 label clearance: every drawn NPC/player gets a label anchored directly above its own head */
  if(c.noLabel||!c.name)return;
@@ -619,6 +624,21 @@ function queueLabel(c,x,headTop,bubble){ /* v2.2 label clearance: every drawn NP
  pendingLabels.push({c,x,headTop,bubble:!!bubble});
  if(c===player)framePlayerHead={x,headTop}; /* v2.5 exact head for tight אני label + pink triangle stack */
 }
+function positionQuestCard(){ /* v2.6 quest card not overlap fountain top if feasible: step to the other side, else fade */
+ const q=document.getElementById("quest");if(!q||q.style.display==="none"||!started||!quest)return;
+ const zoom=currentZoom();
+ const fx=(1300-cam.x)*zoom+VW/2,fTop=(532-cam.y)*zoom+VH/2,fBot=(832-cam.y)*zoom+VH/2,fHalf=205*zoom;
+ const fountain={x0:fx-fHalf,x1:fx+fHalf,y0:fTop,y1:fBot};
+ const r=q.getBoundingClientRect();
+ if(r.width<2)return;
+ const card={x0:r.left,x1:r.right,y0:r.top,y1:r.bottom};
+ if(!rectsOverlap(card,fountain,6)){ /* clear: restore default right side */
+  if(q.dataset.side){q.dataset.side="";q.style.left="";q.style.right="";q.style.opacity=""}return}
+ const w=r.width,leftCard={x0:12,x1:12+w,y0:r.top,y1:r.bottom};
+ if(q.dataset.side!=="left"&&!rectsOverlap(leftCard,fountain,6)){
+  q.dataset.side="left";q.style.left="12px";q.style.right="auto";q.style.opacity="";return}
+ if(q.dataset.side==="left"&&!rectsOverlap(card,fountain,6)){q.style.opacity="";return}
+ q.style.opacity=".45"; /* no clean side (narrow screen): fade so fountain top stays visible */}
 function drawPendingLabels(){
  const placed=[],hudZones=hudZonesWorld();
  /* v2.3 tight clusters: player + quest target get first pick, then nearest NPCs */
@@ -629,12 +649,13 @@ function drawPendingLabels(){
   const label=L.c.name,w2=ctx.measureText(label).width+15;
   const isPlayer=L.c===player;
   const baseTop=isPlayer?L.headTop-39:L.headTop-24; /* label anchored to head — v2.5 אני label always tight above player head: label bottom headTop-18, pink triangle headTop-17..-3, head below */
-  const alpha=isPlayer?1:labelAlpha(L,w2,baseTop);
+  const alpha=labelAlpha(L,w2,baseTop); /* v2.6 player label fades/hides behind stall/scenery like NPCs */
+  if(isPlayer)framePlayerLabelAlpha=alpha;
   if(alpha<.15)continue; /* hidden behind scenery / offscreen: no label at all */
   /* v2.4 cluster labels: small displacement only (max 26px side, 14px up), never far above/right,
      never over stall sign/balloon/speech bubble/HUD/top edge; hide if no clean spot near head */
   let best=null;
-  if(isPlayer)best={x:L.x,top:baseTop,rect:{x0:L.x-w2/2,x1:L.x+w2/2,y0:baseTop,y1:L.headTop,hard:true},cost:0}; /* v2.5 spawn cluster: אני never displaced/hidden, others yield */
+  if(isPlayer)best={x:L.x,top:baseTop,rect:{x0:L.x-w2/2,x1:L.x+w2/2,y0:baseTop,y1:L.headTop,hard:true},cost:0}; /* v2.5 spawn cluster: אני never displaced, others yield (v2.6: still fades/hides behind scenery) */
   for(const dy of(isPlayer?[]:[0,-14,10]))for(const off of[0,-14,14,-26,26]){
    const cx=L.x+off,ct=baseTop+dy,rect={x0:cx-w2/2,x1:cx+w2/2,y0:ct,y1:ct+21};
    if(!labelSpotClean(rect,placed,hudZones))continue;
@@ -671,7 +692,7 @@ function layoutSigns(){ /* v2.5 building signs never overlap each other/HUD/hint
  const zoom=currentZoom(),hud=hudZonesScreen(),placed=[];
  const reserve=(cx,cy,w,hh)=>placed.push({x0:cx-w/2,x1:cx+w/2,y0:cy-hh/2,y1:cy+hh/2});
  const pl=pendingLabels.find(L=>L.c===player);
- if(pl){ctx.font="900 13px 'Segoe UI',Arial";const w=(ctx.measureText(pl.c.name).width+15)*zoom;
+ if(pl&&labelAlpha(pl,60,pl.headTop-39)>=.15){ctx.font="900 13px 'Segoe UI',Arial";const w=(ctx.measureText(pl.c.name).width+15)*zoom;
   reserve((pl.x-cam.x)*zoom+VW/2,(pl.headTop-19.5-cam.y)*zoom+VH/2,w+8,43*zoom)} /* אני label + triangle stack reserved */
  if(quest&&(quest.stage==="go"||quest.stage==="deliver")){const n=quest.target,nBaseH=(n.old?96:104)*n.scale,
   by=n.y-nBaseH+4+nBaseH*spriteHeadFrac(charVariant(n))-50;
@@ -1257,6 +1278,7 @@ function drawMarketStall(mx,my,mc,ic,t){ /* depth-sorted market stall */
    ctx.moveTo(mx-112+i*28,my-58);ctx.lineTo(mx-84+i*28,my-58);ctx.lineTo(mx-72+i*28,my-104);ctx.lineTo(mx-100+i*28,my-104);ctx.closePath();ctx.fill()}
   ctx.strokeStyle="rgba(120,60,30,.35)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(mx-112,my-58);ctx.lineTo(mx+112,my-58);ctx.stroke();
   ctx.font="38px serif";ctx.textAlign="center";
+  frameLabelBlockers.push({x0:mx-88,x1:mx+88,y0:my-16,y1:my+24}); /* v2.6 apple/produce row: המורה/סבא labels never covered by / overlapping the apple row */
   for(let i=0;i<5;i++)ctx.fillText(ic,mx-64+i*32,my+12+Math.sin(t*2+i)*2);
   frameSigns.push({txt:"שוק החסד",cx:mx,cy:my+51,w:116,h:34,fs:19,stroke:mc})} /* v2.5 deferred sign */
 function drawRichScenery(t){
@@ -1310,6 +1332,12 @@ function drawForeground(t){
 }
 function draw(t){
  frameLabelBlockers=[];frameSigns=[]; /* v2.4 per-frame sign/balloon blockers for labels */
+ positionQuestCard(); /* v2.6 quest card steps aside from fountain top when feasible */
+ if(QUALITY>=.6&&!safeMode){const fz=currentZoom(); /* v2.6 foreground balloons drawn over labels: register as label blockers so המורה/סבא labels are never covered by a balloon */
+  for(let i=0;i<3;i++){const bx=((i*520+t*24-cam.x*.06)%(VW+420)+(VW+420))%(VW+420)-210;
+   const by=118+i*64+Math.sin(t*.8+i*2)*16;
+   frameLabelBlockers.push({x0:cam.x+(bx-52-VW/2)/fz,x1:cam.x+(bx+52-VW/2)/fz,
+    y0:cam.y+(by-62-VH/2)/fz,y1:cam.y+(by+104-VH/2)/fz})}}
  ctx.setTransform(DPR,0,0,DPR,0,0);
  /* sky + parallax layers: sun glow/rays, shaded clouds, distant rounded skyline,
     snow-capped mountains, three tree-dotted hill layers (all procedural) */
@@ -1544,9 +1572,10 @@ function draw(t){
  ents.sort((a,b)=>a.y-b.y).forEach(e=>{try{e.f()}catch(err){window.__cityRecover()}});
  layoutSigns(); /* v2.5 signs placed first (אני reserved), NPC labels then avoid final sign spots */
  drawPendingLabels();
+ ctx.save();ctx.globalAlpha=framePlayerLabelAlpha; /* v2.6 triangle fades/hides with אני label behind stall/scenery */
  ctx.fillStyle="#e6517a";ctx.beginPath();const pBaseH=104*player.scale*(.82+AGES.indexOf(ageOf())*.055),pHead=framePlayerHead?framePlayerHead.headTop:player.y-pBaseH+4+pBaseH*spriteHeadFrac(S.char||0),px=framePlayerHead?framePlayerHead.x:player.x; /* v2.5 pink triangle tight between אני label and head: top headTop-17, tip headTop-3 */
  ctx.moveTo(px-11,pHead-17);ctx.lineTo(px+11,pHead-17);ctx.lineTo(px,pHead-3);ctx.closePath();ctx.fill();
- ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();
+ ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();ctx.restore();
  /* quest marker over giver */
  if(quest&&(quest.stage==="go"||quest.stage==="deliver")){const n=quest.target,nBaseH=(n.old?96:104)*n.scale,by=n.y-nBaseH+4+nBaseH*spriteHeadFrac(charVariant(n))-50+Math.sin(t*4)*3; /* exclamation clear of label/head, attached above target */
   ctx.fillStyle="#e6517a";ctx.beginPath();ctx.arc(n.x,by,21,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.stroke();
