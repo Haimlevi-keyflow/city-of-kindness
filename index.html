@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v4.9</title>
+<title>עיר החסד — City of Kindness v5.0</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -65,11 +65,14 @@ h1{margin:4px 0 0;font-size:clamp(40px,8vw,68px);font-weight:950;letter-spacing:
 #quest b{font-size:15px}.card{padding:14px 10px;border-radius:26px}h1{font-size:36px}.sub{font-size:14px}.chips span{font-size:11px;padding:4px 9px}.mini{transform:scale(.72);transform-origin:top center;height:110px;margin:0 auto}.char{padding:7px 2px 7px;border-radius:18px}.char b{font-size:14px;margin-top:8px}
 #chars{gap:8px}#joy{width:106px;height:106px;bottom:16px;inset-inline-start:16px}
 #act{width:82px;height:82px;bottom:26px;inset-inline-end:16px}#enter{font-size:20px;padding:13px 34px}}
-#quest .steps{letter-spacing:2px;color:#8be9c5;font-weight:950}#quest .timer{color:#ffcc80;font-weight:950}#quest .choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#quest .choices button{padding:7px 10px;font-size:13px;background:linear-gradient(145deg,#ff8a3d,#ffb300);color:#4a2400;border-color:#fff3cf}#act.ready{outline:4px solid #ffd54f;transform:scale(1.06);box-shadow:0 0 0 6px rgba(255,213,79,.35),0 14px 34px rgba(0,0,0,.35)}
+#quest .steps{letter-spacing:2px;color:#8be9c5;font-weight:950}#quest .timer{color:#ffcc80;font-weight:950}#quest .choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#quest .choices button{padding:7px 10px;font-size:13px;background:linear-gradient(145deg,#ff8a3d,#ffb300);color:#4a2400;border-color:#fff3cf}#crossing{top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;display:none;flex-direction:column;gap:6px;align-items:center;background:linear-gradient(160deg,rgba(13,38,76,.92),rgba(21,74,110,.88));border:2px solid #ffd54f;border-radius:20px;padding:10px 18px;font-weight:950;text-align:center;max-width:min(92vw,440px);box-shadow:0 16px 40px rgba(8,30,60,.4)}
+#crossBar{width:min(72vw,320px);height:12px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}#crossFill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#35c759,#ffd54f);transition:width .25s}
+#act{white-space:normal;line-height:1.15;padding:8px;font-size:15px}
+#act.ready{outline:4px solid #ffd54f;transform:scale(1.06);box-shadow:0 0 0 6px rgba(255,213,79,.35),0 14px 34px rgba(0,0,0,.35)}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
 </head><body class="start-open"><canvas id="c"></canvas>
-<div class="hud" id="top"><span class="pill" id="logo">🌈 עיר החסד</span><span class="pill" id="diam">💎 0</span><span class="pill" id="age">🎂 5</span><button id="langBtn">🌐 English</button><button id="charBtn">🧒</button></div>
+<div class="hud" id="top"><span class="pill" id="logo">🌈 עיר החסד</span><span class="pill" id="diam">💎 0</span><span class="pill" id="age">🎂 5</span><button id="langBtn">🌐 English</button><button id="charBtn">🧒</button><button id="camBtn">🎥</button></div><div class="hud" id="crossing"><div id="crossText"></div><div id="crossBar"><div id="crossFill"></div></div></div>
 <div class="hud" id="quest"></div><div class="hud" id="arrow"><span id="arrowGlyph">⬆</span></div><div class="hud" id="edgeMarker"><span id="edgeArrow">➤</span><b>!</b><span id="edgeDist"></span></div><div class="hud" id="toast"></div>
 <div class="hud" id="joy"><div id="stick"></div></div><button class="hud" id="act">💛 עזרה</button>
 <div id="start"><div class="card"><button id="startLang">🌐 English</button><div style="font-size:44px">🌈🏡💛</div><h1 id="title">עיר החסד</h1>
@@ -89,9 +92,9 @@ const CHARS=[
 {name:"ליאן",en:"Lian",shirt:0xffd54f,pants:0xe65100,hair:"#a33b20",skin:"#e8b184",girl:1,style:"waves",pack:0x4fc3f7,shoe:0xff7043}];
 const MISSIONS=[
 {age:5,he:"ללוות סבתא במעבר החציה",en:"Help Grandma cross the street",x:4.2,z:6.8,d:5,steps:[{type:"escort",he:"גשו לסבתא ולחצו עזרה",en:"Go to Grandma and press Help",x:4.2,z:6.8}]},
-{age:5,he:"זר פרחים לאמא",en:"A flower bouquet for Mom",x:-12,z:18,d:6,steps:[
-{type:"collect",he:"אספו 3 פרחים זוהרים",en:"Collect 3 glowing flowers",points:[[6,16],[-6,20],[10,24]]},
-{type:"goto",he:"הביאו את הזר לאמא ולחצו עזרה",en:"Bring the bouquet to Mom and press Help",x:-12,z:18}]},
+{age:5,he:"זר פרחים לאמא",en:"A flower bouquet for Mom",x:-13.5,z:12.5,d:6,steps:[
+{type:"collect",he:"אספו 3 פרחים זוהרים",en:"Collect 3 glowing flowers",points:[[3.8,16],[-3.8,20],[4.2,28.5]]},
+{type:"goto",he:"הביאו את הזר לאמא ולחצו עזרה",en:"Bring the bouquet to Mom and press Help",x:-13.5,z:12.5}]},
 {age:7,he:"סל אוכל לשכן",en:"Food basket for a neighbor",x:-18,z:6,d:8,steps:[
 {type:"goto",he:"קחו סל מהשוק",en:"Pick up a basket at the market",x:-24,z:-18},
 {type:"collect",he:"אספו לחם, פירות וחלב",en:"Collect bread, fruit and milk",points:[[-16,-10],[-14,-16],[-24,-6]]},
@@ -142,8 +145,8 @@ let lang=localStorage.getItem('city-kindness-lang')||'he';
 let sel=+localStorage.getItem('city-kindness-char')||0;
 let S=JSON.parse(localStorage.getItem('city-kindness-v4')||'{"diamonds":0,"age":5,"mission":0,"step":0,"gotList":[],"seq":0}');
 S.mission=Math.min(Math.max(0,S.mission|0),MISSIONS.length);S.step=Math.max(0,S.step|0);S.gotList=Array.isArray(S.gotList)?S.gotList:[];S.seq=Math.max(0,S.seq|0);if(MISSIONS[S.mission]){S.age=MISSIONS[S.mission].age;if(S.step>=MISSIONS[S.mission].steps.length)S.step=0}
-const T={he:{title:"עיר החסד",sub:"גרפיקה בינלאומית תלת־ממדית · עולם פתוח של מעשים טובים",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛",step:"שלב",ageMission:"משימה לגיל",collected:"נאספו",tryAgain:"לא נורא, נסו שוב — לא איבדתם יהלומים 💛",stepDone:"מעולה! לשלב הבא ⭐",timeUp:"הזמן נגמר, מתחילים את השלב מחדש בלי לאבד יהלומים 💛",follow:"עקבו אחרי הניצוצות ✨",choose:"בחרו תשובה 👇",sequence:"הסדר לזכור"},
-en:{title:"City of Kindness",sub:"International 3D graphics · An open world of good deeds",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛",step:"Step",ageMission:"Mission for age",collected:"Collected",tryAgain:"No worries, try again — no diamonds lost 💛",stepDone:"Great! Next step ⭐",timeUp:"Time is up — restart this step with no diamonds lost 💛",follow:"Follow the sparkles ✨",choose:"Choose an answer 👇",sequence:"Order to remember"}};
+const T={he:{title:"עיר החסד",sub:"גרפיקה בינלאומית תלת־ממדית · עולם פתוח של מעשים טובים",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה · 🎥 לאיפוס מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛",step:"שלב",ageMission:"משימה לגיל",collected:"נאספו",tryAgain:"לא נורא, נסו שוב — לא איבדתם יהלומים 💛",stepDone:"מעולה! לשלב הבא ⭐",timeUp:"הזמן נגמר, מתחילים את השלב מחדש בלי לאבד יהלומים 💛",follow:"עקבו אחרי הניצוצות ✨",answer:"בחרו תשובה 👇",sequence:"הסדר לזכור",helpGo:"💛 אל ה־!",helpFollow:"✨ עקבו אחרי הניצוצות",helpChoose:"👇 בחרו תשובה",helpOrder:"📚 סדר הספרים",lookBoth:"👀 מסתכלים לשני הצדדים…",onRoad:"🚶 על מעבר החציה — לאט ובטוח",safeSide:"✅ הגענו לצד הבטוח!",tapGo:"✨ הולכים לשם…",tapBlocked:"לא מצאתי דרך לשם — נסו מקום פתוח 💛",camReset:"🎥 מצלמה"},
+en:{title:"City of Kindness",sub:"International 3D graphics · An open world of good deeds",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera · 🎥 resets camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛",step:"Step",ageMission:"Mission for age",collected:"Collected",tryAgain:"No worries, try again — no diamonds lost 💛",stepDone:"Great! Next step ⭐",timeUp:"Time is up — restart this step with no diamonds lost 💛",follow:"Follow the sparkles ✨",answer:"Choose an answer 👇",sequence:"Order to remember",helpGo:"💛 Go to the !",helpFollow:"✨ Follow the sparkles",helpChoose:"👇 Choose an answer",helpOrder:"📚 Book order",lookBoth:"👀 Look both ways…",onRoad:"🚶 On the crossing — slow and safe",safeSide:"✅ We reached the safe side!",tapGo:"✨ Walking there…",tapBlocked:"No path there — try an open spot 💛",camReset:"🎥 Camera"}};
 function save(){localStorage.setItem('city-kindness-v4',JSON.stringify(S))}
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -213,7 +216,7 @@ vert?x+s*(w/2-.3):x,.125+lv,vert?z:z+s*(d/2-.3));edge.castShadow=false});
 for(let i=-4;i<=4;i++){const s=box(vert?.28:2.2,.03,vert?2.2:.28,0xfff8e1,vert?x:x+i*7,.13+lv,vert?z+i*7:z);s.castShadow=false}return r}
 road(130,9,0,0);road(9,130,0,0);road(110,8,0,-34);road(110,8,0,34);road(8,110,-34,0);road(8,110,34,0);
 // zebra crossing used by the Grandma escort sequence (x=9, across z=0 road)
-for(let i=0;i<7;i++){const stripe=box(3.4,.045,.58,0xffffff,9,.17,-3.6+i*1.2);stripe.castShadow=false}
+const zebraStripes=[];for(let i=0;i<7;i++){const stripe=box(3.4,.045,.58,0xffffff,9,.17,-3.6+i*1.2);stripe.castShadow=false;stripe.material=new THREE.MeshBasicMaterial({color:0xffffff});zebraStripes.push(stripe)}
 [-1,1].forEach(s=>{const kerb=box(3.8,.16,.42,s<0?0xffd54f:0x35c4b5,9,.16,s*5.05);kerb.castShadow=false});
 const plazaRim=new THREE.Mesh(new THREE.TorusGeometry(17,.2,10,72),M(0xffd54f,.6));
 plazaRim.rotation.x=Math.PI/2;plazaRim.scale.z=.45;plazaRim.position.y=.23;plazaRim.receiveShadow=true;scene.add(plazaRim);
@@ -231,13 +234,15 @@ t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2.2,5);deck.material.map=t;dec
 [-5.25,5.25].forEach((x,i)=>{const b=box(.55,.06,25,i?0x35c4b5:0xffd54f,x,.15,18.5);b.castShadow=false});
 for(let i=0;i<9;i++){[-4.35,4.35].forEach((x,j)=>{const dot=cyl(.62,.62,.035,[0xff8fab,0x35c4b5,0xffd54f][(i+j)%3],x,.155,8.6+i*2.55,scene,22);dot.castShadow=false})}
 // flower beds + low hedges flanking the promenade: colourful foreground, no plain beige
-[-7.4,7.4].forEach((bx,side)=>{const bed=box(3.1,.34,24,0x5d4037,bx,.17,18.5);bed.castShadow=false;
-const soil=box(2.7,.12,23.4,0x3e7d32,bx,.4,18.5);soil.castShadow=false;
-for(let i=0;i<26;i++){const fz=7.4+i*.92,fx=bx+((i*37)%3-1)*.85;
+[-7.4,7.4].forEach((bx,side)=>{const bed=box(3.1,.34,20.5,0x5d4037,bx,.17,20.2);bed.castShadow=false;
+const soil=box(2.7,.12,19.9,0x3e7d32,bx,.4,20.2);soil.castShadow=false;
+for(let i=0;i<22;i++){const fz=11+i*.92,fx=bx+((i*37)%3-1)*.85;
 sph(.34,[0xff4081,0xffeb3b,0xff9800,0xba68c8,0xffffff][(i+side)%5],fx,.78,fz).castShadow=false;
 sph(.42,0x2e9e4f,fx+(side?.55:-.55),.62,fz+.4).castShadow=false}
-for(let i=0;i<6;i++)sph(.85,0x35a852,bx+(side?1.35:-1.35),.72,9+i*4.1).castShadow=false;
-for(let hz=8.5;hz<=29.5;hz+=3.4)addBoxCollider(bx,hz,1.75,1.85,0,1.5)});
+for(let i=0;i<5;i++)sph(.85,0x35a852,bx+(side?1.35:-1.35),.72,12.5+i*4.1).castShadow=false;
+// Beds start south of the arch so the promenade has a real north exit
+// (v5.0: Mom/flowers were unreachable behind the hedge).
+for(let hz=11.9;hz<=29.5;hz+=3.4)addBoxCollider(bx,hz,1.75,1.85,0,1.5)});
 // welcome arch north of spawn, sign facing the arriving camera
 const arch=new THREE.Group();arch.position.set(0,0,8.2);scene.add(arch);
 [-5.9,5.9].forEach(px=>{cyl(.42,.52,7.6,0xff8fab,px,3.8,0,arch);sph(.72,0xff4081,px,7.95,0,arch);
@@ -249,7 +254,7 @@ welcomeSign.position.set(0,7.35,.34);welcomeSign.renderOrder=4;arch.add(welcomeS
 pendingSigns.push({mesh:welcomeSign,he:'ברוכים הבאים לעיר החסד',en:'Welcome to the City of Kindness',bg:'#00897b'});
 [-5.9,5.9].forEach(px=>addCollider(px,8.2,.8,8.6));registerFader(arch,0,8.2,6.6,8.6);
 // No bunting over the spawn promenade: foreground cones blocked the
-// welcome sign and the player in the arriving camera view (v4.9).
+// welcome sign and the player in the arriving camera view (v5.0).
 })();
 // fountain + heart gate
 (function fountain(){const g=new THREE.Group();scene.add(g);cyl(5.2,5.8,1,0xb0bec5,0,.5,0,g,28);
@@ -380,7 +385,7 @@ x.fillStyle='#17324f';let fs=40;x.font='900 '+fs+'px Arial';
 while(x.measureText(text).width>248&&fs>20){fs-=2;x.font='900 '+fs+'px Arial'}
 x.textAlign='center';x.textBaseline='middle';x.fillText(text,192,50);
 const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
-const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:true,depthWrite:false,sizeAttenuation:false}));s.scale.set(.145,.036,1);s.renderOrder=20;return s}
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:true,depthWrite:false,sizeAttenuation:true}));s.scale.set(3.1,.78,1);s.renderOrder=20;return s}
 function makeKid(cfg,scale=1){const g=new THREE.Group();const skin=new THREE.Color(cfg.skin),hair=new THREE.Color(cfg.hair);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.54,.72,8,18),M(cfg.shirt,.65));body.position.y=1.22;body.castShadow=true;g.add(body);
 const stripe=new THREE.Mesh(new THREE.TorusGeometry(.53,.075,8,24),M(0xffffff,.55));stripe.position.y=1.28;stripe.rotation.x=Math.PI/2;stripe.scale.z=.72;g.add(stripe);
@@ -436,12 +441,12 @@ function characterBaseY(x,z,scale){return surfaceHeightAt(x,z)+.915*scale-.02}
 let player=makeKid(CHARS[sel],.82+S.age*.018);
 player.position.set(0,characterBaseY(0,13,.82+S.age*.018),13);scene.add(player);
 let playerBaseY=player.position.y;
-let playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.62;player.add(playerLabel);
+let playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.82;player.add(playerLabel);
 const npcs=MISSIONS.map((m,i)=>{const cfg={shirt:NPCDEF[i][2],pants:0x455a64,hair:i===0?'#e8eef2':'#4a2c14',skin:'#f2c79b',girl:i%2,style:i===0?'bun':i%2?'bob':'curly',pack:0x90a4ae,shoe:0xffffff};
 const npcScale=i===0?.92:1,g=makeKid(cfg,npcScale);
 const baseY=characterBaseY(m.x,m.z,npcScale);
 g.position.set(m.x,baseY,m.z);g.rotation.y=Math.atan2(-m.x,-m.z);scene.add(g);
-const lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);lab.position.y=3.38;g.add(lab);
+const lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);lab.position.y=3.58;g.add(lab);
 registerFader(g,m.x,m.z,1.25,3.7);
 return{g,lab,phase:i*1.7,baseY,fader:faders[faders.length-1]}});
 const marker=new THREE.Group();scene.add(marker);
@@ -452,27 +457,34 @@ x.beginPath();x.arc(96,96,86,0,7);x.fillStyle='#ff7043';x.fill();x.lineWidth=13;
 x.fillStyle='#ffffff';x.beginPath();if(x.roundRect)x.roundRect(82,30,28,78,14);else x.rect(82,30,28,78);x.fill();
 x.beginPath();x.arc(96,140,17,0,7);x.fill();
 const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
-const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:true,depthWrite:false,sizeAttenuation:false}));
-s.scale.set(.078,.078,1);s.position.y=.32;s.renderOrder=21;return s})();marker.add(bang);
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:true,depthWrite:false,sizeAttenuation:true}));
+s.scale.set(1.15,1.15,1);s.position.y=.42;s.renderOrder=21;return s})();marker.add(bang);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,.11,10,36),new THREE.MeshBasicMaterial({color:0xffd54f}));
 ring.rotation.x=Math.PI/2;ring.position.y=.12;scene.add(ring);
 const stepMarkers=new THREE.Group();scene.add(stepMarkers);let stepTimeLeft=null,questSig='';
+// Sparkle guidance trail: a dotted line of light from the player toward
+// the current mission target, so the next step is always findable.
+const guideSparkles=[];for(let i=0;i<16;i++){const s=sph(.17,i%2?0xffd54f:0x69f0ae,0,-5,0);
+s.material=new THREE.MeshBasicMaterial({color:i%2?0xffd54f:0x69f0ae,transparent:true,opacity:.9,depthTest:false});
+s.castShadow=false;s.renderOrder=18;guideSparkles.push(s)}
+const tapMarker=new THREE.Mesh(new THREE.TorusGeometry(.85,.1,10,32),new THREE.MeshBasicMaterial({color:0x35c759}));
+tapMarker.rotation.x=Math.PI/2;tapMarker.position.y=.18;tapMarker.visible=false;scene.add(tapMarker);
 // UI
 function renderChars(){$('chars').innerHTML=CHARS.map((c,i)=>
 `<div class="char ${i===sel?'sel':''}" data-i="${i}"><div class="mini ${c.girl?'girl':''}" style="--hair:${c.hair}"><div class="mhead" style="background:${c.skin}"><div class="mhair"></div>${c.girl?'<div class="mbow">🎀</div>':''}<div class="meye l"></div><div class="meye r"></div><div class="mcheek l"></div><div class="mcheek r"></div><div class="msmile"></div></div><div class="mneck" style="background:${c.skin}"></div><div class="mbody" style="background:#${c.shirt.toString(16).padStart(6,'0')}"><div class="marm l" style="background:#${c.shirt.toString(16).padStart(6,'0')}"></div><div class="marm r" style="background:#${c.shirt.toString(16).padStart(6,'0')}"></div></div>${c.girl?`<div class="mskirt" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div>`:''}<div class="mlegs"><div class="mleg" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div><div class="mleg" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div></div></div><b>${lang==='he'?c.name:c.en}</b></div>`).join('');
 document.querySelectorAll('.char').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;localStorage.setItem('city-kindness-char',sel);
 const pos=player.position.clone(),rot=player.rotation.y;scene.remove(player);
 player=makeKid(CHARS[sel],.82+S.age*.018);player.position.copy(pos);player.rotation.y=rot;scene.add(player);
-playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.62;player.add(playerLabel);renderChars()})}
+playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.82;player.add(playerLabel);renderChars()})}
 function toast(msg){$('toast').textContent=msg;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2600)}
 function refresh(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=lang==='he'?'עיר החסד — City of Kindness v4.9':'City of Kindness v4.9';
+document.title=lang==='he'?'עיר החסד — City of Kindness v5.0':'City of Kindness v5.0';
 $('title').textContent=t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;$('enter').textContent=t.enter;$('hint').textContent=t.hint;
 $('logo').textContent='🌈 '+t.title;$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent=lang==='he'?'🌐 English':'🌐 עברית';
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent='🎂 '+S.age;
 signMeshes.forEach(s=>{s.mesh.material.map=signTexture(s.he,s.en,s.bg||'#e91e63');s.mesh.material.needsUpdate=true});
-npcs.forEach((n,i)=>{const old=n.lab;n.g.remove(old);n.lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);n.lab.position.y=3.38;n.g.add(n.lab)});
-player.remove(playerLabel);playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.62;player.add(playerLabel);
+npcs.forEach((n,i)=>{const old=n.lab;n.g.remove(old);n.lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);n.lab.position.y=3.58;n.g.add(n.lab)});
+player.remove(playerLabel);playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.82;player.add(playerLabel);
 renderChars();questSig='';buildStepMarkers();updateQuest()}
 const HELP_RANGE=3.8; // centre-to-centre in world units; bodies are ~0.65 radius each
 const METERS_PER_UNIT=.6; // character height ~3 units, so display metres at this scale
@@ -533,24 +545,30 @@ if(st.time)extra+=`<br><span class="timer">⏱️ ${Math.max(0,Math.ceil(stepTim
 if(st.type==='sequence')extra+=`<br>${t.sequence}: ${st.sequence.join(' ')}<br>⭐ ${S.seq}/${st.sequence.length}`;
 const canChoose=near&&(st.type==='choice'||st.type==='resource'||st.type==='sequence');
 if(canChoose){const opts=st.type==='sequence'?st.sequence.map(x=>({he:x,en:x})):st.choices;
-extra+=`<br>${t.choose}<div class="choices">`+opts.map((c,i)=>`<button onclick="window.__missionChoice(${i})">${lang==='he'?c.he:c.en}</button>`).join('')+'</div>'}
+extra+=`<br>${t.answer}<div class="choices">`+opts.map((c,i)=>`<button onclick="window.__missionChoice(${i})">${lang==='he'?c.he:c.en}</button>`).join('')+'</div>'}
 else if(st.type==='collect'||st.type==='route'||st.type==='timed')extra+=`<br>${t.follow}`;
 else if(near&&!escortStage)extra+=`<br>${t.ready}`;
 const dots=m.steps.map((_,i)=>i<S.step?'●':i===S.step?'◉':'○').join(' ');
 const sig=[lang,S.mission,S.step,S.gotList.join(','),S.seq,canChoose,Math.ceil(stepTimeLeft||0),escortStage,near,d.toFixed(1)].join('|');
 if(sig!==questSig){questSig=sig;
 $('quest').innerHTML=`<b>💛 ${t.quest} · 🎂 ${m.age}</b><br>${lang==='he'?m.he:m.en}<br><span class="steps">${dots}</span> ${t.step} ${S.step+1}/${m.steps.length}<br>${lang==='he'?st.he:st.en}<br><span class="dist">${formatDistance(d)}</span> · 💎 ${m.d}${escortStage?'<br>'+escortStage:''}${extra}`}
-const act=$('act');act.classList.toggle('ready',near&&!escort&&(st.type==='goto'||st.type==='escort'));
+const act=$('act');
+act.textContent=escort?t.crossing:(st.type==='choice'||st.type==='resource')?t.helpChoose:
+st.type==='sequence'?t.helpOrder:(st.type==='collect'||st.type==='route'||st.type==='timed')?t.helpFollow:
+near?t.help:t.helpGo;
+act.classList.toggle('ready',near&&!escort&&(st.type==='goto'||st.type==='escort'));
 act.disabled=!!escort;act.style.opacity=escort?.45:1;act.style.display='';
 stepMarkers.visible=true;
-marker.visible=ring.visible=true;marker.position.set(q.x,4.85+Math.sin(performance.now()/300)*.18,q.z);ring.position.set(q.x,.12,q.z)}
+marker.visible=ring.visible=true;marker.position.set(q.x,5.05+Math.sin(performance.now()/300)*.18,q.z);ring.position.set(q.x,.12,q.z)}
 function resetJoystick(){joyId=null;joyVec={x:0,y:0};const st=$('stick');
 if(st){st.style.transition='transform .14s ease-out';st.style.transform='translate(-50%,-50%)'}}
-function clearMovement(){target=null;vel.set(0,0,0);resetJoystick()}
+function clearMovement(){target=null;pathQueue=[];tapMarker.visible=false;vel.set(0,0,0);resetJoystick()}
 function toggleLang(){clearMovement();lang=lang==='he'?'en':'he';localStorage.setItem('city-kindness-lang',lang);refresh()}
 $('langBtn').onclick=toggleLang;$('startLang').onclick=toggleLang;
 $('charBtn').onclick=()=>{clearMovement();$('start').style.display='flex';document.body.classList.add('start-open')};
 $('enter').onclick=()=>{clearMovement();$('start').style.display='none';document.body.classList.remove('start-open')};
+function resetCamera(){camResetT=1;toast(T[lang].camReset)}
+$('camBtn').onclick=()=>resetCamera();
 // HUD taps must never reach the canvas click-to-move / camera drag
 document.querySelectorAll('.hud,#start').forEach(el=>{['pointerdown','pointerup','pointercancel'].forEach(ev=>
 el.addEventListener(ev,e=>e.stopPropagation()))});
@@ -563,7 +581,7 @@ if(window.__cheer)__cheer();toast(`💎 ${T[lang].done} ${m.d}`);refresh();
 for(let i=0;i<24;i++){const h=sph(.16,[0xff4081,0xffd54f,0x69f0ae][i%3],q.x+(Math.random()-.5)*3,2+Math.random()*2,q.z+(Math.random()-.5)*3);
 h.material=new THREE.MeshBasicMaterial({color:h.material.color});setTimeout(()=>scene.remove(h),1400)}}
 function startEscort(m){clearMovement();
-escort={phase:'greet',t:0,seg:0,lastDist:1e9,stuckT:0,path:[[4.2,6.8],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]]};
+escort={phase:'greet',t:0,seg:0,lastDist:1e9,stuckT:0,onRoad:false,safeSide:false,path:[[4.2,6.8],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]]};
 toast(T[lang].greet);updateQuest()}
 let lastHelpAt=0;
 function doHelp(){const now=performance.now();
@@ -573,13 +591,25 @@ if(missionDistance(m)>HELP_RANGE){toast(T[lang].far+' · '+formatDistance(missio
 lastHelpAt=now;
 if(st.type==='escort'){startEscort(m);return true}
 if(st.type==='goto'){advanceStep();return true}
-if(st.type==='choice'||st.type==='resource'||st.type==='sequence'){toast(T[lang].choose);questSig='';updateQuest();return true}
+if(st.type==='choice'||st.type==='resource'||st.type==='sequence'){toast(T[lang].answer);questSig='';updateQuest();return true}
 toast(T[lang].follow);return false}
-function updateEscort(dt,t){if(!escort)return;const m=MISSIONS[0],n=npcs[0];escort.t+=dt;
+function escortProgress(){if(!escort)return 0;const n=npcs[0];let total=0,done=0;
+for(let i=1;i<escort.path.length;i++){const seg=Math.hypot(escort.path[i][0]-escort.path[i-1][0],escort.path[i][1]-escort.path[i-1][1]);total+=seg;
+if(i<=escort.seg)done+=seg;else if(i===escort.seg+1)done+=seg-Math.hypot(escort.path[i][0]-n.g.position.x,escort.path[i][1]-n.g.position.z)}
+return total?THREE.MathUtils.clamp(done/total,0,1):0}
+function updateCrossingBanner(){const el=$('crossing');
+if(!escort){el.style.display='none';return}
+el.style.display='flex';
+const pct=escort.phase==='greet'?0:escort.phase==='thanks'?100:Math.round(escortProgress()*100);
+$('crossFill').style.width=pct+'%';
+$('crossText').textContent=(escort.phase==='greet'?T[lang].lookBoth:
+escort.phase==='thanks'?T[lang].safeSide:
+npcs[0].g.position.z<4.5&&npcs[0].g.position.z>-4.5?T[lang].onRoad:T[lang].crossing)+' · '+pct+'%'}
+function updateEscort(dt,t){updateCrossingBanner();if(!escort)return;const m=MISSIONS[0],n=npcs[0];escort.t+=dt;
 const face=(o,x,z)=>o.rotation.y=Math.atan2(x-o.position.x,z-o.position.z);
 if(escort.phase==='greet'){face(player,n.g.position.x,n.g.position.z);face(n.g,player.position.x,player.position.z);
 const nl=n.g.userData.limbs;nl.ar.rotation.z=-2.4+Math.sin(t*10)*.35;nl.ar.rotation.x=0;
-if(escort.t>1.25){escort.phase='walk';escort.t=0;toast(T[lang].crossing);updateQuest()}return}
+if(escort.t>1.25){escort.phase='walk';escort.t=0;toast(T[lang].lookBoth);updateQuest()}return}
 if(escort.phase==='walk'){let target=escort.path[escort.seg+1];
 if(!target){escort.phase='thanks';escort.t=0;toast(T[lang].thanks);updateQuest();return}
 let dx=target[0]-n.g.position.x,dz=target[1]-n.g.position.z,d=Math.hypot(dx,dz);
@@ -588,6 +618,8 @@ if(d<escort.lastDist-.01){escort.lastDist=d;escort.stuckT=0}else escort.stuckT+=
 if(escort.stuckT>2&&d<1.6){escort.seg++;escort.stuckT=0;escort.lastDist=1e9;
 target=escort.path[escort.seg+1];if(!target){escort.phase='thanks';escort.t=0;updateQuest();return}
 dx=target[0]-n.g.position.x;dz=target[1]-n.g.position.z;d=Math.hypot(dx,dz)}
+if(!escort.onRoad&&n.g.position.z<4.5&&n.g.position.z>-4.5){escort.onRoad=true;toast(T[lang].onRoad)}
+if(escort.onRoad&&!escort.safeSide&&n.g.position.z<=-4.5){escort.safeSide=true;toast(T[lang].safeSide);if(window.__cheer)__cheer()}
 const step=Math.min(d,dt*1.55),ux=d>.001?dx/d:0,uz=d>.001?dz/d:0;
 n.g.position.x+=ux*step;n.g.position.z+=uz*step;
 n.baseY=characterBaseY(n.g.position.x,n.g.position.z,n.g.scale.x);
@@ -611,13 +643,60 @@ escort.phase='thanks';escort.t=0;toast(T[lang].thanks);updateQuest()}
 return}
 if(escort.phase==='thanks'){face(player,n.g.position.x,n.g.position.z);face(n.g,player.position.x,player.position.z);
 const nl=n.g.userData.limbs;nl.al.rotation.z=2.4;nl.ar.rotation.z=-2.4+Math.sin(t*10)*.3;
-if(escort.t>1.5){escort=null;advanceStep()}}
+if(escort.t>1.5){escort=null;updateCrossingBanner();advanceStep()}}
 }
 const helpTap=e=>{e.preventDefault();e.stopPropagation();if(doHelp())clearMovement()};
 $('act').addEventListener('pointerdown',helpTap);$('act').addEventListener('click',helpTap);
 addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyE'){if(doHelp())clearMovement()}});
+// --- Tap-to-move pathfinding (grid A* around every collider) ---
+let pathQueue=[],pathGoal=null,pathReplans=0,stuckCheck={x:0,z:0,t:0};
+function blockedAt(x,z,pad=.72){if(Math.abs(x)>PLAYER_BOUND||Math.abs(z)>PLAYER_BOUND)return true;
+for(const c of colliders){const dx=x-c.x,dz=z-c.z;
+if(c.box){const cs=Math.cos(c.box.rot),sn=Math.sin(c.box.rot);
+if(Math.abs(cs*dx-sn*dz)<c.box.hw+pad&&Math.abs(sn*dx+cs*dz)<c.box.hd+pad)return true}
+else if(dx*dx+dz*dz<(c.r+pad)*(c.r+pad))return true}return false}
+function lineClear(x0,z0,x1,z1){const d=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(d/.5));
+for(let i=1;i<n;i++){const t=i/n;if(blockedAt(x0+(x1-x0)*t,z0+(z1-z0)*t,.68))return false}return true}
+function nearestFree(x,z){if(!blockedAt(x,z))return[x,z];
+for(let r=1;r<=14;r+=.7)for(let a=0;a<16;a++){const nx=x+Math.cos(a/16*6.283)*r,nz=z+Math.sin(a/16*6.283)*r;
+if(!blockedAt(nx,nz))return[nx,nz]}return null}
+function findPath(sx,sz,gx,gz){const start=nearestFree(sx,sz),goal=nearestFree(gx,gz);
+if(!start||!goal)return null;
+if(lineClear(start[0],start[1],goal[0],goal[1]))return[[goal[0],goal[1]]];
+const CELL=1.6,MIN=-56,N=Math.floor((56-MIN)/CELL)+1;
+const key=(i,j)=>j*N+i,open=new Map(),came=new Map(),gs=new Map();
+const si=Math.round((start[0]-MIN)/CELL),sj=Math.round((start[1]-MIN)/CELL);
+const gi=Math.round((goal[0]-MIN)/CELL),gj=Math.round((goal[1]-MIN)/CELL);
+const hcost=(i,j)=>Math.hypot(i-gi,j-gj);
+open.set(key(si,sj),[si,sj]);gs.set(key(si,sj),0);let guard=0;
+while(open.size&&guard++<6000){let bestK=null,bestF=1e18,best=null;
+for(const[k,v]of open){const f=(gs.get(k)??1e18)+hcost(v[0],v[1]);if(f<bestF){bestF=f;bestK=k;best=v}}
+open.delete(bestK);const[ci,cj]=best;
+if(ci===gi&&cj===gj){const pts=[];let k=bestK;
+while(k!==undefined){const i=k%N,j=Math.floor(k/N);pts.push([MIN+i*CELL,MIN+j*CELL]);k=came.get(k)}
+pts.reverse();pts.push(goal);
+// Smooth: skip waypoints with a clear straight line.
+const smooth=[];let cur=start;
+for(let i=0;i<pts.length;i++){if(i===pts.length-1||!lineClear(cur[0],cur[1],pts[i+1][0],pts[i+1][1])){smooth.push(pts[i]);cur=pts[i]}}
+return smooth}
+for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){if(!di&&!dj)continue;
+const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=N||nj>=N)continue;
+const nx=MIN+ni*CELL,nz=MIN+nj*CELL;
+if(blockedAt(nx,nz)&&!(ni===gi&&nj===gj))continue;
+if(di&&dj&&(blockedAt(MIN+(ci+di)*CELL,MIN+cj*CELL)||blockedAt(MIN+ci*CELL,MIN+(cj+dj)*CELL)))continue;
+const nk=key(ni,nj),ng=(gs.get(bestK)??1e18)+Math.hypot(di,dj);
+if(ng<(gs.get(nk)??1e18)){gs.set(nk,ng);came.set(nk,bestK);open.set(nk,[ni,nj])}}}
+return null}
+function setTapTarget(x,z){const path=findPath(player.position.x,player.position.z,x,z);
+if(!path||!path.length){toast(T[lang].tapBlocked);return false}
+pathQueue=path.map(pt=>new THREE.Vector3(pt[0],0,pt[1]));
+pathGoal=pathQueue[pathQueue.length-1].clone();pathReplans=0;
+target=pathQueue.shift();targetAge=0;
+stuckCheck={x:player.position.x,z:player.position.z,t:0};
+tapMarker.position.set(pathGoal.x,.18,pathGoal.z);tapMarker.visible=true;
+toast(T[lang].tapGo);return true}
 // movement: keys, joystick, click-to-move, camera drag
-const keys={},vel=new THREE.Vector3();let target=null,targetAge=0,camYaw=0,camPitch=.40,joyVec={x:0,y:0};camera.position.set(0,10.6,31.5);camera.lookAt(0,1.8,10.4);
+const keys={},vel=new THREE.Vector3();let target=null,targetAge=0,camYaw=0,camPitch=.40,camResetT=0,joyVec={x:0,y:0};camera.position.set(0,10.6,31.5);camera.lookAt(0,1.8,10.4);
 addEventListener('keydown',e=>keys[e.code]=1);addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=0);joyEnd()});
 const joy=$('joy'),stick=$('stick');let joyId=null;
@@ -638,14 +717,16 @@ addEventListener('pointercancel',e=>{if(e.pointerId===joyId)joyEnd()});
 addEventListener('touchend',joyEnd);addEventListener('touchcancel',joyEnd);
 const ray=new THREE.Raycaster(),groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 let drag=null,moved=0;
+$('c').addEventListener('dblclick',()=>resetCamera());
 $('c').addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0});
 $('c').addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-moved+=Math.abs(dx)+Math.abs(dy);if(moved>8){camYaw-=dx*.006;camPitch=THREE.MathUtils.clamp(camPitch+dy*.0035,.28,.60)}drag={x:e.clientX,y:e.clientY}});
+moved+=Math.abs(dx)+Math.abs(dy);if(moved>8){camYaw-=dx*.006;camPitch=THREE.MathUtils.clamp(camPitch+dy*.0035,.22,.52);camResetT=0}drag={x:e.clientX,y:e.clientY}});
 $('c').addEventListener('pointerup',e=>{if(drag&&moved<=8){const ndc=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
 ray.setFromCamera(ndc,camera);const p=new THREE.Vector3();ray.ray.intersectPlane(groundPlane,p);
-if(p){target=new THREE.Vector3(THREE.MathUtils.clamp(p.x,-PLAYER_BOUND,PLAYER_BOUND),0,THREE.MathUtils.clamp(p.z,-PLAYER_BOUND,PLAYER_BOUND));targetAge=0;
-for(const c of colliders){const dx=target.x-c.x,dz=target.z-c.z,d=Math.hypot(dx,dz),min=c.r+1.1;
-if(d<min){const a=d>.01?Math.atan2(dz,dx):0;target.x=c.x+Math.cos(a)*min;target.z=c.z+Math.sin(a)*min}}}}drag=null});
+if(p){let tx=THREE.MathUtils.clamp(p.x,-PLAYER_BOUND,PLAYER_BOUND),tz=THREE.MathUtils.clamp(p.z,-PLAYER_BOUND,PLAYER_BOUND);
+const m=MISSIONS[S.mission];
+if(m){const q=missionTarget(m);if(Math.hypot(tx-q.x,tz-q.z)<4.5){tx=q.x;tz=q.z}}
+setTapTarget(tx,tz)}}drag=null});
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;
 camera.fov=innerWidth<innerHeight?70:58;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();refresh();
@@ -653,14 +734,22 @@ const clock=new THREE.Clock();let walkT=0,cheerT=0;window.__cheer=()=>cheerT=1.1
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
 const input=escort?new THREE.Vector3():new THREE.Vector3((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x,0,
 (keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyVec.y);
-if(input.lengthSq()>0){target=null;input.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),camYaw)}
+if(input.lengthSq()>0){target=null;pathQueue=[];tapMarker.visible=false;input.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),camYaw)}
 else if(target){targetAge+=dt;input.subVectors(target,player.position);input.y=0;
-if(input.length()<.6||targetAge>14){target=null;input.set(0,0,0)}
+const wpDist=input.length();
+if(wpDist<.85){target=pathQueue.shift()||null;targetAge=0;
+if(!target){tapMarker.visible=false;input.set(0,0,0)}else{input.subVectors(target,player.position);input.y=0;input.normalize()}}
 else{input.normalize();
-for(const c of colliders){const dx=c.x-player.position.x,dz=c.z-player.position.z,d=Math.hypot(dx,dz);
-if(d<c.r+2.6&&d>.01){const ahead=(dx*input.x+dz*input.z)/d;
-if(ahead>.25){const side=(input.x*dz-input.z*dx)>0?1:-1;
-input.x+=-dz/d*side*1.35;input.z+=dx/d*side*1.35;input.normalize()}}}}}
+// Stuck watchdog: no real progress toward the waypoint -> replan once or
+// twice around the obstacle, then stop kindly instead of grinding a hedge.
+stuckCheck.t+=dt;
+if(stuckCheck.t>1.25){const movedDist=Math.hypot(player.position.x-stuckCheck.x,player.position.z-stuckCheck.z);
+if(movedDist<.45&&pathGoal){if(pathReplans<2){pathReplans++;
+const replan=findPath(player.position.x,player.position.z,pathGoal.x,pathGoal.z);
+if(replan&&replan.length){pathQueue=replan.map(pt=>new THREE.Vector3(pt[0],0,pt[1]));target=pathQueue.shift();targetAge=0}
+else{target=null;pathQueue=[];tapMarker.visible=false;toast(T[lang].tapBlocked)}}
+else{target=null;pathQueue=[];tapMarker.visible=false;toast(T[lang].tapBlocked)}}
+stuckCheck={x:player.position.x,z:player.position.z,t:0}}}}
 const speed=keys.ShiftLeft?11:7;
 if(input.lengthSq()>0)vel.lerp(input.multiplyScalar(speed),1-Math.pow(.001,dt));
 else{vel.multiplyScalar(Math.exp(-11*dt));if(vel.length()<.05)vel.set(0,0,0)}
@@ -724,7 +813,7 @@ if(horiz<9.5){const back=seg.clone();back.y=0;
 if(back.lengthSq()<.01)back.set(0,0,1);back.normalize();
 camPos.x=head.x+back.x*9.5;camPos.z=head.z+back.z*9.5;camPos.y=Math.max(camPos.y,head.y+4.2)}
 camPos.y=THREE.MathUtils.clamp(camPos.y,2.6,head.y+8.6);
-camPos.x=THREE.MathUtils.clamp(camPos.x,-66,66);camPos.z=THREE.MathUtils.clamp(camPos.z,-66,66);
+camPos.x=THREE.MathUtils.clamp(camPos.x,-62,62);camPos.z=THREE.MathUtils.clamp(camPos.z,-62,62);
 camera.position.lerp(camPos,1-Math.exp(-dt*6.5));
 camera.lookAt(player.position.x-Math.sin(camYaw)*2.6,player.position.y+1.7,player.position.z-Math.cos(camYaw)*2.6);
 // Fade anything between camera and player: 3D segment vs occluder sphere,
@@ -814,8 +903,26 @@ em.style.left=ex.toFixed(0)+'px';em.style.top=ey.toFixed(0)+'px';
 $('edgeDist').textContent=formatDistance(d);
 $('edgeArrow').style.transform='rotate('+(Math.atan2(ey-innerHeight/2,ex-innerWidth/2)*180/Math.PI).toFixed(0)+'deg)'}
 else em.style.display='none'}}
+// Camera reset eases yaw/pitch home; sky dome follows the camera so the
+// sky is never lost at the world bounds.
+if(camResetT>0){camYaw+=(0-camYaw)*Math.min(1,dt*4);camPitch+=(.40-camPitch)*Math.min(1,dt*4);
+if(Math.abs(camYaw)<.01&&Math.abs(camPitch-.40)<.01){camYaw=0;camPitch=.40;camResetT=0}}
+sky.position.set(camera.position.x,0,camera.position.z);
+// Sparkle guidance trail toward the mission target (hidden when close).
+{const m=MISSIONS[S.mission],show=m&&!escort&&!document.body.classList.contains('start-open');
+const q=show?missionTarget(m):null;
+const dist=q?Math.hypot(q.x-player.position.x,q.z-player.position.z):0;
+guideSparkles.forEach((s,i)=>{if(!q||dist<3.2){s.visible=false;return}
+s.visible=true;const frac=((i+1)/(guideSparkles.length+1)+ (t*.14)%(1/(guideSparkles.length+1)));
+const reach=Math.min(dist,20),ux=(q.x-player.position.x)/dist,uz=(q.z-player.position.z)/dist;
+s.position.set(player.position.x+ux*reach*frac,1.15+Math.sin(t*4+i*1.3)*.28,player.position.z+uz*reach*frac);
+const pulse=.75+Math.abs(Math.sin(t*5+i))*.7;s.scale.setScalar(pulse);
+s.material.opacity=.45+Math.abs(Math.sin(t*5+i))*.55})}
+if(tapMarker.visible){const pulse=1+Math.sin(t*6)*.16;tapMarker.scale.set(pulse,pulse,1)}
+zebraStripes.forEach((s,i)=>{s.material.color.setHex(escort&&escort.phase==='walk'?
+(Math.sin(t*7+i)>.15?0xffe082:0xffffff):0xffffff)});
 renderer.render(scene,camera)}
-window.__cityDebug={version:'4.9',camera,scene,faders,colliders,
+window.__cityDebug={version:'5.0',camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,
 player:()=>player,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 // Final collect: groups registered before all meshes were added
 // (bench, fountain jets/drops) must fade/raycast as a whole.
