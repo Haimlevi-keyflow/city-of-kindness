@@ -1,6 +1,6 @@
 const fs=require("fs"),assert=require("assert");
 const h=fs.readFileSync(__dirname+"/index.html","utf8");
-["עיר החסד","v0.8","procedural textures","soft shadows","parallax layers","vignette","color grade","curtains","flower boxes","fireflies","petals","NO bunny teeth","LARGE lovable characters","closer camera","heroChar","drawHero","shingle","detailedFlower","leafCluster","makeTexture","city-kindness-v1","ללוות סבתא במעבר החציה","סל אוכל לשכן","ארוחה למשפחה","יהלומי חסד","הבית שלי","גיל 5","בלי אלימות","בלי צ'אט חופשי","פינה יפה להורים","עולם פתוח","ג'ויסטיק","אוטובוס החסד","requestAnimationFrame","drawChar","cam.x","smooth acceleration","toggleMusic","panelOpen","player.scale","bus.v","dotted kindness route","חצי פרס","realistic kids","endless open world chunks","שכונה חדשה","getChunk","checkChunkEntry","pendingChunk","chunkMission","hairStyle","blink","freckles","backpack","visibleChunks","click/tap-to-move","roundRect polyfill","adaptive quality","drawRichScenery","drawForeground","rainbow","market stalls","pond ducks","heart gate","moveHint","NO watchdog banner","watchdog","ensurePlayerVisible","safeDest","stuck detection","player always visible","schedule FIRST","clearInput","safeMode"].forEach(s=>assert(h.includes(s),"missing "+s));
+["עיר החסד","v0.9","procedural textures","soft shadows","parallax layers","vignette","color grade","curtains","flower boxes","fireflies","petals","NO bunny teeth","half-size realistic beautiful characters","closer camera","heroChar","drawHero","shingle","detailedFlower","leafCluster","makeTexture","city-kindness-v1","ללוות סבתא במעבר החציה","סל אוכל לשכן","ארוחה למשפחה","יהלומי חסד","הבית שלי","גיל 5","בלי אלימות","בלי צ'אט חופשי","פינה יפה להורים","עולם פתוח","ג'ויסטיק","אוטובוס החסד","requestAnimationFrame","drawChar","cam.x","smooth acceleration","toggleMusic","panelOpen","player.scale","bus.v","dotted kindness route","חצי פרס","realistic kids","endless open world chunks","שכונה חדשה","getChunk","checkChunkEntry","pendingChunk","chunkMission","hairStyle","blink","freckles","backpack","visibleChunks","click/tap-to-move","roundRect polyfill","adaptive quality","drawRichScenery","drawForeground","rainbow","market stalls","pond ducks","heart gate","moveHint","NO watchdog banner","watchdog","ensurePlayerVisible","safeDest","stuck detection","player always visible","schedule FIRST","clearInput","safeMode"].forEach(s=>assert(h.includes(s),"missing "+s));
 ["כיפה","תפילין","מגן דוד","חרב","נשק"].forEach(s=>assert(!h.includes(s),"forbidden "+s));
 assert((h.match(/\{id:"/g)||[]).length>=19,"missions+shop");
 assert((h.match(/makeChar\(/g)||[]).length>=13,"player+npcs");
@@ -9,4 +9,8 @@ const js=h.match(/<script>([\s\S]*)<\/script>/)[1];
 new Function(js.replace(/localStorage/g,"({getItem:()=>null,setItem:()=>{}})"));
 assert(!h.includes("/* teeth */"),"no bunny/front teeth in smiles");
 ["id=\"fatal\"","#fatal","נתקע בטעינת העיר","לטעון מחדש"].forEach(s=>assert(!h.includes(s),"watchdog banner must be gone: "+s));
-console.log("city-of-kindness v0.8 tests OK");
+assert(h.includes("1.13*0.5"),"characters must be exactly 50% smaller");
+assert(h.includes("realistic head ratio"),"realistic proportions");
+assert(h.includes("almond natural eyes"),"natural eyes");
+["realistic individual leaves","scalloped shingle rows","arched top light","stepping-stone path","dappled sunlight","ambient occlusion under eaves"].forEach(s=>assert(h.includes(s),"missing "+s));
+console.log("city-of-kindness v0.9 tests OK");
