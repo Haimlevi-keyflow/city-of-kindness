@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עיר החסד — City of Kindness v0.1</title>
+<meta name="description" content="משחק רגוע לכל המשפחה: עוזרים, נותנים, מכבדים הורים, אוספים יהלומי חסד ומשדרגים את הבית.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif}
+body{background:linear-gradient(180deg,#7ec8ff 0%,#bfe9ff 34%,#fff3c9 68%,#ffe3a3 100%);min-height:100vh;color:#24304d;overflow-x:hidden}
+button{cursor:pointer;border:0}
+.top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);box-shadow:0 4px 24px rgba(60,90,160,.18)}
+.logo{font-size:28px;font-weight:900;color:#e6517a}.logo span{color:#f59e0b}
+.pill{background:#fff;border:2px solid #ffd166;border-radius:999px;padding:7px 14px;font-weight:800;font-size:18px}
+.sp{flex:1}
+.navbtn{background:linear-gradient(180deg,#ffb347,#ff8a3d);color:#fff;font-weight:900;font-size:17px;border-radius:999px;padding:10px 18px;box-shadow:0 5px 0 #d96a1e}
+.navbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d96a1e}
+.screen{display:none;padding:86px 16px 40px;max-width:1180px;margin:auto}
+.screen.on{display:block}
+.hero{text-align:center;position:relative}
+h1{font-size:clamp(52px,9vw,104px);font-weight:1000;line-height:1;background:linear-gradient(90deg,#e6517a,#f59e0b,#22c55e,#0ea5e9);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(255,255,255,.9))}
+.sub{font-size:clamp(19px,3vw,28px);font-weight:800;color:#35507e;margin:10px 0 4px}
+.sun{position:absolute;top:-30px;left:4%;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#fff7ae,#ffd93d 60%,#ffb703);box-shadow:0 0 70px 30px rgba(255,217,61,.55);animation:pulse 3s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.92;animation:drift 14s linear infinite alternate}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+.c1{width:150px;height:44px;top:20px;right:6%}.c1:before{width:70px;height:70px;top:-34px;right:22px}.c1:after{width:50px;height:50px;top:-22px;left:20px}
+.c2{width:110px;height:34px;top:120px;left:10%;animation-delay:-6s}.c2:before{width:54px;height:54px;top:-26px;right:16px}.c2:after{width:38px;height:38px;top:-16px;left:14px}
+@keyframes drift{to{transform:translateX(-46px)}}
+.city{width:100%;max-width:1050px;margin:6px auto 0;display:block}
+.stage{display:flex;align-items:flex-end;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:-8px}
+.kid{width:min(300px,62vw);filter:drop-shadow(0 18px 18px rgba(80,60,0,.28));animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.pick{display:flex;gap:12px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.pick button{background:#fff;border:4px solid #dbeafe;border-radius:22px;padding:12px 22px;font-size:21px;font-weight:900}
+.pick button.sel{border-color:#e6517a;background:#fff1f5}
+.big{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;font-size:clamp(26px,4vw,38px);font-weight:1000;border-radius:999px;padding:18px 54px;box-shadow:0 8px 0 #15803d,0 18px 34px rgba(22,163,74,.4)}
+.big:active{transform:translateY(5px);box-shadow:0 3px 0 #15803d}
+.promise{margin:18px auto 0;max-width:820px;background:rgba(255,255,255,.88);border-radius:24px;padding:16px 20px;font-size:19px;font-weight:700;line-height:1.6}
+h2{font-size:clamp(30px,5vw,46px);font-weight:1000;text-align:center;margin-bottom:6px}
+.lead{text-align:center;font-size:20px;font-weight:700;color:#35507e;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:#fff;border-radius:26px;padding:20px;box-shadow:0 12px 30px rgba(60,90,160,.16);text-align:center;border-bottom:8px solid #ffd166}
+.card .ic{font-size:64px;line-height:1.15}
+.card h3{font-size:24px;margin:6px 0}.card p{font-size:17px;line-height:1.5;color:#4b5b7d;min-height:52px}
+.reward{font-weight:1000;color:#0284c7;font-size:19px;margin:8px 0}
+.go{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;font-size:20px;font-weight:900;border-radius:999px;padding:12px 30px;box-shadow:0 5px 0 #0369a1}
+.go:disabled{background:#cbd5e1;box-shadow:none;cursor:default}
+.done{color:#16a34a;font-weight:1000;font-size:19px}
+.street{background:linear-gradient(180deg,#aee3ff 0 46%,#8ee08a 46% 62%,#5b6472 62% 82%,#f7d08a 82%);border-radius:28px;min-height:330px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 4px #fff}
+.cross{position:absolute;bottom:18%;left:38%;width:24%;height:20%;background:repeating-linear-gradient(180deg,#fff 0 14px,transparent 14px 28px);opacity:.95}
+.actor{position:absolute;font-size:74px;transition:all 1.6s ease;filter:drop-shadow(0 8px 8px rgba(0,0,0,.25))}
+.heart{position:absolute;font-size:34px;animation:bob 1.2s infinite}
+.basket{font-size:90px;text-align:center}
+.items{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.items button{font-size:54px;background:#fff;border:3px solid #ffd166;border-radius:20px;padding:10px 16px}
+.items button.got{opacity:.25;transform:scale(.85)}
+.msg{text-align:center;font-size:23px;font-weight:900;min-height:34px;margin:10px 0}
+.timer{text-align:center;font-size:22px;font-weight:1000;color:#e6517a}
+.ladder{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.age{background:#fff;border-radius:18px;padding:10px 14px;font-weight:900;border:3px solid #dbeafe;text-align:center}
+.age.now{border-color:#e6517a;background:#fff1f5;transform:scale(1.08)}
+.age.open{border-color:#4ade80}
+.bar{height:20px;background:#e2e8f0;border-radius:999px;overflow:hidden;max-width:640px;margin:8px auto}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#e6517a);transition:width .6s}
+.house{font-size:150px;text-align:center;line-height:1.2}
+.rain{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+.rain span{position:absolute;top:-50px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(340deg)}}
+footer{text-align:center;padding:24px;font-weight:700;color:#5b6b8c}
+@media(max-width:640px){.pill{font-size:15px;padding:6px 10px}.navbtn{font-size:15px;padding:9px 12px}.logo{font-size:21px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="logo">💗 עיר <span>החסד</span></div><div class="sp"></div>
+ <div class="pill">💎 <span id="diamonds">0</span></div>
+ <div class="pill">🎂 גיל <span id="age">5</span></div>
+ <button class="navbtn" onclick="show('home')">בית</button>
+ <button class="navbtn" onclick="show('missions')">משימות</button>
+ <button class="navbtn" onclick="show('myhome')">הבית שלי</button>
+</header>
+
+<section id="home" class="screen on">
+ <div class="hero">
+  <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+  <h1>עיר החסד</h1>
+  <div class="sub">עושים טוב · מקבלים יהלומי חסד · בונים בית יפה למשפחה 💎</div>
+  <svg class="city" viewBox="0 0 1050 230" aria-label="עיר חמה וצבעונית">
+   <g>
+    <rect x="10" y="90" width="110" height="140" rx="12" fill="#ff8fab"/><rect x="130" y="55" width="95" height="175" rx="12" fill="#ffd166"/>
+    <rect x="235" y="105" width="120" height="125" rx="12" fill="#6ee7b7"/><rect x="700" y="70" width="105" height="160" rx="12" fill="#93c5fd"/>
+    <rect x="815" y="110" width="115" height="120" rx="12" fill="#fca5a5"/><rect x="940" y="60" width="100" height="170" rx="12" fill="#c4b5fd"/>
+    <g fill="#fffbe6"><rect x="30" y="112" width="24" height="30"/><rect x="68" y="112" width="24" height="30"/><rect x="30" y="160" width="24" height="30"/><rect x="150" y="80" width="24" height="30"/><rect x="188" y="80" width="24" height="30"/><rect x="150" y="128" width="24" height="30"/><rect x="260" y="128" width="26" height="32"/><rect x="302" y="128" width="26" height="32"/><rect x="722" y="94" width="24" height="30"/><rect x="760" y="94" width="24" height="30"/><rect x="840" y="132" width="26" height="32"/><rect x="884" y="132" width="26" height="32"/><rect x="962" y="86" width="24" height="30"/><rect x="962" y="134" width="24" height="30"/></g>
+    <path d="M365 230 V150 L525 60 L685 150 V230 Z" fill="#fff7ed"/><path d="M340 155 L525 45 L710 155 L675 155 L525 78 L375 155Z" fill="#e6517a"/>
+    <rect x="488" y="160" width="74" height="70" rx="34" fill="#92400e"/><circle cx="525" cy="122" r="27" fill="#bae6fd" stroke="#fff" stroke-width="7"/>
+    <text x="525" y="133" text-anchor="middle" font-size="30">💗</text>
+    <g font-size="42"><text x="120" y="228">🌳</text><text x="650" y="228">🌻</text><text x="905" y="228">🌳</text><text x="20" y="228">🌷</text></g>
+   </g>
+  </svg>
+  <div class="stage">
+   <svg class="kid" viewBox="0 0 300 340" aria-label="הדמות שלי">
+    <ellipse cx="150" cy="322" rx="88" ry="14" fill="rgba(0,0,0,.18)"/>
+    <path id="hair" d="M82 108 Q78 28 150 24 Q224 28 218 112 Q196 66 150 64 Q104 66 82 108Z" fill="#6b3f1d"/>
+    <circle cx="150" cy="118" r="62" fill="#ffd9b3"/>
+    <circle cx="126" cy="114" r="7" fill="#24304d"/><circle cx="174" cy="114" r="7" fill="#24304d"/>
+    <path d="M126 142 Q150 162 176 142" stroke="#c2410c" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="104" cy="136" r="11" fill="#ffb3c1" opacity=".8"/><circle cx="196" cy="136" r="11" fill="#ffb3c1" opacity=".8"/>
+    <path id="shirt" d="M92 196 Q150 168 208 196 L222 282 Q150 304 78 282Z" fill="#0ea5e9"/>
+    <text x="150" y="252" text-anchor="middle" font-size="46">💗</text>
+    <path d="M92 206 Q48 238 40 190" stroke="#ffd9b3" stroke-width="26" fill="none" stroke-linecap="round"/>
+    <path d="M208 206 Q254 172 244 128" stroke="#ffd9b3" stroke-width="26" fill="none" stroke-linecap="round"/>
+    <rect x="104" y="286" width="34" height="34" rx="10" fill="#334155"/><rect x="164" y="286" width="34" height="34" rx="10" fill="#334155"/>
+   </svg>
+  </div>
+  <div class="pick">
+   <button id="pickBoy" class="sel" onclick="pick('boy')">👦 אני בן</button>
+   <button id="pickGirl" onclick="pick('girl')">👧 אני בת</button>
+  </div>
+  <button class="big" onclick="show('missions')">▶ מתחילים לעזור!</button>
+  <div class="promise">משחק רגוע לכל המשפחה, בלי אלימות ובלי צ'אט חופשי לילדים.<br>
+  מתחילים בגיל 5 בבית ובחצר, גדלים עד גיל 18, ובכל גיל עולם צבעוני יותר ומשימות חדשות. ההורים שמחים — הילדים עושים טוב. 💗</div>
+  <div class="ladder" id="ladder"></div>
+  <div class="bar"><i id="ageBar" style="width:0%"></i></div>
+  <div class="msg" id="ageMsg"></div>
+ </div>
+</section>
+
+<section id="missions" class="screen">
+ <h2>💗 מי צריך עזרה היום?</h2>
+ <div class="lead">בחרו משימה. עשיתם טוב? קיבלתם יהלומי חסד 💎</div>
+ <div class="grid" id="missionGrid"></div>
+</section>
+
+<section id="play" class="screen">
+ <h2 id="playTitle"></h2><div class="lead" id="playLead"></div>
+ <div class="timer" id="timer"></div>
+ <div id="playArea"></div>
+ <div class="msg" id="playMsg"></div>
+ <div style="text-align:center"><button class="go" onclick="show('missions')">← חזרה למשימות</button></div>
+</section>
+
+<section id="myhome" class="screen">
+ <h2>🏡 הבית שלי</h2>
+ <div class="lead">ביהלומי החסד משדרגים את הבית — וגם בונים משהו יפה להורים ולמשפחה</div>
+ <div class="house" id="houseView">🏠</div>
+ <div class="msg" id="houseMsg"></div>
+ <div class="grid" id="shopGrid"></div>
+</section>
+
+<footer>עיר החסד · City of Kindness · אב־טיפוס v0.1 · יהלומים וירטואליים בלבד, בלי כסף אמיתי</footer>
+<div class="rain" id="rain"></div>
+
+<script>
+const AGES=[5,7,9,11,13,16,18];
+const WORLDS={5:"הבית והחצר",7:"הרחוב שלנו",9:"השכונה",11:"העיר",13:"עיר גדולה",16:"עולמות חדשים",18:"מובילים חסד בעולם"};
+const MISSIONS=[
+ {id:"toys",age:5,ic:"🧸",t:"לסדר את הצעצועים",p:"הצעצועים מפוזרים בחדר. לחצו על כולם והחזירו לקופסה!",r:15,kind:"collect",items:["🧸","🚗","⚽","🪁","🧩"],done:"החדר מסודר! אמא ואבא שמחים 😊"},
+ {id:"water",age:5,ic:"🥛",t:"כוס מים לסבא",p:"סבא צמא. מלאו כוס והביאו לו בזהירות.",r:15,kind:"steps",steps:["🚰 למלא כוס","🚶 ללכת בזהירות","🥛 לתת לסבא"],done:"סבא שותה ומחייך: תודה רבה! 💗"},
+ {id:"flower",age:5,ic:"🌻",t:"להשקות את הפרח",p:"הפרח בגינה צמא. השקו אותו וראו אותו פורח.",r:15,kind:"steps",steps:["🪣 למלא משפך","💧 להשקות","☀️ לחכות לשמש"],done:"הפרח פורח ויפה! 🌻"},
+ {id:"cross",age:7,ic:"👵",t:"ללוות סבתא במעבר החציה",p:"סבתא רוצה לחצות. הגיעו אליה בזמן ולוו אותה יד ביד.",r:20,kind:"cross",timed:20,done:"סבתא חצתה בבטחה. כל הכבוד! 💗"},
+ {id:"groceries",age:7,ic:"🛒",t:"להרים קניות שנפלו",p:"לשכן נפלו הקניות. אספו את כל המצרכים לסל.",r:15,kind:"collect",items:["🍎","🥖","🥛","🍌","🧀"],done:"כל הקניות בסל. השכן אומר תודה!"},
+ {id:"cat",age:7,ic:"🐱",t:"להאכיל את החתול",p:"חתול קטן רעב ליד הבית. תנו לו אוכל ומים.",r:15,kind:"steps",steps:["🥣 לשים אוכל","💧 לשים מים","🐱 ללטף בעדינות"],done:"החתול שבע ומגרגר 😻"},
+ {id:"basket",age:9,ic:"🧺",t:"סל אוכל לשכן",p:"מכינים סל נתינה: לחצו על המצרכים ושימו בסל.",r:25,kind:"collect",items:["🍞","🍎","🧀","🥚","🍯","🥕"],done:"הסל מלא! נתינה מכל הלב 💗"},
+ {id:"bus",age:9,ic:"🚌",t:"לפנות מקום באוטובוס",p:"סבא עלה לאוטובוס ואין מקום. קומו ותנו לו לשבת.",r:15,kind:"steps",steps:["👀 רואים את סבא","🧍 קמים מהכיסא","💺 מזמינים לשבת"],done:"סבא יושב בנחת. כבוד למבוגר!"},
+ {id:"park",age:9,ic:"🌳",t:"לנקות את הפארק",p:"בפארק יש לכלוך. אספו הכול לפח ושמרו על הטבע.",r:30,kind:"collect",items:["🥤","🍬","📰","🧃","🍌"],done:"הפארק נקי וירוק! 🌳"},
+ {id:"wallet",age:11,ic:"👛",t:"להחזיר ארנק שאבד",p:"מצאתם ארנק ברחוב. מחזירים לבעלים — זה הדבר הנכון.",r:30,kind:"steps",steps:["👛 מרימים את הארנק","🔎 מחפשים את הבעלים","🤝 מחזירים בחיוך"],done:"הבעלים שמח מאוד. השבת אבדה! 💗"},
+ {id:"fence",age:11,ic:"🔨",t:"לתקן גדר של שכנה",p:"הגדר של השכנה שבורה. מתקנים יחד, קרש אחרי קרש.",r:35,kind:"collect",items:["🪵","🪵","🔩","🪵","🎨"],done:"הגדר חזקה ויפה כמו חדשה!"},
+ {id:"meal",age:13,ic:"🍲",t:"ארוחה למשפחה",p:"מבשלים ארוחה חמה להורים ולמשפחה. כיבוד אב ואם 💗",r:40,kind:"collect",items:["🥕","🍅","🥔","🧅","🍗","🍞"],done:"המשפחה יושבת יחד. איזה ריח טוב!"},
+ {id:"parents",age:16,ic:"🌷",t:"פינה יפה להורים בגינה",p:"בונים להורים פינה יפה בגינה: פרחים, ספסל וצל.",r:60,kind:"collect",items:["🌷","🌻","🪑","🌳","💡","⛲"],done:"ההורים מתרגשים. זו המתנה הכי יפה 💗"}
+];
+const SHOP=[
+ {id:"garden",ic:"🌻",t:"גינה פורחת",p:"פרחים צבעוניים סביב הבית",cost:40},
+ {id:"room",ic:"🛏️",t:"חדר יפה",p:"חדר נעים עם חלון גדול",cost:60},
+ {id:"house2",ic:"🏡",t:"בית עם גינה",p:"בית גדול יותר לכל המשפחה",cost:120},
+ {id:"pet",ic:"🐶",t:"כלב חבר",p:"חבר נאמן שמחכה בבית",cost:80},
+ {id:"parentsCorner",ic:"🌷",t:"פינה להורים",p:"ספסל, פרחים וצל להורים",cost:100},
+ {id:"kindShop",ic:"💗",t:"חנות חסד",p:"מקום לתת ולעזור לכולם",cost:200}
+];
+let S=JSON.parse(localStorage.getItem("city-kindness-v1")||"null")||{d:0,done:{},shop:{},who:"boy",xp:0};
+let timerId=null;
+function save(){localStorage.setItem("city-kindness-v1",JSON.stringify(S))}
+function ageOf(){let a=5;AGES.forEach((g,i)=>{if(S.xp>=i*60)a=g});return a}
+function refresh(){
+ document.getElementById("diamonds").textContent=S.d;
+ const a=ageOf();document.getElementById("age").textContent=a;
+ document.getElementById("ladder").innerHTML=AGES.map(g=>`<div class="age ${g===a?"now":g<a?"open":""}">גיל ${g}<br><small>${WORLDS[g]}</small></div>`).join("");
+ const idx=AGES.indexOf(a),next=AGES[idx+1];
+ const pct=next?Math.min(100,(S.xp-idx*60)/60*100):100;
+ document.getElementById("ageBar").style.width=pct+"%";
+ document.getElementById("ageMsg").textContent=next?`עוד ${60-(S.xp-idx*60)} נקודות טוב — וגדלים לגיל ${next}! 🎂`:"הגעתם לגיל 18 — מובילים חסד בעולם! 🌍💗";
+ renderMissions();renderShop();
+}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));document.getElementById(id).classList.add("on");clearInterval(timerId);document.getElementById("timer").textContent="";scrollTo(0,0);refresh()}
+function pick(w){S.who=w;save();
+ document.getElementById("pickBoy").classList.toggle("sel",w==="boy");
+ document.getElementById("pickGirl").classList.toggle("sel",w==="girl");
+ document.getElementById("hair").setAttribute("d",w==="girl"?"M70 190 Q58 30 150 22 Q242 30 230 190 L196 190 Q210 70 150 62 Q90 70 104 190Z":"M82 108 Q78 28 150 24 Q224 28 218 112 Q196 66 150 64 Q104 66 82 108Z");
+ document.getElementById("shirt").setAttribute("fill",w==="girl"?"#e6517a":"#0ea5e9");
+}
+function renderMissions(){
+ const a=ageOf();
+ document.getElementById("missionGrid").innerHTML=MISSIONS.map(m=>{
+  const locked=m.age>a,done=S.done[m.id];
+  return `<div class="card"><div class="ic">${locked?"🔒":m.ic}</div><h3>${m.t}</h3><p>${locked?`נפתח בגיל ${m.age} — ${WORLDS[m.age]}`:m.p}</p>
+  <div class="reward">💎 ${m.r} יהלומי חסד ${m.timed?"· ⏱️ בונוס זמן":""}</div>
+  ${done?`<div class="done">✔ עשיתם טוב! אפשר שוב</div>`:""}
+  <button class="go" ${locked?"disabled":""} onclick="play('${m.id}')">${locked?"עוד לא":"▶ עוזרים!"}</button></div>`}).join("");
+}
+function rain(){const r=document.getElementById("rain");r.innerHTML="";for(let i=0;i<42;i++){const s=document.createElement("span");s.textContent=["💎","💗","⭐","🌸"][i%4];s.style.left=Math.random()*98+"%";s.style.fontSize=(22+Math.random()*26)+"px";s.style.animationDelay=(Math.random()*.7)+"s";r.appendChild(s)}setTimeout(()=>r.innerHTML="",3600)}
+function finish(m,bonus){
+ clearInterval(timerId);document.getElementById("timer").textContent="";
+ const total=m.r+(bonus||0);S.d+=total;S.xp+=m.r;S.done[m.id]=1;save();rain();
+ document.getElementById("playMsg").innerHTML=`${m.done}<br>קיבלתם 💎 ${total} יהלומי חסד!`;
+ refresh();
+}
+function play(id){
+ const m=MISSIONS.find(x=>x.id===id);show("play");
+ document.getElementById("playTitle").textContent=m.ic+" "+m.t;
+ document.getElementById("playLead").textContent=m.p;
+ document.getElementById("playMsg").textContent="";
+ const area=document.getElementById("playArea");
+ if(m.kind==="collect"){
+  let left=m.items.length;
+  area.innerHTML=`<div class="basket">🧺</div><div class="items">${m.items.map((it,i)=>`<button id="it${i}" onclick="this.classList.add('got');this.disabled=true;collectStep('${m.id}')">${it}</button>`).join("")}</div>`;
+  area.dataset.left=left;
+ }else if(m.kind==="steps"){
+  let step=0;
+  const draw=()=>{area.innerHTML=`<div style="text-align:center;font-size:110px">${m.ic}</div><div class="items"><button style="font-size:24px;font-weight:900" id="stepBtn">${m.steps[step]}</button></div>`;
+   document.getElementById("stepBtn").onclick=()=>{step++;if(step>=m.steps.length)finish(m);else{document.getElementById("playMsg").textContent="יפה! ממשיכים… 💗";draw()}}};
+  draw();
+ }else if(m.kind==="cross"){
+  area.innerHTML=`<div class="street"><div class="cross"></div>
+   <div class="heart" style="right:12%;bottom:44%">💗</div>
+   <div class="actor" id="granny" style="right:8%;bottom:22%">👵</div>
+   <div class="actor" id="kidActor" style="right:82%;bottom:8%">${S.who==="girl"?"👧":"👦"}</div></div>
+   <div class="items"><button style="font-size:24px;font-weight:900" id="crossBtn">🏃 לרוץ לסבתא!</button></div>`;
+  let left=m.timed,stage=0;
+  const t=document.getElementById("timer");t.textContent=`⏱️ להגיע לסבתא תוך ${left} שניות — בלי לחץ, אם לא מספיקים מנסים שוב`;
+  timerId=setInterval(()=>{left--;if(left>=0)t.textContent=`⏱️ נשארו ${left} שניות`;if(left<0){clearInterval(timerId);t.textContent="לא נורא! מנסים שוב, בלי להוריד יהלומים 💗";document.getElementById("crossBtn").textContent="🔄 לנסות שוב";stage=2}},1000);
+  document.getElementById("crossBtn").onclick=e=>{
+   if(stage===2){play(m.id);return}
+   if(stage===0){stage=1;const bonus=left>0?10:0;clearInterval(timerId);
+    document.getElementById("kidActor").style.right="20%";
+    document.getElementById("playMsg").textContent=bonus?"הגעתם בזמן! בונוס זמן 💎":"הגעתם לסבתא 💗";
+    e.target.textContent="🤝 להחזיק יד ולחצות יחד";
+    e.target.onclick=()=>{document.getElementById("granny").style.right="78%";document.getElementById("kidActor").style.right="68%";
+     setTimeout(()=>finish(m,bonus),1700)};}
+  };
+ }
+}
+function collectStep(id){
+ const area=document.getElementById("playArea");area.dataset.left--;
+ if(+area.dataset.left<=0)finish(MISSIONS.find(x=>x.id===id));
+ else document.getElementById("playMsg").textContent=`עוד ${area.dataset.left}… אתם אלופים! 💗`;
+}
+function renderShop(){
+ const owned=Object.keys(S.shop).length;
+ document.getElementById("houseView").textContent=S.shop.kindShop?"🏘️💗":S.shop.house2?"🏡🌻":S.shop.garden?"🏠🌻🌷":"🏠";
+ document.getElementById("houseMsg").textContent=owned?`הבית שלכם גדל ויפה יותר (${owned} שדרוגים) 💗`:"עשו מעשים טובים, אספו יהלומים ושדרגו את הבית";
+ document.getElementById("shopGrid").innerHTML=SHOP.map(s=>`<div class="card"><div class="ic">${s.ic}</div><h3>${s.t}</h3><p>${s.p}</p>
+  <div class="reward">💎 ${s.cost}</div>
+  ${S.shop[s.id]?`<div class="done">✔ כבר בבית שלכם</div>`:`<button class="go" ${S.d<s.cost?"disabled":""} onclick="buy('${s.id}')">${S.d<s.cost?"צריך עוד יהלומים":"לקנות ביהלומים"}</button>`}</div>`).join("");
+}
+function buy(id){const s=SHOP.find(x=>x.id===id);if(S.d<s.cost)return;S.d-=s.cost;S.shop[id]=1;save();rain();refresh()}
+pick(S.who);refresh();
+</script>
+</body>
+</html>
