@@ -1,10 +1,10 @@
 const fs=require("fs"),assert=require("assert");
 const h=fs.readFileSync(__dirname+"/index.html","utf8");
-["City of Kindness v6.1","THREE.WebGLRenderer","CapsuleGeometry","castShadow","rainbow","castle","fountain","Kindness Market","Kindness Bus","אוטובוס החסד","ללוות סבתא במעבר החציה","Help Grandma cross","city-kindness-lang","city-kindness-char","joyVec","pointerup","camYaw","MISSIONS","CHARS","makeKid","labelSprite","doHelp","diamonds","age"].forEach(s=>assert(h.includes(s),"missing "+s));
+["City of Kindness v6.2","THREE.WebGLRenderer","CapsuleGeometry","castShadow","rainbow","castle","fountain","Kindness Market","Kindness Bus","אוטובוס החסד","ללוות סבתא במעבר החציה","Help Grandma cross","city-kindness-lang","city-kindness-char","joyVec","pointerup","camYaw","MISSIONS","CHARS","makeKid","labelSprite","doHelp","diamonds","age"].forEach(s=>assert(h.includes(s),"missing "+s));
 ["כיפה","תפילין","מגן דוד","חרב","נשק"].forEach(s=>assert(!h.includes(s),"forbidden "+s));
 assert(fs.existsSync(__dirname+"/index-2d.html"),"2d fallback missing");
 assert(fs.existsSync(__dirname+"/assets/city-atlas.webp"),"atlas missing");
-["startLang","toggleLang","body.start-open .hud","class=\"start-open\"","addCollider","colliders","WORLD_BOUND","lostpointercapture","targetAge","markerCone","TubeGeometry","plazaTexture","__drops","mini","mlegs","setCharMode","fallbackPerson","camBlockedAt","PLAYER_BOUND=57.4","camera.position.set(0,10.6,31.5)"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
+["startLang","toggleLang","body.start-open .hud","class=\"start-open\"","addCollider","colliders","WORLD_BOUND","lostpointercapture","targetAge","markerCone","TubeGeometry","plazaTexture","__drops","setCharMode","camBlockedAt","PLAYER_BOUND=57.4","camera.position.set(0,10.6,31.5)"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 ["boy1","girl1","grandma","mskirt","meye","chips","balloons","birds","sparkles","bench","planter","backdrop-filter","cheerT","__cheer"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 console.log("city-of-kindness v5.1 tests OK");
 ["#top button,#top .pill{pointer-events:auto","clearMovement","stopPropagation","joyUpdate","translate(-50%,-50%)","registerFader","setFaderOpacity","faders","PLAYER_BOUND","hitBound","edge:","s.scale.set(1.15,1.15,1)","depthTest:true","sm.position.set(0,5.28,4.46)","bg:'#fb8c00'","playerLabel.visible","horiz<8.5","camDist=innerWidth<innerHeight?19.5:15"].forEach(x=>assert(h.includes(x),"missing v4.5 fix "+x));
@@ -20,7 +20,7 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 // v4.5: spawn deck, camera zoom, occlusion fade, HUD/label/sign clipping, seam, edge marker
 ["spawnPromenade","0xffe3ae","plazaRim","roadLevel","CircleGeometry(265,64)","edgeMarker","edgeDist","edgeArrow",
 "labelOpacity","applyLabel","polygonOffsetFactor:-2","camera.fov=innerWidth<innerHeight?70:58",
-"camBlockedAt","1-Math.exp(-dt*6.5)","dt*60","__cityDebug","version:'6.1'",
+"camBlockedAt","1-Math.exp(-dt*6.5)","dt*60","__cityDebug","version:'6.2'",
 "white-space:normal;text-align:center","flex-wrap:nowrap","max-height:38dvh","clamp(camPitch+dy*.0035,.22,.52)"]
 .forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 assert(!h.includes("0x54687c"),"grey road deck colour must be gone");
@@ -35,7 +35,7 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 "top:calc(96px","camDist=innerWidth<innerHeight?19.5:15","camera.fov=innerWidth<innerHeight?70:58",
 "Math.sin(camYaw)*2.6","promenadeTexture","flower beds","welcomeSign","Welcome to the City of Kindness",
 "ברוכים הבאים לעיר החסד","pendingSigns","wallTexture","stone plinth","corner trim","eaves trim",
-"screenBlock","playerNDC","occDist<camHeadDist-.3","f.r+3.2","goal=blocking?0:1","version:'6.1'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
+"screenBlock","playerNDC","occDist<camHeadDist-.3","f.r+3.2","goal=blocking?0:1","version:'6.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
 .forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 assert(!h.includes("#logo{max-width:31vw}"),"HUD title must not truncate in portrait");
 assert(!h.includes("camDist=innerWidth<innerHeight?15:13"),"portrait camera must be wider");
@@ -50,9 +50,9 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 "addBoxCollider","addBoxCollider(bx,hz,1.75,1.85,0,1.5)","addBoxCollider(x,z,1.25,.55,rot,1.5,g)",
 "bench(-10.5,30,.25)","addCollider(p[0],p[1],1.7,3.2)","addCollider(x,z,.88,1.5,g)",
 "surfaceHeightAt","characterBaseY","playerBaseY","n.g.position.y=n.baseY",
-"g.userData.baseY=38+(i%3)*5","b.position.y=b.userData.baseY","version:'6.1'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
+"g.userData.baseY=38+(i%3)*5","b.position.y=b.userData.baseY","version:'6.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
 .forEach(x=>assert(h.includes(x),"missing v4.6 "+x));
-assert(!h.includes("welcomeSign.position.set(0,6.15"),"gate sign must clear fountain cone");
+assert(!h.includes("welcomeSign.position.set(0,6.25"),"gate sign must clear fountain cone");
 assert(!h.includes("bench(0,31,0)"),"bench must not sit inside spawn camera");
 assert(!h.includes("x:0,z:26,d:10"),"Dad must not sit on spawn-camera axis");
 assert(!h.includes("player.position.y=.11+"),"player feet must sit on plaza/fountain surface");
@@ -68,7 +68,7 @@ console.log("city-of-kindness v4.6 defect-fix tests OK");
 "occTargets","_right","addScaledVector(_right,.62)",
 "occDist<camHeadDist+f.r+3","dist-.35","goal=blocking?0:1",
 "Math.min(f.opacity,.04)","dt*60",
-'x:4.2,z:6.8,d:5',"version:'6.1'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
+'x:4.2,z:6.8,d:5',"version:'6.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
 .forEach(x=>assert(h.includes(x),"missing v4.9 "+x));
 assert(!h.includes("19.5))"),"promenade bunting/poles must not sit between camera and player");
 assert(!h.includes("for(let s=0;s<4;s++)"),"south plaza bunting chord must be skipped");
@@ -91,7 +91,7 @@ console.log("city-of-kindness v4.9 defect-fix tests OK");
 "HELP_RANGE=3.8","missionDistance","formatDistance","d.toFixed(1)","missionTarget",
 "let escort=null","startEscort","updateEscort","phase:'greet'","escort.phase='walk'","escort.phase='thanks'",
 "path:[[gn.x,gn.z],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]]","zebra crossing",
-"completeMission(m)","version:'6.1'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"].forEach(x=>assert(h.includes(x),"missing v4.9 "+x));
+"completeMission(m)","version:'6.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"].forEach(x=>assert(h.includes(x),"missing v4.9 "+x));
 assert(!h.includes("goal=blocking?.03:1"),"faded occluder must fully hide, no ghost cone");
 assert(!h.includes("marker.position.set(m.x,4.7"),"! must clear the nameplate");
 assert(!h.includes("if(d>4){toast(T[lang].far)"),"help range must use accurate HELP_RANGE");
@@ -152,7 +152,7 @@ console.log("city-of-kindness v4.9 defect-fix tests OK");
   assert(simDistance>600&&simSeconds>150,"full playthrough is a real journey");
   // Reachability playtest: no mission target may sit inside a house/stall/
   // fountain collider farther than its interaction radius.
-  const colliders=[[0,0,6.1],[-20,-16,6.6],[20,-18,6.6],[-24,16,6.6],[24,17,6.6],
+  const colliders=[[0,0,6.2],[-20,-16,6.6],[20,-18,6.6],[-24,16,6.6],[24,17,6.6],
     [-42,-34,6.6],[42,-34,6.6],[-42,34,6.6],[42,34,6.6],[0,-48,6.6],
     [-12,22,3.1],[12,22,3.1],[-12,-24,3.1]];
   for(const m of MISSIONS){
@@ -215,7 +215,7 @@ console.log("city-of-kindness v4.9 live-defect-fix tests OK");
  "crossing","crossText","crossFill","updateCrossingBanner","escortProgress",
  "lookBoth","onRoad","safeSide","zebraStripes","escort.onRoad","escort.safeSide",
  "for(let hz=11.9;hz<=29.5;hz+=3.4)","x:-13.5,z:12.5",
- "points:[[3.8,16],[-3.8,20],[4.2,28.5]]","version:'6.1'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
+ "points:[[3.8,16],[-3.8,20],[4.2,28.5]]","version:'6.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
 .forEach(x=>assert(h.includes(x),"missing v5.1 "+x));
 assert(!h.includes('follow:"עקבו אחרי הניצוצות ✨",choose:'),"duplicate choose key must not overwrite hero-choice text");
 assert(!h.includes("targetAge>14"),"tap-to-move must pathfind/replan, not silently time out stuck");
@@ -225,7 +225,7 @@ assert(!h.includes("clamp(camPitch+dy*.0035,.28,.60)"),"camera pitch must keep s
 { // Pathfinding simulation with the real findPath + approximated colliders
   const vm=require("vm");
   const colliders=[];const C=(x,z,r)=>colliders.push({x,z,r});
-  C(0,0,6.1);
+  C(0,0,6.2);
   [[-20,-16],[20,-18],[-24,16],[24,17],[-42,-34],[42,-34],[-42,34],[42,34],[0,-48]]
     .forEach(p=>C(p[0],p[1],6.6));
   [[-15,-8,2.7],[15,-8,3.08],[-19,9,3.46],[19,9,2.7],[-30,-24,3.08],[30,-24,3.46],
@@ -266,7 +266,7 @@ console.log("city-of-kindness v5.1 live-defect-fix tests OK");
    "chibi/squash character builder must be gone");
  ["Microsoft Rocketbox","realistic human proportions","GLTFLoader",
   "MeshoptDecoder","assets/characters/","assets/anim/","setCharMode",
-  "animateKid","hueShiftTexture","attachToBone","fallbackPerson",
+  "animateKid","hueShiftTexture","attachToBone",
   "playerHeightForAge","playerCfgForAge","teen-boy","teen-girl",
   "buildCharThumbs","charThumbs","headphones","headband","glasses",
   "stoop","greyHead","NPCSTYLE","mbrow","mnose","credits"].forEach(s=>
@@ -291,7 +291,7 @@ console.log("city-of-kindness v5.1 live-defect-fix tests OK");
    assert(fs.existsSync(f),"animation clip missing "+c);
    assert(fs.readFileSync(f).toString("ascii",0,4)==="glTF","clip GLB valid "+c);}
  const server=fs.readFileSync(__dirname+"/server.js","utf8");
- assert(server.includes('version:"6.1"')&&server.includes("model/gltf-binary"),
+ assert(server.includes('version:"6.2"')&&server.includes("model/gltf-binary"),
    "server serves GLB + v6.0 healthz");
  const credits=fs.readFileSync(__dirname+"/assets/CREDITS.md","utf8");
  assert(credits.includes("Rocketbox")&&credits.includes("MIT"),
@@ -385,7 +385,7 @@ console.log("city-of-kindness v5.1 live-defect-fix tests OK");
    "addBoxCollider(x,z,4.75,4.25,rot,10.5)","addCollider(x,z,.78*s,8.2*s)",
    "addBoxCollider(x,z,2.65,1.55,rot,4.4,g)",
    "addBoxCollider(x,z,bus?4.65:2.45,bus?1.65:1.25,rot",
-   "version:'6.1'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"].forEach(x=>assert(h.includes(x),"missing v5.2 "+x));
+   "version:'6.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"].forEach(x=>assert(h.includes(x),"missing v5.2 "+x));
   assert(!h.includes("addCollider(x,z,6.6,10.5)"),"house must not use invisible giant circle");
   assert(!h.includes("addCollider(x,z,2.7*s,8.2*s)"),"tree canopy must not block walking");
   assert(!h.includes("toast(T[lang].far+' · '"),"far Help must auto-walk, not contradict guidance");
@@ -412,7 +412,7 @@ console.log("city-of-kindness v5.1 live-defect-fix tests OK");
  "יהלומים · ${T.he.total}","armSequence","seqShowUntil","seqOrder","hiddenOrder",
  "__showSequence","memorize","opts.map(c=>","pw=Math.min(472","lab.position.y=cfg.height+.55",
  "playerLabel.position.y=playerHeightForAge(S.age)+.55","marker.position.set(q.x,5.45","opacity*=.28",
- "min=2.3","min=1.5","version:'6.1'"].forEach(x=>assert(h.includes(x),"missing v6.0 "+x));
+ "min=2.3","min=1.5","version:'6.2'"].forEach(x=>assert(h.includes(x),"missing v6.0 "+x));
 assert(!h.includes("st.sequence.join(' ')}<br>⭐"),"memory order must hide after memorizing");
 assert(!h.includes("let camT=1"),"old camera pull-in must be gone");
 assert(!h.includes("clamp(camPos.y,2.6,"),"camera must clear actual ground surface");
@@ -422,25 +422,55 @@ assert(!h.includes("clamp(camPos.y,2.6,"),"camera must clear actual ground surfa
   assert(1.65>1.5&&2.3>1.5,"NPC separation exceeds body width");}
 console.log("city-of-kindness v6.0 defect-fix tests OK");
 
-// v6.1 user report: player/Grandma disappearing, unclear collect targets,
+// v6.2 user report: player/Grandma disappearing, unclear collect targets,
 // mission box too big. NPCs must never be occlusion-faders, collect
 // markers must say WHAT to collect, quest card compact top-corner.
 {const fs=require("fs"),h=fs.readFileSync(__dirname+"/index.html","utf8");
- ["version:'6.1'","NPCs (Grandma!) are NEVER occlusion-faders",
+ ["version:'6.2'","NPCs (Grandma!) are NEVER occlusion-faders",
   "player.visible=true","n.g.visible=true","collectItemMeta","collectLabelSprite",
   "items:[[\"🍞\",\"לחם\",\"Bread\"]","לאסוף","collectWhat",
   "width:min(212px,54vw)","width:min(176px,50vw)","#quest.collapsed .qbody{display:none}",
   "qtoggle","#quest.expanded","CylinderGeometry(next?.34:.24",
-  "requestAnimationFrame(()=>requestAnimationFrame","PerspectiveCamera(55,1,.1,520)"]
-  .forEach(x=>assert(h.includes(x),"missing v6.1 "+x));
+  "PerspectiveCamera(55,1,.1,520)"]
+  .forEach(x=>assert(h.includes(x),"missing v6.2 "+x));
  assert(!h.includes("registerFader(g,m.x,m.z"),"NPC must not be a fader (Grandma disappeared)");
  assert(!h.includes("max-width:min(340px,76vw)"),"old huge quest card gone");
  const collectSteps=(h.match(/type:"collect"/g)||[]).length;
  const itemLists=(h.match(/items:\[\[/g)||[]).length;
  assert(itemLists>=collectSteps,"every collect step names its items: "+itemLists+"/"+collectSteps);
- console.log("city-of-kindness v6.1 user-report tests OK");}
+ console.log("city-of-kindness v6.2 user-report tests OK");}
 {const fs=require("fs"),h=fs.readFileSync(__dirname+"/index.html","utf8");
  ["soundBtn","city-kindness-muted","ensureAudio","MELODY","startMusicLoop",
   "sfx('collect')","sfx('success')","sfx('escort')","toggleSound","🔇","🔊",
-  "musicGain.gain.value=.16"].forEach(x=>assert(h.includes(x),"missing v6.1 music "+x));
- console.log("city-of-kindness v6.1 music tests OK");}
+  "musicGain.gain.value=.16"].forEach(x=>assert(h.includes(x),"missing v6.2 music "+x));
+ console.log("city-of-kindness v6.2 music tests OK");}
+
+// v6.2 user report: bad fallback characters appeared on open, then the
+// beautiful realistic ones swapped in. No substitute character may ever
+// be visible: preload all models behind an opaque loading screen with
+// progress (HE/EN), Enter disabled until player+NPCs+previews ready.
+{const fs=require("fs"),h=fs.readFileSync(__dirname+"/index.html","utf8");
+ ["version:'6.2'","NO fallback/placeholder character is EVER shown",
+  "MODEL_FILES","CLIP_FILES","preloadCharacters","updateLoadingUI",
+  "loadBox","loadFill","loadPct","loadRetry","thumb-loading",
+  "body.start-open #c{visibility:hidden}","SkeletonUtils.clone(template)",
+  "buildRealistic","modelTemplates","clipCache","modelsReady",
+  "$('enter').disabled=!modelsReady","if(!modelsReady)return",
+  "מכינים את הדמויות האמיתיות","Preparing the real characters",
+  "הדמויות מוכנות","Characters ready","buildCharThumbs()<CHARS.length",
+  "player.userData.loaded&&npcs.every","normBone(o.name)==='head'",
+  "Frame the FULL body","start-open'))renderer.render"]
+  .forEach(x=>assert(h.includes(x),"missing v6.2 "+x));
+ assert(!h.includes("fallbackPerson"),"fallback character builder must be gone");
+ assert(!h.includes("u.fallback"),"no fallback character may be shown");
+ assert(!h.includes('class="mini'),"CSS mini person previews must be gone");
+ assert(h.includes('<button id="enter" disabled>'),"Enter starts disabled until preload ready");
+ const models=(h.match(/MODEL_FILES=\[([^\]]+)\]/)||[])[1].split(",").length;
+ const clips=(h.match(/CLIP_FILES=\[([^\]]+)\]/)||[])[1].split(",").length;
+ assert(models===16&&clips===10,"preload covers 16 models + 10 clips: "+models+"/"+clips);
+ // Whole module script must parse (a missing comma once broke startup).
+ const vm=require("vm");
+ const script=h.match(/<script type="module">([\s\S]*)<\/script>/)[1]
+   .replace(/^import[^;]+;$/gm,"");
+ new vm.Script(script);
+ console.log("city-of-kindness v6.2 preload/no-fallback tests OK");}

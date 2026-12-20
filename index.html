@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v6.1</title>
+<title>עיר החסד — City of Kindness v6.2</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -13,6 +13,7 @@
 button{font:inherit;font-weight:900;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:9px 16px;background:linear-gradient(160deg,rgba(13,38,76,.9),rgba(23,50,79,.8));color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(8,30,60,.32);transition:transform .15s,filter .15s}
 button:hover{transform:translateY(-1px);filter:brightness(1.12)}
 body.start-open .hud{display:none!important}
+body.start-open #c{visibility:hidden}
 #quest{top:calc(58px + env(safe-area-inset-top));inset-inline-start:8px;width:min(212px,54vw);max-height:38dvh;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;background:linear-gradient(165deg,rgba(13,38,76,.88),rgba(21,74,110,.8));backdrop-filter:blur(10px);border:1px solid rgba(255,217,102,.55);border-radius:16px;padding:8px 11px;box-shadow:0 10px 26px rgba(8,30,60,.35);line-height:1.32;font-size:13px;cursor:pointer}
 #quest.expanded{width:min(300px,78vw)}
 #quest .qhead{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -29,7 +30,7 @@ body.start-open .hud{display:none!important}
 #joy{bottom:24px;inset-inline-start:24px;width:122px;height:122px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(13,38,76,.42));border:2px solid rgba(255,255,255,.75);backdrop-filter:blur(6px);touch-action:none;box-shadow:0 14px 34px rgba(8,30,60,.35)}
 #stick{position:absolute;left:50%;top:50%;width:52px;height:52px;transform:translate(-50%,-50%);transition:transform .12s ease-out;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfe8ff);box-shadow:0 8px 18px rgba(0,0,0,.3)}
 #act{bottom:30px;inset-inline-end:22px;width:114px;height:114px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffe082,#ffb300 55%,#ff8a3d);color:#5b2c00;font-size:18px;border:3px solid #fff3cf;box-shadow:0 16px 38px rgba(255,143,0,.45)}
-#start{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(180deg,rgba(7,32,68,.08),rgba(7,32,68,.42) 78%,rgba(7,32,68,.62))}
+#start{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(circle at 50% 0%,#fff7d6 0,transparent 42%),linear-gradient(180deg,#7ec8f7 0%,#bdeaff 46%,#d9f7c9 78%,#ffe9b8 100%)}
 .card{position:relative;background:linear-gradient(170deg,rgba(255,255,255,.96),rgba(232,244,255,.92));backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.8);border-radius:34px;padding:16px 24px;max-width:760px;width:100%;max-height:96dvh;overflow:auto;text-align:center;box-shadow:0 34px 90px rgba(4,24,52,.5)}
 .card:before{content:"";position:absolute;inset:0 0 auto;height:7px;border-radius:34px 34px 0 0;background:linear-gradient(90deg,#ff5c8a,#ffb300,#35c759,#29b6f6,#9c27b0)}
 h1{margin:2px 0 0;font-size:clamp(38px,6.5vw,56px);font-weight:950;letter-spacing:-.5px;color:#0d2a52;text-shadow:0 3px 0 #ffe9a8}
@@ -60,11 +61,23 @@ h1{margin:2px 0 0;font-size:clamp(38px,6.5vw,56px);font-weight:950;letter-spacin
 .mini .mlegs{display:flex;justify-content:center;gap:6px;margin-top:-2px}.mini .mleg{width:11px;height:52px;border-radius:6px;position:relative}
 .mini .mleg:after{content:"";position:absolute;bottom:-6px;left:-3px;width:17px;height:7px;background:#fff;border-radius:50%;box-shadow:0 2px 4px #0003}
 #startLang{position:absolute;top:16px;inset-inline-end:16px;z-index:2}
+#loadBox{max-width:520px;margin:4px auto 14px;background:rgba(13,42,82,.08);border:1px solid rgba(13,42,82,.14);border-radius:20px;padding:11px 16px 13px}
+#loadTitle{font-weight:950;color:#0d2a52;font-size:17px}
+#loadSub{font-weight:800;color:#456;font-size:13px;margin-top:2px}
+#loadBar{height:16px;border-radius:99px;background:rgba(13,42,82,.16);overflow:hidden;margin-top:9px;box-shadow:inset 0 2px 5px rgba(13,42,82,.25)}
+#loadFill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#29b6f6,#35c759,#ffd54f);transition:width .35s ease}
+#loadPct{font-weight:950;color:#0f7a43;margin-top:5px;font-size:15px}
+#loadRetry{display:none;margin-top:8px;background:linear-gradient(145deg,#ff8a3d,#ffb300);color:#4a2400}
+.thumb-loading{height:164px;display:flex;align-items:center;justify-content:center;border-radius:18px;background:linear-gradient(110deg,#eaf4ff 30%,#fff7d6 50%,#eaf4ff 70%);background-size:220% 100%;animation:thumbShine 1.4s linear infinite}
+.thumb-loading span{font-size:34px;animation:heartPulse 1s ease-in-out infinite}
+@keyframes thumbShine{to{background-position:-220% 0}}
+@keyframes heartPulse{50%{transform:scale(1.25)}}
+#enter:disabled{opacity:.55;filter:grayscale(.35);cursor:wait;transform:none}
 #enter{max-width:100%;white-space:normal;overflow-wrap:anywhere;background:linear-gradient(145deg,#35c759,#0f9d58);color:#fff;font-size:24px;padding:15px 42px;border:3px solid #d9ffe4;box-shadow:0 18px 42px rgba(15,157,88,.45)}
 #hint{margin-top:13px;color:#33506e;font-weight:800}
 @media(max-width:560px){#top{top:calc(6px + env(safe-area-inset-top));inset-inline:6px;gap:5px;row-gap:5px;max-width:calc(100vw - 12px);flex-wrap:wrap}#logo{order:1;flex:1 1 55%;max-width:none;text-align:center;font-size:15px;white-space:nowrap;overflow:visible;text-overflow:clip}#charBtn{order:2}#diam{order:3}#age{order:4}#langBtn{order:5;margin-inline-start:auto}#camBtn{order:6}#soundBtn{order:7}#resetBtn{order:8}.pill,button{padding:6px 9px;font-size:12px}
 #arrow{bottom:148px;width:48px;height:48px}#arrow span{font-size:24px}#quest{top:calc(96px + env(safe-area-inset-top));inset-inline-start:6px;width:min(176px,50vw);padding:7px 9px;border-radius:14px;font-size:12px}#quest.expanded{width:min(264px,76vw)}#logo{display:none}
-#quest b{font-size:13px}.card{padding:14px 10px;border-radius:26px}h1{font-size:36px}.sub{font-size:14px}.chips span{font-size:11px;padding:4px 9px}.mini{transform:scale(.64);transform-origin:top center;height:106px;margin:2px auto 0}.char img.thumb{height:106px}.char{padding:7px 2px 7px;border-radius:18px}.char b{font-size:14px;margin-top:8px}
+#quest b{font-size:13px}.card{padding:14px 10px;border-radius:26px}h1{font-size:36px}.sub{font-size:14px}.chips span{font-size:11px;padding:4px 9px}.mini{transform:scale(.64);transform-origin:top center;height:106px;margin:2px auto 0}.char img.thumb{height:106px}.thumb-loading{height:106px}.char{padding:7px 2px 7px;border-radius:18px}.char b{font-size:14px;margin-top:8px}
 #chars{gap:6px}.card{max-height:calc(100dvh - 12px)}#start{padding:6px}#joy{width:106px;height:106px;bottom:16px;inset-inline-start:16px}
 #act{width:98px;height:98px;bottom:22px;inset-inline-end:14px;font-size:14px;padding:10px}#enter{font-size:20px;padding:13px 34px}}
 #quest .steps{letter-spacing:2px;color:#8be9c5;font-weight:950}#quest .timer{color:#ffcc80;font-weight:950}#quest .choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#quest .choices button{flex:1 1 44%;min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:8px 10px;font-size:13px;background:linear-gradient(145deg,#ff8a3d,#ffb300);color:#4a2400;border-color:#fff3cf}#crossing{top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;display:none;flex-direction:column;gap:6px;align-items:center;background:linear-gradient(160deg,rgba(13,38,76,.92),rgba(21,74,110,.88));border:2px solid #ffd54f;border-radius:20px;padding:10px 18px;font-weight:950;text-align:center;max-width:min(92vw,440px);box-shadow:0 16px 40px rgba(8,30,60,.4)}
@@ -82,7 +95,8 @@ h1{margin:2px 0 0;font-size:clamp(38px,6.5vw,56px);font-weight:950;letter-spacin
 <div class="hud" id="joy"><div id="stick"></div></div><button class="hud" id="act">💛 עזרה</button>
 <div id="start"><div class="card"><button id="startLang">🌐 English</button><div style="font-size:34px">🌈🏡💛</div><h1 id="title">עיר החסד</h1>
 <div class="sub" id="subtitle"></div><div class="chips"><span>✨ 3D</span><span>💛 Kindness</span><span>🌍 עברית · English</span><span dir="ltr">🎂 5→18</span></div><div id="choose" style="font-weight:900"></div><div id="chars"></div>
-<button id="enter"></button><br><button id="resetStart"></button><div id="hint" style="margin-top:12px;color:#456;font-weight:700"></div><div id="credits" style="margin-top:8px;color:#789;font-size:12px;font-weight:700">דמויות ריאליסטיות: Microsoft Rocketbox · MIT</div></div></div>
+<div id="loadBox" role="status" aria-live="polite"><div id="loadTitle"></div><div id="loadSub"></div><div id="loadBar"><div id="loadFill"></div></div><div id="loadPct" dir="ltr">0%</div><button id="loadRetry"></button></div>
+<button id="enter" disabled></button><br><button id="resetStart"></button><div id="hint" style="margin-top:12px;color:#456;font-weight:700"></div><div id="credits" style="margin-top:8px;color:#789;font-size:12px;font-weight:700">דמויות ריאליסטיות: Microsoft Rocketbox · MIT</div></div></div>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -154,8 +168,8 @@ let sel=+localStorage.getItem('city-kindness-char')||0;
 let S=JSON.parse(localStorage.getItem('city-kindness-v4')||'{"diamonds":0,"age":5,"mission":0,"step":0,"gotList":[],"seq":0}');
 S.mission=Math.min(Math.max(0,S.mission|0),MISSIONS.length);S.step=Math.max(0,S.step|0);S.gotList=Array.isArray(S.gotList)?S.gotList:[];S.seq=Math.max(0,S.seq|0);if(MISSIONS[S.mission]){S.age=MISSIONS[S.mission].age;if(S.step>=MISSIONS[S.mission].steps.length)S.step=0}
 S.diamonds=MISSIONS.slice(0,S.mission).reduce((sum,m)=>sum+m.d,0); // gem total reconciled with completed missions
-const T={he:{title:"עיר החסד",sub:"גרפיקה בינלאומית תלת־ממדית · עולם פתוח של מעשים טובים",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה · 🎥 לאיפוס מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛",step:"שלב",ageMission:"משימה לגיל",collected:"נאספו",tryAgain:"לא נורא, נסו שוב — לא איבדתם יהלומים 💛",stepDone:"מעולה! לשלב הבא ⭐",timeUp:"הזמן נגמר, מתחילים את השלב מחדש בלי לאבד יהלומים 💛",follow:"עקבו אחרי הניצוצות ✨",answer:"בחרו תשובה 👇",sequence:"הסדר לזכור",helpGo:"💛 קדימה!",helpFollow:"✨ לניצוצות",helpChoose:"👇 בחרו",helpOrder:"📚 הסדר",helpCollect:"✨ אוספים!",helpRoute:"✨ לנקודה",reward:"פרס",total:"סך הכול",collecting:"אוספים עכשיו ✨",checkpoint:"הגעתם לנקודה ✨",lookBoth:"👀 מסתכלים לשני הצדדים…",onRoad:"🚶 על מעבר החציה — לאט ובטוח",safeSide:"✅ הגענו לצד הבטוח!",tapGo:"✨ הולכים לשם…",tapBlocked:"לא מצאתי דרך לשם — נסו מקום פתוח 💛",camReset:"🎥 מצלמה",reset:"🔄 התחילו מחדש",resetConfirm:"לחצו שוב על 🔄 לאישור איפוס ההתקדמות",resetDone:"התחלנו מחדש! המשימה הראשונה: ללוות את סבתא 💛",replay:"🔄 שחקו שוב מההתחלה",memorize:"זכרו את הסדר… 👀",hiddenOrder:"הסדר מוסתר — לחצו מהזיכרון 🧠",showAgain:"👀 הצג שוב"},
-en:{title:"City of Kindness",sub:"International 3D graphics · An open world of good deeds",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera · 🎥 resets camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛",step:"Step",ageMission:"Mission for age",collected:"Collected",tryAgain:"No worries, try again — no diamonds lost 💛",stepDone:"Great! Next step ⭐",timeUp:"Time is up — restart this step with no diamonds lost 💛",follow:"Follow the sparkles ✨",answer:"Choose an answer 👇",sequence:"Order to remember",helpGo:"💛 Go!",helpFollow:"✨ Sparkles",helpChoose:"👇 Choose",helpOrder:"📚 Order",helpCollect:"✨ Collect!",helpRoute:"✨ Checkpoint",reward:"Reward",total:"total",collecting:"Collecting now ✨",checkpoint:"At the checkpoint ✨",lookBoth:"👀 Look both ways…",onRoad:"🚶 On the crossing — slow and safe",safeSide:"✅ We reached the safe side!",tapGo:"✨ Walking there…",tapBlocked:"No path there — try an open spot 💛",camReset:"🎥 Camera",reset:"🔄 Start over",resetConfirm:"Tap 🔄 again to confirm resetting progress",resetDone:"Starting over! First mission: help Grandma 💛",replay:"🔄 Play again from the start",memorize:"Memorize the order… 👀",hiddenOrder:"Order hidden — tap from memory 🧠",showAgain:"👀 Show again"}};
+const T={he:{title:"עיר החסד",sub:"גרפיקה בינלאומית תלת־ממדית · עולם פתוח של מעשים טובים",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה · 🎥 לאיפוס מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛",step:"שלב",ageMission:"משימה לגיל",collected:"נאספו",tryAgain:"לא נורא, נסו שוב — לא איבדתם יהלומים 💛",stepDone:"מעולה! לשלב הבא ⭐",timeUp:"הזמן נגמר, מתחילים את השלב מחדש בלי לאבד יהלומים 💛",follow:"עקבו אחרי הניצוצות ✨",answer:"בחרו תשובה 👇",sequence:"הסדר לזכור",helpGo:"💛 קדימה!",helpFollow:"✨ לניצוצות",helpChoose:"👇 בחרו",helpOrder:"📚 הסדר",helpCollect:"✨ אוספים!",helpRoute:"✨ לנקודה",reward:"פרס",total:"סך הכול",collecting:"אוספים עכשיו ✨",checkpoint:"הגעתם לנקודה ✨",lookBoth:"👀 מסתכלים לשני הצדדים…",onRoad:"🚶 על מעבר החציה — לאט ובטוח",safeSide:"✅ הגענו לצד הבטוח!",tapGo:"✨ הולכים לשם…",tapBlocked:"לא מצאתי דרך לשם — נסו מקום פתוח 💛",camReset:"🎥 מצלמה",reset:"🔄 התחילו מחדש",resetConfirm:"לחצו שוב על 🔄 לאישור איפוס ההתקדמות",resetDone:"התחלנו מחדש! המשימה הראשונה: ללוות את סבתא 💛",replay:"🔄 שחקו שוב מההתחלה",memorize:"זכרו את הסדר… 👀",hiddenOrder:"הסדר מוסתר — לחצו מהזיכרון 🧠",showAgain:"👀 הצג שוב",loading:"💛 מכינים את הדמויות האמיתיות…",loadingSub:"רגע אחד — הילדים, אמא, אבא וסבתא מתלבשים",loadingEnter:"⏳ מכינים את העיר…",loadReady:"✅ הדמויות מוכנות!",loadReadySub:"כולם כאן — אפשר להיכנס לעיר",loadError:"לא הצלחנו לטעון את הדמויות 💛",loadErrorSub:"בדקו את החיבור לאינטרנט ונסו שוב",retry:"🔄 נסו שוב"},
+en:{title:"City of Kindness",sub:"International 3D graphics · An open world of good deeds",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera · 🎥 resets camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛",step:"Step",ageMission:"Mission for age",collected:"Collected",tryAgain:"No worries, try again — no diamonds lost 💛",stepDone:"Great! Next step ⭐",timeUp:"Time is up — restart this step with no diamonds lost 💛",follow:"Follow the sparkles ✨",answer:"Choose an answer 👇",sequence:"Order to remember",helpGo:"💛 Go!",helpFollow:"✨ Sparkles",helpChoose:"👇 Choose",helpOrder:"📚 Order",helpCollect:"✨ Collect!",helpRoute:"✨ Checkpoint",reward:"Reward",total:"total",collecting:"Collecting now ✨",checkpoint:"At the checkpoint ✨",lookBoth:"👀 Look both ways…",onRoad:"🚶 On the crossing — slow and safe",safeSide:"✅ We reached the safe side!",tapGo:"✨ Walking there…",tapBlocked:"No path there — try an open spot 💛",camReset:"🎥 Camera",reset:"🔄 Start over",resetConfirm:"Tap 🔄 again to confirm resetting progress",resetDone:"Starting over! First mission: help Grandma 💛",replay:"🔄 Play again from the start",memorize:"Memorize the order… 👀",hiddenOrder:"Order hidden — tap from memory 🧠",showAgain:"👀 Show again",loading:"💛 Preparing the real characters…",loadingSub:"One moment — the kids, Mom, Dad and Grandma are getting ready",loadingEnter:"⏳ Preparing the city…",loadReady:"✅ Characters ready!",loadReadySub:"Everyone is here — you can enter the city",loadError:"We could not load the characters 💛",loadErrorSub:"Check your internet connection and try again",retry:"🔄 Try again"}};
 function save(){localStorage.setItem('city-kindness-v4',JSON.stringify(S))}
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -415,15 +429,36 @@ s.scale.set(Math.max(1.7,Math.min(3.35,pw/140)),.68,1);s.renderOrder=20;return s
 // variants come from hue-shifting only the saturated clothing pixels of
 // the body texture (skin tones are protected), plus real accessories
 // (cap, glasses, headphones, bow, backpack, scarf) attached to bones.
-// A simple realistic-proportion fallback person shows instantly and is
-// replaced as soon as the model arrives, so the game never waits.
+// v6.2: NO fallback/placeholder character is EVER shown (user report:
+// bad characters appeared first, then the beautiful ones swapped in).
+// All realistic player + NPC models and clips preload behind a beautiful
+// opaque loading screen with progress; the Enter button stays disabled
+// until every model and every character-select preview is ready, so the
+// first thing seen in the city is the real characters.
 THREE.Cache.enabled=true;
 const charLoader=new GLTFLoader();charLoader.setMeshoptDecoder(MeshoptDecoder);
 const normBone=n=>n.replace(/^Bip0\d[ _]/,'').replace(/[ _]/g,'').toLowerCase();
-const clipPromises={};
+const MODEL_FILES=['boy1','boy2','girl1','teen-boy','teen-girl','grandma','mom','neighbor','gardener','aunt','teacher','librarian','baker','coach','mayor','dad'];
+const CLIP_FILES=['f-idle','f-walk','f-run','f-wave','f-cheer','m-idle','m-walk','m-run','m-wave','m-cheer'];
+let modelsReady=false,loadFailed=false,loadDone=0;
+const loadTotal=MODEL_FILES.length+CLIP_FILES.length+1; // + character previews step
+function updateLoadingUI(){const t=T[lang];
+  const pct=modelsReady?100:Math.min(99,Math.round(loadDone/loadTotal*100));
+  $('loadTitle').textContent=loadFailed?t.loadError:modelsReady?t.loadReady:t.loading;
+  $('loadSub').textContent=loadFailed?t.loadErrorSub:modelsReady?t.loadReadySub:t.loadingSub;
+  $('loadFill').style.width=pct+'%';$('loadPct').textContent=pct+'%';
+  $('loadRetry').textContent=t.retry;$('loadRetry').style.display=loadFailed?'inline-block':'none';
+  $('enter').disabled=!modelsReady;
+  $('enter').textContent=modelsReady?t.enter:t.loadingEnter}
+function noteLoaded(){loadDone=Math.min(loadTotal,loadDone+1);updateLoadingUI()}
+const modelPromises={},modelTemplates={},clipPromises={},clipCache={};
+function loadModelFile(name){
+  if(!modelPromises[name])modelPromises[name]=charLoader.loadAsync('assets/characters/'+name+'.glb')
+    .then(g=>{modelTemplates[name]=g.scene;noteLoaded();return g.scene});
+  return modelPromises[name]}
 function loadClipFile(name){
   if(!clipPromises[name])clipPromises[name]=charLoader.loadAsync('assets/anim/'+name+'.glb')
-    .then(g=>g.animations[0]).catch(()=>null);
+    .then(g=>{clipCache[name]=g.animations[0];noteLoaded();return clipCache[name]});
   return clipPromises[name]}
 function hueShiftTexture(tex,deg){
   const img=tex.image;if(!img||!img.width)return tex;
@@ -509,85 +544,66 @@ function addCharProps(model,cfg){
     const sc=tor(.078,.03,cfg.scarf,0,0,0,g);sc.rotation.x=Math.PI/2.15;
     ball(.045,cfg.scarf,.065,-.18,.11,g,.8,1.7,.5)});
   return B}
-// Instant fallback: a slim realistic-proportion person (never chibi),
-// shown only until the real model streams in.
-function fallbackPerson(cfg,height){
-  const g=new THREE.Group(),H=height;
-  const mat=(c,r=.7)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-  const skin=new THREE.Color(cfg.skin||'#e8b184').getHex();
-  const hair=new THREE.Color(cfg.hair||'#4a2c14').getHex();
-  const ell=(r,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(
-    new THREE.SphereGeometry(r,20,14),mat(c));m.position.set(x,y,z);
-    m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m};
-  const cap=(r,len,c,x,y,z,rz=0)=>{const m=new THREE.Mesh(
-    new THREE.CapsuleGeometry(r,len,6,14),mat(c));m.position.set(x,y,z);
-    m.rotation.z=rz;m.castShadow=true;g.add(m);return m};
-  const headH=H/(cfg.girl||cfg.build==='adultF'?7:6.2);
-  ell(headH*.37,skin,0,H-headH*.52,0,1,1.32,1.05); // oval head
-  ell(headH*.39,hair,0,H-headH*.4,-headH*.12,1.02,1.05,1.02); // hair mass
-  cap(H*.028,H*.03,skin,0,H-headH-.02,0); // neck
-  const torso=new THREE.Mesh(new THREE.CylinderGeometry(H*.085,H*.07,H*.3,18),
-    mat(cfg.shirt));torso.position.y=H*.66;torso.scale.z=.72;
-  torso.castShadow=true;g.add(torso);
-  [-1,1].forEach(s=>{
-    cap(H*.032,H*.2,cfg.shirt,s*H*.115,H*.66,0,s*.1); // arm down
-    ell(H*.032,skin,s*H*.135,H*.5,0,.8,1.3,.9); // hand
-    cap(H*.045,H*.34,cfg.pants||0x37474f,s*H*.05,H*.27,0); // leg
-    ell(H*.045,cfg.shoe||0xffffff,s*H*.05,H*.025,H*.03,1,.45,1.9)}); // shoe
-  if(cfg.girl){const skirt=new THREE.Mesh(
-    new THREE.CylinderGeometry(H*.075,H*.13,H*.18,20,1,true),mat(cfg.pants||0xad1457));
-    skirt.position.y=H*.47;skirt.castShadow=true;g.add(skirt)}
-  return g}
+// Build a character ONLY from its real preloaded model. Templates are
+// cached and cloned (SkeletonUtils), so switching character, growing
+// into the teen model and resetting are instant — no empty or bad
+// character ever appears in the world.
+function buildRealistic(g,cfg,height,template,clips){
+  const u=g.userData;
+  const model=SkeletonUtils.clone(template);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
+    if(cfg.hue&&o.material&&o.material.name.includes('body')&&o.material.map){
+      o.material=o.material.clone();
+      o.material.map=hueShiftTexture(o.material.map,cfg.hue);
+      o.material.needsUpdate=true}
+    if(cfg.greyHead&&o.material&&o.material.name.includes('head')){
+      o.material=o.material.clone();
+      o.material.color=new THREE.Color(0xa8adb8)}}});
+  const bb=new THREE.Box3().setFromObject(model);
+  const modelH=Math.max(.5,bb.max.y-bb.min.y);
+  const s=height/modelH;
+  model.scale.set(s*(cfg.width||1),s,s);
+  model.position.y=-bb.min.y*s;
+  g.add(model);u.model=model;
+  u.bones=addCharProps(model,cfg);
+  const boneByNorm={};
+  model.traverse(o=>{if(o.isBone)boneByNorm[normBone(o.name)]=o.name});
+  u.mixer=new THREE.AnimationMixer(model);
+  const addAction=(name,clip)=>{
+    if(!clip)return;
+    const anim=clip.clone();
+    anim.tracks=anim.tracks.filter(tr=>{
+      const dot=tr.name.lastIndexOf('.');
+      const target=boneByNorm[normBone(tr.name.slice(0,dot))];
+      if(!target)return false;
+      tr.name=target+'.'+tr.name.slice(dot+1);return true});
+    const action=u.mixer.clipAction(anim);
+    action.enabled=true;u.actions[name]=action};
+  addAction('idle',clips.idle);addAction('walk',clips.walk);
+  addAction('run',clips.run);addAction('wave',clips.wave);
+  addAction('cheer',clips.cheer);
+  u.loaded=true;g.visible=true;model.visible=true;
+  const mode=u.mode;u.mode=null;setCharMode(g,mode||'idle',u.speed);
+  if(u.onLoad)u.onLoad()}
 function makeKid(cfg,height=3.3){
   const g=new THREE.Group();
   const u=g.userData;
   u.cfg=cfg;u.height=height;u.mode='idle';u.speed=1;u.mixer=null;
   u.actions={};u.bones={};u.loaded=false;u.phase=Math.random()*4;
-  const fallback=fallbackPerson(cfg,height);g.add(fallback);u.fallback=fallback;
   if(!cfg.model)return g;
   const sex=cfg.girl?'f':'m';
-  Promise.all([charLoader.loadAsync('assets/characters/'+cfg.model+'.glb'),
-    loadClipFile(sex+'-idle'),loadClipFile(sex+'-walk'),loadClipFile(sex+'-run'),
-    loadClipFile(sex+'-wave'),loadClipFile(sex+'-cheer')])
-  .then(([gltf,idle,walk,run,wave,cheer])=>{
-    const model=gltf.scene;
-    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
-      if(cfg.hue&&o.material&&o.material.name.includes('body')&&o.material.map){
-        o.material=o.material.clone();
-        o.material.map=hueShiftTexture(o.material.map,cfg.hue);
-        o.material.needsUpdate=true}
-      if(cfg.greyHead&&o.material&&o.material.name.includes('head')){
-        o.material=o.material.clone();
-        o.material.color=new THREE.Color(0xa8adb8)}}});
-    const bb=new THREE.Box3().setFromObject(model);
-    const modelH=Math.max(.5,bb.max.y-bb.min.y);
-    const s=height/modelH;
-    model.scale.set(s*(cfg.width||1),s,s);
-    model.position.y=-bb.min.y*s;
-    g.add(model);u.model=model;
-    u.bones=addCharProps(model,cfg);
-    const boneByNorm={};
-    model.traverse(o=>{if(o.isBone)boneByNorm[normBone(o.name)]=o.name});
-    u.mixer=new THREE.AnimationMixer(model);
-    const addAction=(name,clip)=>{
-      if(!clip)return;
-      const anim=clip.clone();
-      anim.tracks=anim.tracks.filter(tr=>{
-        const dot=tr.name.lastIndexOf('.');
-        const target=boneByNorm[normBone(tr.name.slice(0,dot))];
-        if(!target)return false;
-        tr.name=target+'.'+tr.name.slice(dot+1);return true});
-      const action=u.mixer.clipAction(anim);
-      action.enabled=true;u.actions[name]=action};
-    addAction('idle',idle);addAction('walk',walk);addAction('run',run);
-    addAction('wave',wave);addAction('cheer',cheer);
-    u.loaded=true;g.visible=true;model.visible=true;
-    // No pop-out: fallback stays until the real model has rendered.
-    if(u.fallback){const fb=u.fallback;u.fallback=null;
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{if(fb.parent)g.remove(fb)}))}
-    const mode=u.mode;u.mode=null;setCharMode(g,mode||'idle',u.speed);
-    if(u.onLoad)u.onLoad();
-  }).catch(()=>{/* fallback person stays; game keeps working offline */});
+  const clipNames=['idle','walk','run','wave','cheer'];
+  const cachedClips={};let allCached=!!modelTemplates[cfg.model];
+  clipNames.forEach(n=>{cachedClips[n]=clipCache[sex+'-'+n];
+    if(!cachedClips[n])allCached=false});
+  if(allCached){buildRealistic(g,cfg,height,modelTemplates[cfg.model],cachedClips);return g}
+  // Not ready yet: the group stays EMPTY behind the opaque loading
+  // screen (never a substitute character) and fills in when loaded.
+  Promise.all([loadModelFile(cfg.model),
+    ...clipNames.map(n=>loadClipFile(sex+'-'+n))])
+  .then(([template,idle,walk,run,wave,cheer])=>{
+    if(!u.loaded)buildRealistic(g,cfg,height,template,{idle,walk,run,wave,cheer})})
+  .catch(()=>{loadFailed=true;updateLoadingUI()});
   return g}
 function setCharMode(g,mode,speed=1){
   const u=g.userData;if(!u)return;
@@ -600,8 +616,7 @@ function setCharMode(g,mode,speed=1){
   next.fadeIn(.22);next.play();
   if(prev&&prev!==next)prev.fadeOut(.22)}
 // Per-frame: advance the motion-capture mixer at a speed matched to the
-// ground movement, apply Grandma's gentle stoop after the clip, and bob
-// the fallback person while it is still showing.
+// ground movement, and apply Grandma's gentle stoop after the clip.
 function animateKid(g,t,dt){
   const u=g.userData;if(!u)return;
   if(u.mixer){
@@ -611,10 +626,7 @@ function animateKid(g,t,dt){
     if(u.cfg&&u.cfg.stoop&&u.bones.spine1){
       u.bones.spine1.rotation.x+=.2;
       if(u.bones.spine2)u.bones.spine2.rotation.x+=.14;
-      if(u.bones.neck)u.bones.neck.rotation.x-=.2}}
-  else if(u.fallback){
-    u.fallback.position.y=u.mode==='walk'||u.mode==='run'?
-      Math.abs(Math.sin(t*9+u.phase))*.06:Math.sin(t*2+u.phase)*.015}}
+      if(u.bones.neck)u.bones.neck.rotation.x-=.2}}}
 function playerHeightForAge(age){return 2.45+Math.max(0,age-5)*.07}
 function playerCfgForAge(char,age){
   if(age>=15)return Object.assign({},char,
@@ -713,39 +725,61 @@ return guideRoute}
 // UI
 const charThumbs={};
 function renderChars(){$('chars').innerHTML=CHARS.map((c,i)=>
-`<div class="char ${i===sel?'sel':''}" data-i="${i}">${charThumbs[i]?`<img class="thumb" alt="" src="${charThumbs[i]}">`:`<div class="mini ${c.girl?'girl':''}" style="--hair:${c.hair}"><div class="mhead" style="background:${c.skin}"><div class="mhair"></div><div class="mbrow l"></div><div class="mbrow r"></div><div class="meye l"></div><div class="meye r"></div><div class="mnose"></div><div class="msmile"></div></div><div class="mneck" style="background:${c.skin}"></div><div class="mbody" style="background:#${c.shirt.toString(16).padStart(6,'0')}"><div class="marm l" style="background:#${c.shirt.toString(16).padStart(6,'0')}"></div><div class="marm r" style="background:#${c.shirt.toString(16).padStart(6,'0')}"></div></div>${c.girl?`<div class="mskirt" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div>`:''}<div class="mlegs"><div class="mleg" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div><div class="mleg" style="background:#${c.pants.toString(16).padStart(6,'0')}"></div></div></div>`}<b>${lang==='he'?c.name:c.en}</b></div>`).join('');
+`<div class="char ${i===sel?'sel':''}" data-i="${i}">${charThumbs[i]?`<img class="thumb" alt="" src="${charThumbs[i]}">`:`<div class="thumb-loading"><span>💛</span></div>`}<b>${lang==='he'?c.name:c.en}</b></div>`).join('');
 document.querySelectorAll('.char').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;
 localStorage.setItem('city-kindness-char',sel);rebuildPlayer();renderChars()})}
 // Render each selectable real child large for the character screen.
-async function buildCharThumbs(){
+function buildCharThumbs(){
+  // Previews are renders of the REAL models themselves. This runs only
+  // after preload, so every preview is realistic before Enter unlocks.
+  const tr=new THREE.WebGLRenderer({antialias:true,alpha:true,
+    preserveDrawingBuffer:true});
+  tr.setSize(240,320);tr.outputColorSpace=THREE.SRGBColorSpace;
+  tr.toneMapping=THREE.ACESFilmicToneMapping;tr.toneMappingExposure=1.15;
+  const ts=new THREE.Scene();
+  ts.add(new THREE.HemisphereLight(0xd8f2ff,0x86d65e,1.6));
+  const sun2=new THREE.DirectionalLight(0xfff0c2,2.4);
+  sun2.position.set(2,3,4);ts.add(sun2);
+  const tc=new THREE.PerspectiveCamera(34,240/320,.1,50);
+  tc.position.set(0,.8,2.45);tc.lookAt(0,.72,0);
+  let made=0;
+  CHARS.forEach((c,i)=>{
+    const holder=makeKid(c,1.43);
+    if(!holder.userData.loaded)return;
+    setCharMode(holder,'idle',1);
+    if(holder.userData.mixer)holder.userData.mixer.update(.6);
+    ts.add(holder);holder.updateMatrixWorld(true);
+    // Frame the FULL body from the actual head bone height, so the
+    // preview can never crop to legs only.
+    let headY=1.43;
+    holder.traverse(o=>{if(o.isBone&&normBone(o.name)==='head')
+      headY=o.getWorldPosition(new THREE.Vector3()).y});
+    const top=headY+.22,centerY=top/2;
+    tc.position.set(0,centerY,Math.max(2.4,top*1.85));
+    tc.lookAt(0,centerY,0);
+    tr.render(ts,tc);
+    charThumbs[i]=tr.domElement.toDataURL('image/png');
+    ts.remove(holder);made++});
+  tr.dispose();
+  renderChars();
+  return made}
+// v6.2 preload gate: every realistic model + clip + preview must be
+// ready before the city can be entered. No character swap-in, ever.
+async function preloadCharacters(){
+  updateLoadingUI();
   try{
-    const tr=new THREE.WebGLRenderer({antialias:true,alpha:true,
-      preserveDrawingBuffer:true});
-    tr.setSize(240,320);tr.outputColorSpace=THREE.SRGBColorSpace;
-    tr.toneMapping=THREE.ACESFilmicToneMapping;tr.toneMappingExposure=1.15;
-    const ts=new THREE.Scene();
-    ts.add(new THREE.HemisphereLight(0xd8f2ff,0x86d65e,1.6));
-    const sun2=new THREE.DirectionalLight(0xfff0c2,2.4);
-    sun2.position.set(2,3,4);ts.add(sun2);
-    const tc=new THREE.PerspectiveCamera(34,240/320,.1,50);
-    tc.position.set(0,.8,2.45);tc.lookAt(0,.72,0);
-    const holders=CHARS.map(c=>makeKid(c,1.43));
-    await Promise.all(holders.map((holder,i)=>new Promise(res=>{
-      const done=()=>res();
-      holder.userData.onLoad=done;
-      setTimeout(done,20000);
-      if(holder.userData.loaded)done()})));
-    holders.forEach((holder,i)=>{
-      if(!holder.userData.loaded)return;
-      setCharMode(holder,'idle',1);
-      if(holder.userData.mixer)holder.userData.mixer.update(.6);
-      ts.add(holder);tr.render(ts,tc);
-      charThumbs[i]=tr.domElement.toDataURL('image/png');
-      ts.remove(holder)});
-    tr.dispose();
-    if(Object.keys(charThumbs).length)renderChars();
-  }catch(e){/* CSS mini fallback stays */}}
-buildCharThumbs();
+    await Promise.all([...MODEL_FILES.map(loadModelFile),
+      ...CLIP_FILES.map(loadClipFile)]);
+    const deadline=Date.now()+30000;
+    while(!(player.userData.loaded&&npcs.every(n=>n.g.userData.loaded))){
+      if(Date.now()>deadline)throw new Error('character build timeout');
+      await new Promise(r=>setTimeout(r,80))}
+    if(buildCharThumbs()<CHARS.length)throw new Error('preview render failed');
+    noteLoaded(); // previews step
+    loadDone=loadTotal;modelsReady=true;
+  }catch(e){loadFailed=true}
+  updateLoadingUI();renderChars()}
+preloadCharacters();
 
 // v6.1 music & sounds: original gentle procedural WebAudio melody loop
 // (low volume, not annoying), tasteful event chimes, 🔊/🔇 mute saved.
@@ -798,8 +832,8 @@ else if(masterGain&&audioCtx)masterGain.gain.linearRampToValueAtTime(0,audioCtx.
 addEventListener(ev,()=>{if(!soundMuted)ensureAudio()},{once:false,passive:true}));
 function toast(msg){$('toast').dir=lang==='he'?'rtl':'ltr';$('toast').textContent=msg;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2600)}
 function refresh(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=lang==='he'?'עיר החסד — City of Kindness v6.1':'City of Kindness v6.1';
-$('title').textContent=t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;$('enter').textContent=t.enter;$('hint').textContent=t.hint;
+document.title=lang==='he'?'עיר החסד — City of Kindness v6.2':'City of Kindness v6.2';
+$('title').textContent=t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
 $('logo').textContent='🌈 '+t.title;$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent=lang==='he'?'🌐 English':'🌐 עברית';
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent='🎂 '+S.age;
 $('resetBtn').title=t.reset;updateSoundBtn();$('resetStart').textContent=t.reset;
@@ -922,8 +956,9 @@ if(st){st.style.transition='transform .14s ease-out';st.style.transform='transla
 function clearMovement(){target=null;pathQueue=[];tapMarker.visible=false;vel.set(0,0,0);resetJoystick()}
 function toggleLang(){clearMovement();lang=lang==='he'?'en':'he';localStorage.setItem('city-kindness-lang',lang);refresh()}
 $('langBtn').onclick=toggleLang;$('startLang').onclick=toggleLang;
-$('charBtn').onclick=()=>{clearMovement();$('start').style.display='flex';document.body.classList.add('start-open')};
-$('enter').onclick=()=>{if(!soundMuted)ensureAudio();sfx('step');clearMovement();$('start').style.display='none';document.body.classList.remove('start-open')};
+$('charBtn').onclick=()=>{clearMovement();$('start').style.display='flex';document.body.classList.add('start-open');updateLoadingUI()};
+$('loadRetry').onclick=()=>location.reload();
+$('enter').onclick=()=>{if(!modelsReady)return;if(!soundMuted)ensureAudio();sfx('step');clearMovement();$('start').style.display='none';document.body.classList.remove('start-open')};
 function resetCamera(){camResetT=1;toast(T[lang].camReset)}
 $('camBtn').onclick=()=>{sfx('click');resetCamera()};
 $('soundBtn').onclick=()=>toggleSound();updateSoundBtn();
@@ -939,7 +974,8 @@ rebuildPlayer();
 player.position.set(0,characterBaseY(0,13),13);player.rotation.y=Math.PI;
 playerBaseY=player.position.y;camYaw=0;camPitch=.40;camResetT=0;
 guideRouteKey='';buildStepMarkers();questSig='';
-$('start').style.display='none';document.body.classList.remove('start-open');
+if(modelsReady){$('start').style.display='none';document.body.classList.remove('start-open')}
+else{$('start').style.display='flex';document.body.classList.add('start-open');updateLoadingUI()}
 refresh();toast(T[lang].resetDone)}
 window.__resetProgress=resetProgress;
 $('resetBtn').onclick=resetProgress;$('resetStart').onclick=resetProgress;
@@ -1394,9 +1430,9 @@ zebraStripes.forEach((s,i)=>{s.material.color.setHex(escort&&escort.phase==='wal
 (Math.sin(t*7+i)>.15?0xffe082:0xffffff):0xffffff)});
 player.visible=true;if(player.userData.model)player.userData.model.visible=true;
 npcs.forEach(n=>{n.g.visible=true;if(n.g.userData.model)n.g.userData.model.visible=true});
-renderer.render(scene,camera)}
-window.__cityDebug={version:'6.1',camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
-player:()=>player,collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
+if(!document.body.classList.contains('start-open'))renderer.render(scene,camera)}
+window.__cityDebug={version:'6.2',camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
+player:()=>player,modelsReady:()=>modelsReady,loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 // Final collect: groups registered before all meshes were added
 // (bench, fountain jets/drops) must fade/raycast as a whole.
 faders.forEach(collectFader);buildStepMarkers();
