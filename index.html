@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v4.5</title>
+<title>עיר החסד — City of Kindness v4.6</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -93,7 +93,7 @@ const MISSIONS=[
 {he:"להאכיל את החתול",en:"Feed the cat",x:20,z:-14,d:4},
 {he:"לשתול פרחים בגינה",en:"Plant flowers in the garden",x:6,z:-28,d:6},
 {he:"לעזור למורה לסחוב ספרים",en:"Help the teacher carry books",x:-26,z:-8,d:7},
-{he:"פינה יפה להורים",en:"Build a lovely corner for parents",x:0,z:26,d:10}];
+{he:"פינה יפה להורים",en:"Build a lovely corner for parents",x:14,z:27,d:10}];
 const NPCDEF=[["סבתא","Grandma",0x9c27b0],["שכן","Neighbor",0x607d8b],["אמא","Mom",0xff5c8a],["אורי","Ori",0xff9800],["גננת","Gardener",0x35c759],["מורה","Teacher",0x3f51b5],["אבא","Dad",0x795548]];
 let lang=localStorage.getItem('city-kindness-lang')||'he';
 let sel=+localStorage.getItem('city-kindness-char')||0;
@@ -116,10 +116,13 @@ function sph(r,c,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(new THREE.Sphe
 function cone(r,h,c,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,22),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
 const colliders=[],faders=[];
 function addCollider(x,z,r,h=8,group=null){colliders.push({x,z,r,h});if(group)registerFader(group,x,z,r,h)}
-function registerFader(group,x,z,r,h){const mats=new Set();group.traverse(o=>{if(o.material){const clone=m=>{const c=m.clone();
+function addBoxCollider(x,z,hw,hd,rot=0,h=2,group=null){const r=Math.hypot(hw,hd);
+colliders.push({x,z,r,h,box:{hw,hd,rot}});if(group)registerFader(group,x,z,r,h)}
+function registerFader(group,x,z,r,h){const mats=new Set(),meshes=[];group.traverse(o=>{if(o.isMesh)meshes.push(o);
+if(o.material&&!o.isSprite){const clone=m=>{const c=m.clone();
 if(c.userData.baseOpacity===undefined){c.userData.baseOpacity=c.opacity;c.userData.baseTransparent=c.transparent}
 mats.add(c);return c};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material)}});
-faders.push({x,z,r:Math.max(r,1.2),h,mats:[...mats],opacity:1})}
+faders.push({x,z,r:Math.max(r,1.2),h,mats:[...mats],opacity:1,group,meshes})}
 function setFaderOpacity(f,o){if(Math.abs(f.opacity-o)<.005)return;f.opacity=o;
 f.mats.forEach(m=>{const base=m.userData.baseOpacity??1;m.opacity=base*o;
 const tr=o<.999||!!m.userData.baseTransparent;
@@ -177,35 +180,37 @@ const soil=box(2.7,.12,23.4,0x3e7d32,bx,.4,18.5);soil.castShadow=false;
 for(let i=0;i<26;i++){const fz=7.4+i*.92,fx=bx+((i*37)%3-1)*.85;
 sph(.34,[0xff4081,0xffeb3b,0xff9800,0xba68c8,0xffffff][(i+side)%5],fx,.78,fz).castShadow=false;
 sph(.42,0x2e9e4f,fx+(side?.55:-.55),.62,fz+.4).castShadow=false}
-for(let i=0;i<6;i++)sph(.85,0x35a852,bx+(side?1.35:-1.35),.72,9+i*4.1).castShadow=false});
+for(let i=0;i<6;i++)sph(.85,0x35a852,bx+(side?1.35:-1.35),.72,9+i*4.1).castShadow=false;
+for(let hz=8.5;hz<=29.5;hz+=3.4)addBoxCollider(bx,hz,1.75,1.85,0,1.5)});
 // welcome arch north of spawn, sign facing the arriving camera
 const arch=new THREE.Group();arch.position.set(0,0,8.2);scene.add(arch);
-[-5.9,5.9].forEach(px=>{cyl(.42,.52,6.4,0xff8fab,px,3.2,0,arch);sph(.72,0xff4081,px,6.75,0,arch);
+[-5.9,5.9].forEach(px=>{cyl(.42,.52,7.6,0xff8fab,px,3.8,0,arch);sph(.72,0xff4081,px,7.95,0,arch);
 cyl(.85,.95,.5,0xffffff,px,.25,0,arch,18)});
-box(12.6,1.15,.55,0x00897b,0,6.15,0,arch);
+box(12.6,1.15,.55,0x00897b,0,7.35,0,arch);
 const welcomeSign=new THREE.Mesh(new THREE.PlaneGeometry(9.6,1.55),
 new THREE.MeshBasicMaterial({map:signTexture('ברוכים הבאים לעיר החסד','Welcome to the City of Kindness','#00897b'),transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));
-welcomeSign.position.set(0,6.15,.34);welcomeSign.renderOrder=4;arch.add(welcomeSign);
+welcomeSign.position.set(0,7.35,.34);welcomeSign.renderOrder=4;arch.add(welcomeSign);
 pendingSigns.push({mesh:welcomeSign,he:'ברוכים הבאים לעיר החסד',en:'Welcome to the City of Kindness',bg:'#00897b'});
-[-5.9,5.9].forEach(px=>addCollider(px,8.2,.8,7.4));registerFader(arch,0,8.2,6.6,7.4);
+[-5.9,5.9].forEach(px=>addCollider(px,8.2,.8,8.6));registerFader(arch,0,8.2,6.6,8.6);
 // bunting strung over the promenade behind the player
 [-6.8,6.8].forEach(px=>{const pole=new THREE.Group();pole.position.set(px,0,19.5);scene.add(pole);
-cyl(.14,.18,6.8,0xffffff,0,3.4,0,pole);sph(.34,0xffd54f,0,6.95,0,pole);addCollider(px,19.5,.5,7,pole)});
-{const pts=[];for(let i=0;i<=20;i++){const t=i/20;pts.push(new THREE.Vector3(-6.8+t*13.6,6.7-Math.sin(t*Math.PI)*.9,19.5))}
-const string=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.03,6),M(0xffffff,.5));
+cyl(.14,.18,8.8,0xffffff,0,4.4,0,pole);sph(.34,0xffd54f,0,8.95,0,pole);addCollider(px,19.5,.5,9.2,pole)});
+[[-6.8,-1.6],[1.6,6.8]].forEach(span=>{const pts=[];
+for(let i=0;i<=16;i++){const t=i/16;pts.push(new THREE.Vector3(span[0]+t*(span[1]-span[0]),8.65-Math.sin(t*Math.PI)*.55,19.5))}
+const string=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.03,6),M(0xffffff,.5));
 string.castShadow=false;scene.add(string);
-for(let i=0;i<11;i++){const t=i/10;
-const f=cone(.5,1.05,[0xff4081,0xffeb3b,0x40c4ff,0x69f0ae][i%4],-6.8+t*13.6,6.05-Math.sin(t*Math.PI)*.9,19.5);
-f.rotation.x=Math.PI;f.castShadow=false}}})();
+for(let i=0;i<6;i++){const t=i/5;
+const f=cone(.42,.9,[0xff4081,0xffeb3b,0x40c4ff,0x69f0ae][i%4],span[0]+t*(span[1]-span[0]),8.18-Math.sin(t*Math.PI)*.55,19.5);
+f.rotation.x=Math.PI;f.castShadow=false}})})();
 // fountain + heart gate
 (function fountain(){const g=new THREE.Group();scene.add(g);cyl(5.2,5.8,1,0xb0bec5,0,.5,0,g,28);
 const water=cyl(4.7,4.7,.25,0x29b6f6,0,1.02,0,g,28);water.material.transparent=true;water.material.opacity=.85;
 cyl(.55,.8,3.6,0x90a4ae,0,2.6,0,g);cyl(2.1,1.5,.6,0xb0bec5,0,4.3,0,g,24);
-addCollider(0,0,6.1,5.5,g);window.__jets=[];window.__drops=[];for(let i=0;i<10;i++){const j=cyl(.07,.13,2.6,0xb3e5fc,Math.cos(i/10*6.28)*1.5,5.4,Math.sin(i/10*6.28)*1.5,g,8);
+addCollider(0,0,6.1,5.5,g);window.__jets=[];window.__drops=[];for(let i=0;i<10;i++){const j=cyl(.07,.13,1.9,0xb3e5fc,Math.cos(i/10*6.28)*1.5,4.7,Math.sin(i/10*6.28)*1.5,g,8);
 j.material.transparent=true;j.material.opacity=.75;j.rotation.z=Math.cos(i/10*6.28)*.5;j.rotation.x=-Math.sin(i/10*6.28)*.5;__jets.push(j)}
 for(let i=0;i<42;i++){const d=sph(.11,0xd9f5ff,0,6,0,g);d.material=new THREE.MeshBasicMaterial({color:0xd9f5ff,transparent:true,opacity:.9});
 d.castShadow=false;d.userData={a:i/42*Math.PI*2,p:(i%14)/14};__drops.push(d)}
-const centerJet=cyl(.1,.2,3.4,0xd9f5ff,0,6.2,0,g,10);centerJet.material.transparent=true;centerJet.material.opacity=.8;__jets.push(centerJet)})();
+const centerJet=cyl(.1,.2,2.2,0xd9f5ff,0,5.2,0,g,10);centerJet.material.transparent=true;centerJet.material.opacity=.8;__jets.push(centerJet)})();
 [-4,4].forEach(x=>{const g=new THREE.Group();g.position.set(x,0,-20);scene.add(g);
 cyl(.45,.55,7,0xff8fab,0,3.5,0,g);sph(.8,0xff4081,0,7.4,0,g);addCollider(x,-20,.75,7.5,g)});
 const heart=sph(1.5,0xff4081,0,8.2,-20);heart.scale.set(1,1.15,.55);
@@ -283,34 +288,38 @@ const WORLD_BOUND=60,PLAYER_BOUND=57.4;
 for(let i=-WORLD_BOUND;i<=WORLD_BOUND;i+=4){[[i,-WORLD_BOUND],[i,WORLD_BOUND],[-WORLD_BOUND,i],[WORLD_BOUND,i]].forEach(p=>{
 const hg=new THREE.Group();hg.position.set(p[0],0,p[1]);scene.add(hg);
 sph(1.55,0x2e8b47,0,1.15,0,hg);sph(1.05,0x35a852,.7,1.9,.4,hg);
-registerFader(hg,p[0],p[1],1.9,3.2);
+registerFader(hg,p[0],p[1],1.9,3.2);addCollider(p[0],p[1],1.7,3.2);
 const fx=THREE.MathUtils.clamp(p[0],-58.6,58.6),fz=THREE.MathUtils.clamp(p[1],-58.6,58.6);
 cyl(.09,.11,2.1,0xffffff,fx,1.05,fz,scene,8)})}
 
 // premium props: benches, planters, balloons, birds, sparkles
-function bench(x,z,rot){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);addCollider(x,z,1.5,1.4,g);
+function bench(x,z,rot){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);addBoxCollider(x,z,1.25,.55,rot,1.5,g);
 [-.75,.75].forEach(px=>box(.18,.75,.8,0x37474f,px,.38,0,g));
 box(2.3,.16,.85,0x8d6e63,0,.82,0,g);box(2.3,.14,.18,0xa1887f,0,1.35,-.38,g);box(2.3,.14,.18,0xa1887f,0,1.05,-.4,g)}
-bench(-9,15,.6);bench(9,15,-.6);bench(-15,-13,2.2);bench(15,-13,-2.2);bench(0,31,0);
-function planter(x,z){cyl(.85,.65,.75,0xd84315,x,.38,z,scene,16);
-for(let i=0;i<7;i++)sph(.3,[0xff4081,0xffeb3b,0xff9800,0xba68c8][i%4],x+Math.cos(i)*.45,1.05,z+Math.sin(i)*.45);
-sph(.55,0x2e9e4f,x,.95,z)}
-[[-7,19],[7,19],[-19,7],[19,7],[-19,-7],[19,-7],[0,-19]].forEach(p=>planter(p[0],p[1]));
-const balloons=[];for(let i=0;i<7;i++){const g=new THREE.Group();const x=-55+i*17,z=-58+(i%3)*16;
+bench(-10.8,15,.6);bench(10.8,15,-.6);bench(-15,-13,2.2);bench(15,-13,-2.2);bench(-10.5,30,.25);
+function planter(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+cyl(.85,.65,.75,0xd84315,0,.38,0,g,16);
+for(let i=0;i<7;i++)sph(.3,[0xff4081,0xffeb3b,0xff9800,0xba68c8][i%4],Math.cos(i)*.45,1.05,Math.sin(i)*.45,g);
+sph(.55,0x2e9e4f,0,.95,0,g);addCollider(x,z,1.05,1.5,g)}
+[[-10.8,19],[10.8,19],[-19,7],[19,7],[-19,-7],[19,-7],[0,-19]].forEach(p=>planter(p[0],p[1]));
+const balloons=[];for(let i=0;i<7;i++){const g=new THREE.Group();const x=-70+i*20,z=-82+(i%3)*12;
 const b=sph(2.6,[0xff5c8a,0xffb300,0x29b6f6,0x9c27b0][i%4],0,0,0,g);b.scale.y=1.18;b.castShadow=false;
-cone(.5,.8,0x8d6e63,0,-3.7,0,g);g.position.set(x,24+(i%3)*4,z);scene.add(g);balloons.push(g)}
+const basket=cone(.5,.8,0x8d6e63,0,-3.7,0,g);basket.castShadow=false;
+g.scale.setScalar(.72);g.userData.baseY=38+(i%3)*5;g.position.set(x,g.userData.baseY,z);scene.add(g);balloons.push(g)}
 const birds=[];for(let i=0;i<12;i++){const g=new THREE.Group();
 [-1,1].forEach(s=>{const w=box(1.15,.08,.34,0x37474f,s*.58,0,0,g);w.rotation.z=s*.45;w.castShadow=false});
-g.position.set(-70+i*12,30+(i%4)*3,-72+(i%3)*18);scene.add(g);birds.push(g)}
+g.position.set(-70+i*12,36+(i%4)*3,-78+(i%3)*14);scene.add(g);birds.push(g)}
 const sparkles=[];for(let i=0;i<46;i++){const s=sph(.13,0xfff59d,(Math.random()-.5)*95,1.4+Math.random()*6,(Math.random()-.5)*95);
 s.material=new THREE.MeshBasicMaterial({color:0xfff59d,transparent:true,opacity:.75});s.castShadow=false;sparkles.push(s)}
 // bunting across plaza
-for(let s=0;s<4;s++){const a=s*Math.PI/2,pts=[];
-for(let i=0;i<=20;i++){const t=i/20;pts.push(new THREE.Vector3(Math.cos(a)*(15-t*30),8.25-Math.sin(t*Math.PI)*1.5,Math.sin(a)*(15-t*30)))}
+for(let s=0;s<4;s++){const a=s*Math.PI/2+Math.PI/4,b=a+Math.PI/2,pts=[];
+const p0=new THREE.Vector3(Math.cos(a)*15.5,9.7,Math.sin(a)*15.5),p1=new THREE.Vector3(Math.cos(b)*15.5,9.7,Math.sin(b)*15.5);
+for(let i=0;i<=20;i++){const t=i/20,q=p0.clone().lerp(p1,t);q.y=9.7-Math.sin(t*Math.PI)*1.1;pts.push(q)}
 const string=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.035,6),M(0xffffff,.5));
 string.castShadow=false;scene.add(string);
-for(let i=0;i<11;i++){const t=i/10,x=Math.cos(a)*(15-t*30),z=Math.sin(a)*(15-t*30);
-const f=cone(.55,1.15,[0xff4081,0xffeb3b,0x40c4ff,0x69f0ae][i%4],x,7.55-Math.sin(t*Math.PI)*1.5,z);f.rotation.x=Math.PI}}
+for(let i=1;i<10;i++){const t=i/10,q=p0.clone().lerp(p1,t);
+const f=cone(.48,1,[0xff4081,0xffeb3b,0x40c4ff,0x69f0ae][i%4],q.x,8.95-Math.sin(t*Math.PI)*1.1,q.z);
+f.rotation.x=Math.PI;f.castShadow=false}}
 function labelSprite(text){const cv=document.createElement('canvas');cv.width=384;cv.height=96;const x=cv.getContext('2d');
 x.fillStyle='rgba(255,255,255,.94)';x.beginPath();x.roundRect(52,14,280,68,34);x.fill();
 x.fillStyle='#17324f';let fs=40;x.font='900 '+fs+'px Arial';
@@ -365,12 +374,22 @@ limbs[side<0?'ll':'lr']=leg});
 const pack=box(.76,.95,.36,cfg.pack||0xffca28,0,1.34,-.6,g);
 box(.56,.42,.08,0xffffff,0,1.2,-.8,g);sph(.16,0xff4081,0,1.62,-.8,g).scale.z=.4;
 g.scale.setScalar(scale);g.userData.limbs=limbs;return g}
-let player=makeKid(CHARS[sel],.82+S.age*.018);player.position.set(0,.11,13);scene.add(player);
+function surfaceHeightAt(x,z){if(Math.hypot(x,z)<=17)return .22;
+if(Math.abs(x)<=5.5&&z>=6&&z<=31)return .14;
+if(Math.abs(x)<=4.5||Math.abs(z)<=4.5||Math.abs(Math.abs(x)-34)<=4||Math.abs(Math.abs(z)-34)<=4)return .13;
+return 0}
+function characterBaseY(x,z,scale){return surfaceHeightAt(x,z)+.915*scale-.02}
+let player=makeKid(CHARS[sel],.82+S.age*.018);
+player.position.set(0,characterBaseY(0,13,.82+S.age*.018),13);scene.add(player);
+let playerBaseY=player.position.y;
 let playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.85;player.add(playerLabel);
 const npcs=MISSIONS.map((m,i)=>{const cfg={shirt:NPCDEF[i][2],pants:0x455a64,hair:i===0?'#e8eef2':'#4a2c14',skin:'#f2c79b',girl:i%2,style:i===0?'bun':i%2?'bob':'curly',pack:0x90a4ae,shoe:0xffffff};
-const g=makeKid(cfg,i===0?.92:1);g.position.set(m.x,.11,m.z);g.rotation.y=Math.atan2(-m.x,-m.z);scene.add(g);
+const npcScale=i===0?.92:1,g=makeKid(cfg,npcScale);
+const baseY=characterBaseY(m.x,m.z,npcScale);
+g.position.set(m.x,baseY,m.z);g.rotation.y=Math.atan2(-m.x,-m.z);scene.add(g);
 const lab=labelSprite(lang==='he'?NPCDEF[i][0]:NPCDEF[i][1]);lab.position.y=3.8;g.add(lab);
-return{g,lab,phase:i*1.7}});
+registerFader(g,m.x,m.z,1.25,3.7);
+return{g,lab,phase:i*1.7,baseY,fader:faders[faders.length-1]}});
 const marker=new THREE.Group();scene.add(marker);
 const markerCone=cone(.3,.72,0xffd54f,0,-.62,0,marker);markerCone.rotation.x=Math.PI;
 markerCone.material=new THREE.MeshBasicMaterial({color:0xffd54f});markerCone.castShadow=false;
@@ -392,7 +411,7 @@ player=makeKid(CHARS[sel],.82+S.age*.018);player.position.copy(pos);player.rotat
 playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.85;player.add(playerLabel);renderChars()})}
 function toast(msg){$('toast').textContent=msg;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2600)}
 function refresh(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=lang==='he'?'עיר החסד — City of Kindness v4.5':'City of Kindness v4.5';
+document.title=lang==='he'?'עיר החסד — City of Kindness v4.6':'City of Kindness v4.6';
 $('title').textContent=t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;$('enter').textContent=t.enter;$('hint').textContent=t.hint;
 $('logo').textContent='🌈 '+t.title;$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent=lang==='he'?'🌐 English':'🌐 עברית';
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent='🎂 '+S.age;
@@ -472,7 +491,13 @@ const speed=keys.ShiftLeft?11:7;
 if(input.lengthSq()>0)vel.lerp(input.multiplyScalar(speed),1-Math.pow(.001,dt));
 else{vel.multiplyScalar(Math.exp(-11*dt));if(vel.length()<.05)vel.set(0,0,0)}
 player.position.addScaledVector(vel,dt);
-for(const c of colliders){const dx=player.position.x-c.x,dz=player.position.z-c.z,d=Math.hypot(dx,dz),min=c.r+.68;
+for(const c of colliders){const dx=player.position.x-c.x,dz=player.position.z-c.z;
+if(c.box){const cs=Math.cos(c.box.rot),sn=Math.sin(c.box.rot);
+let lx=cs*dx-sn*dz,lz=sn*dx+cs*dz;const ew=c.box.hw+.62,ed=c.box.hd+.62;
+if(Math.abs(lx)<ew&&Math.abs(lz)<ed){const px=ew-Math.abs(lx),pz=ed-Math.abs(lz);
+if(px<pz)lx=(lx<0?-ew:ew);else lz=(lz<0?-ed:ed);
+player.position.x=c.x+cs*lx+sn*lz;player.position.z=c.z-sn*lx+cs*lz}continue}
+const d=Math.hypot(dx,dz),min=c.r+.68;
 if(d<min&&d>.001){player.position.x=c.x+dx/d*min;player.position.z=c.z+dz/d*min}}
 const hitBound=Math.abs(player.position.x)>PLAYER_BOUND||Math.abs(player.position.z)>PLAYER_BOUND;
 player.position.x=THREE.MathUtils.clamp(player.position.x,-PLAYER_BOUND,PLAYER_BOUND);
@@ -485,17 +510,20 @@ const moving=vel.length()>.6;
 if(moving){walkT+=dt*vel.length()*1.55;player.rotation.y=Math.atan2(vel.x,vel.z)}
 const L=player.userData.limbs,sw=moving?Math.sin(walkT)*.75:Math.sin(t*2)*.06;
 L.al.rotation.x=sw;L.ar.rotation.x=-sw;L.al.rotation.z=.16+Math.sin(t*2)*.04;L.ar.rotation.z=-.16-Math.sin(t*2)*.04;L.ll.rotation.x=-sw;L.lr.rotation.x=sw;
-cheerT=Math.max(0,cheerT-dt);player.position.y=.11+(cheerT>0?Math.abs(Math.sin((1.1-cheerT)*9))*.42:(moving?Math.abs(Math.sin(walkT))*.14:Math.sin(t*2)*.035));if(cheerT>0){L.al.rotation.z=2.55;L.ar.rotation.z=-2.55;L.al.rotation.x=L.ar.rotation.x=Math.sin(t*16)*.25}
-npcs.forEach((n,i)=>{n.g.position.y=.11+Math.abs(Math.sin(t*2.4+n.phase))*.09;
+cheerT=Math.max(0,cheerT-dt);
+playerBaseY+=(characterBaseY(player.position.x,player.position.z,player.scale.x)-playerBaseY)*Math.min(1,dt*10);
+player.position.y=playerBaseY+(cheerT>0?Math.abs(Math.sin((1.1-cheerT)*9))*.42:(moving?Math.abs(Math.sin(walkT))*.14:Math.sin(t*2)*.035));if(cheerT>0){L.al.rotation.z=2.55;L.ar.rotation.z=-2.55;L.al.rotation.x=L.ar.rotation.x=Math.sin(t*16)*.25}
+npcs.forEach((n,i)=>{n.g.position.y=n.baseY+Math.abs(Math.sin(t*2.4+n.phase))*.035;
+if(n.fader){n.fader.x=n.g.position.x;n.fader.z=n.g.position.z}
 const nl=n.g.userData.limbs,s2=Math.sin(t*2.4+n.phase)*.28;nl.al.rotation.x=s2;nl.ar.rotation.x=-s2;
 n.g.rotation.y+=Math.sin(t*.5+n.phase)*.0016});
 clouds.forEach((c,i)=>{c.position.x+=dt*(.7+i%3*.25);if(c.position.x>150)c.position.x=-150});
-balloons.forEach((b,i)=>{b.position.y+=Math.sin(t*.7+i*1.7)*dt*.55;b.position.x+=dt*.55;if(b.position.x>78)b.position.x=-78});
+balloons.forEach((b,i)=>{b.position.y=b.userData.baseY+Math.sin(t*.7+i*1.7)*.8;b.position.x+=dt*.55;if(b.position.x>82)b.position.x=-82});
 birds.forEach((b,i)=>{b.position.x+=dt*(2.2+i%3);b.position.y+=Math.sin(t*5+i)*dt*.8;if(b.position.x>92)b.position.x=-92});
 sparkles.forEach((s,i)=>{s.material.opacity=.35+Math.abs(Math.sin(t*2.4+i))*.6;s.position.y+=Math.sin(t*1.8+i)*dt*.35});
 __jets.forEach((j,i)=>j.scale.y=1+Math.sin(t*7+i)*.18);
 __drops.forEach(d=>{const p=(d.userData.p+t*.55)%1,a=d.userData.a;
-d.position.set(Math.cos(a)*(0.5+p*3.4),6.7+p*1.5-p*p*4.6,Math.sin(a)*(0.5+p*3.4))});
+d.position.set(Math.cos(a)*(0.5+p*3.4),5.6+p*1.1-p*p*3.4,Math.sin(a)*(0.5+p*3.4))});
 heart.scale.setScalar(1+Math.sin(t*3)*.07);
 const camDist=innerWidth<innerHeight?19.5:15,head=new THREE.Vector3(player.position.x,player.position.y+2.4,player.position.z);
 let camPos=new THREE.Vector3(
@@ -521,6 +549,9 @@ camera.lookAt(player.position.x-Math.sin(camYaw)*2.6,player.position.y+1.7,playe
 // Fade anything between camera and player: 3D segment vs occluder sphere,
 // extended slightly past the camera so canopies/roofs over the camera fade too.
 const _ab=camera.position.clone().sub(head),_len2=_ab.lengthSq()||1;
+const occlusionRay=new THREE.Raycaster();
+const occTargets=[head,new THREE.Vector3(player.position.x,player.position.y+1.15,player.position.z),
+new THREE.Vector3(player.position.x,player.position.y+.3,player.position.z)];
 const camHeadDist=camera.position.distanceTo(head);
 const playerNDC=new THREE.Vector3(player.position.x,player.position.y+1.35,player.position.z).project(camera);
 for(const f of faders){
@@ -537,10 +568,15 @@ const occ=new THREE.Vector3(f.x,cyC,f.z),occDist=camera.position.distanceTo(occ)
 let screenBlock=false;
 if(occDist<camHeadDist-.3){const pr=occ.clone().project(camera);
 if(pr.z<1&&pr.z>-1){const sd=Math.hypot(pr.x-playerNDC.x,(pr.y-playerNDC.y)*.8);
-screenBlock=sd<THREE.MathUtils.clamp(f.r*1.15/occDist,.24,.85)}}
-const blocking=(uRaw>-.02&&uRaw<1.3&&(px*px+py*py+pz*pz)<radius*radius)||nearCam||screenBlock;
-const goal=blocking?.05:1;
-setFaderOpacity(f,f.opacity+(goal-f.opacity)*Math.min(1,dt*(goal<f.opacity?30:5)))}
+screenBlock=sd<THREE.MathUtils.clamp((f.r+1.2)/occDist,.34,1.05)}}
+let rayBlock=false;
+if(f.meshes&&f.meshes.length&&occDist<camHeadDist+f.r+1){
+for(const target of occTargets){const dir=target.clone().sub(camera.position),dist=dir.length();
+occlusionRay.set(camera.position,dir.normalize());occlusionRay.far=Math.max(.1,dist-.55);
+if(occlusionRay.intersectObjects(f.meshes,false).length){rayBlock=true;break}}}
+const blocking=rayBlock||(uRaw>-.02&&uRaw<1.3&&(px*px+py*py+pz*pz)<radius*radius)||nearCam||screenBlock;
+const goal=blocking?.04:1;
+setFaderOpacity(f,f.opacity+(goal-f.opacity)*Math.min(1,dt*(goal<f.opacity?40:5)))}
 const _camDir=camera.getWorldDirection(new THREE.Vector3());
 function labelOpacity(sprite,maxDist){const wp=sprite.getWorldPosition(new THREE.Vector3());
 const dist=camera.position.distanceTo(wp);
@@ -554,7 +590,7 @@ function applyLabel(sprite,maxDist){const o=labelOpacity(sprite,maxDist);
 sprite.visible=o>.03;sprite.material.opacity=o*.98}
 applyLabel(playerLabel,999);
 if(camera.position.distanceTo(head)<9.5)playerLabel.visible=false;
-npcs.forEach(n=>applyLabel(n.lab,30));
+npcs.forEach(n=>{applyLabel(n.lab,30);if(n.fader)n.lab.material.opacity*=n.fader.opacity});
 if((animate.f=(animate.f||0)+1)%12===0)updateQuest();
 {const m=MISSIONS[S.mission],ar=$('arrow'),em=$('edgeMarker');
 if(!m||document.body.classList.contains('start-open')){ar.style.display='none';em.style.display='none'}
@@ -578,7 +614,7 @@ $('edgeDist').textContent=Math.round(d)+'m';
 $('edgeArrow').style.transform='rotate('+(Math.atan2(ey-innerHeight/2,ex-innerWidth/2)*180/Math.PI).toFixed(0)+'deg)'}
 else em.style.display='none'}}
 renderer.render(scene,camera)}
-window.__cityDebug={version:'4.5',camera,scene,faders,colliders,
+window.__cityDebug={version:'4.6',camera,scene,faders,colliders,
 player:()=>player,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 animate();
 </script></body></html>

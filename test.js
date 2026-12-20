@@ -1,12 +1,12 @@
 const fs=require("fs"),assert=require("assert");
 const h=fs.readFileSync(__dirname+"/index.html","utf8");
-["City of Kindness v4.5","THREE.WebGLRenderer","CapsuleGeometry","castShadow","rainbow","castle","fountain","Kindness Market","Kindness Bus","אוטובוס החסד","ללוות סבתא במעבר החציה","Help Grandma cross","city-kindness-lang","city-kindness-char","joyVec","pointerup","camYaw","MISSIONS","CHARS","makeKid","labelSprite","doHelp","diamonds","age"].forEach(s=>assert(h.includes(s),"missing "+s));
+["City of Kindness v4.6","THREE.WebGLRenderer","CapsuleGeometry","castShadow","rainbow","castle","fountain","Kindness Market","Kindness Bus","אוטובוס החסד","ללוות סבתא במעבר החציה","Help Grandma cross","city-kindness-lang","city-kindness-char","joyVec","pointerup","camYaw","MISSIONS","CHARS","makeKid","labelSprite","doHelp","diamonds","age"].forEach(s=>assert(h.includes(s),"missing "+s));
 ["כיפה","תפילין","מגן דוד","חרב","נשק"].forEach(s=>assert(!h.includes(s),"forbidden "+s));
 assert(fs.existsSync(__dirname+"/index-2d.html"),"2d fallback missing");
 assert(fs.existsSync(__dirname+"/assets/city-atlas.webp"),"atlas missing");
 ["startLang","toggleLang","body.start-open .hud","class=\"start-open\"","addCollider","colliders","WORLD_BOUND","lostpointercapture","targetAge","markerCone","TubeGeometry","plazaTexture","__drops","mini","mlegs","collar","shin","camT","PLAYER_BOUND=57.4","camera.position.set(0,10.6,31.5)"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 ["pigtails","curly","spiky","waves","iris","pupil","cheek","emblem","mskirt","meye","chips","balloons","birds","sparkles","bench","planter","backdrop-filter","cheerT","__cheer"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
-console.log("city-of-kindness v4.5 tests OK");
+console.log("city-of-kindness v4.6 tests OK");
 ["#top button,#top .pill{pointer-events:auto","clearMovement","stopPropagation","joyUpdate","translate(-50%,-50%)","registerFader","setFaderOpacity","faders","PLAYER_BOUND","hitBound","edge:","s.scale.set(.088,.088,1)","depthTest:false","sm.position.set(0,5.28,4.46)","bg:'#fb8c00'","playerLabel.visible","horiz<9.5","camDist=innerWidth<innerHeight?19.5:15"].forEach(x=>assert(h.includes(x),"missing v4.5 fix "+x));
 assert(!h.includes("stick.style.left"),"joystick knob must recenter via transform");
 assert(!h.includes("sph(1.5,0xff4081,0,8.2,20)"),"heart gate must not block spawn camera");
@@ -20,7 +20,7 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 // v4.5: spawn deck, camera zoom, occlusion fade, HUD/label/sign clipping, seam, edge marker
 ["spawnPromenade","0xffe3ae","plazaRim","roadLevel","CircleGeometry(265,64)","edgeMarker","edgeDist","edgeArrow",
 "labelOpacity","applyLabel","polygonOffsetFactor:-2","camera.fov=innerWidth<innerHeight?70:58",
-"Math.max(camT,.72)","1-Math.exp(-dt*6.5)","goal<f.opacity?30:5","__cityDebug","version:'4.5'",
+"Math.max(camT,.72)","1-Math.exp(-dt*6.5)","goal<f.opacity?40:5","__cityDebug","version:'4.6'",
 "white-space:normal;text-align:center","flex-wrap:nowrap","max-height:32dvh","clamp(camPitch+dy*.0035,.28,.60)"]
 .forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 assert(!h.includes("0x54687c"),"grey road deck colour must be gone");
@@ -35,8 +35,28 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 "top:calc(104px","camDist=innerWidth<innerHeight?19.5:15","camera.fov=innerWidth<innerHeight?70:58",
 "Math.sin(camYaw)*2.6","promenadeTexture","flower beds","welcomeSign","Welcome to the City of Kindness",
 "ברוכים הבאים לעיר החסד","pendingSigns","wallTexture","stone plinth","corner trim","eaves trim",
-"screenBlock","playerNDC","occDist<camHeadDist-.3","f.r+3.2","goal=blocking?.05:1","version:'4.5'"]
+"screenBlock","playerNDC","occDist<camHeadDist-.3","f.r+3.2","goal=blocking?.04:1","version:'4.6'"]
 .forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 assert(!h.includes("#logo{max-width:31vw}"),"HUD title must not truncate in portrait");
 assert(!h.includes("camDist=innerWidth<innerHeight?15:13"),"portrait camera must be wider");
 console.log("city-of-kindness v4.5 defect-fix tests OK");
+
+// v4.6: gate sign/fountain, bunting, Dad/camera, tree fade, hedge/bench, fountain feet, balloon HUD
+["welcomeSign.position.set(0,7.35,.34)","box(12.6,1.15,.55,0x00897b,0,7.35,0,arch)",
+"const centerJet=cyl(.1,.2,2.2,0xd9f5ff,0,5.2,0,g,10)",
+"[[-6.8,-1.6],[1.6,6.8]]","8.65-Math.sin(t*Math.PI)*.55",
+"const a=s*Math.PI/2+Math.PI/4","p0.clone().lerp(p1,t)",
+'x:14,z:27,d:10',"registerFader(g,m.x,m.z,1.25,3.7)","n.lab.material.opacity*=n.fader.opacity",
+"occlusionRay","intersectObjects(f.meshes,false)","rayBlock||","goal=blocking?.04:1",
+"addBoxCollider","addBoxCollider(bx,hz,1.75,1.85,0,1.5)","addBoxCollider(x,z,1.25,.55,rot,1.5,g)",
+"bench(-10.5,30,.25)","addCollider(p[0],p[1],1.7,3.2)","addCollider(x,z,1.05,1.5,g)",
+"surfaceHeightAt","characterBaseY","playerBaseY","n.baseY+Math.abs",
+"g.userData.baseY=38+(i%3)*5","b.position.y=b.userData.baseY","version:'4.6'"]
+.forEach(x=>assert(h.includes(x),"missing v4.6 "+x));
+assert(!h.includes("welcomeSign.position.set(0,6.15"),"gate sign must clear fountain cone");
+assert(!h.includes("bench(0,31,0)"),"bench must not sit inside spawn camera");
+assert(!h.includes("x:0,z:26,d:10"),"Dad must not sit on spawn-camera axis");
+assert(!h.includes("player.position.y=.11+"),"player feet must sit on plaza/fountain surface");
+assert(!h.includes("g.position.set(x,24+(i%3)*4,z)"),"balloons must stay clear of HUD");
+assert(!h.includes("Math.cos(a)*(15-t*30)"),"plaza bunting must not cross centre/face");
+console.log("city-of-kindness v4.6 defect-fix tests OK");
