@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v2.6</title>
+<title>עיר החסד — City of Kindness v3.0</title>
 <meta name="description" content="עולם פתוח רגוע לכל המשפחה: דמויות זזות בעיר חיה, עוזרים, אוספים יהלומי חסד ומשדרגים את הבית. בלי אלימות, בלי צ'אט חופשי לילדים.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -102,6 +102,19 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
 @media(max-height:860px){#startPanel .promise,#startPanel .keys{display:none}}
 @media(max-height:640px){#startPanel .ladder{display:none}#heroChar,#heroChar2{height:clamp(42px,10dvh,72px)}#startPanel .charCard canvas,#characterPanel .charCard canvas{height:clamp(34px,7.4dvh,52px)!important}#startPanel>.panel>.sub:first-of-type{-webkit-line-clamp:1}}
 @media(max-width:700px){#startPanel .panel,#characterPanel .panel{padding-left:8px;padding-right:8px}}
+
+/* v3.0 international graphics: cinematic glass panels, hero scene, premium buttons/cards */
+.overlay{background:radial-gradient(ellipse at 50% 18%,rgba(255,236,170,.28),transparent 55%),linear-gradient(180deg,rgba(56,150,255,.10),rgba(255,160,90,.20))}
+#startPanel .panel,#characterPanel .panel{background:linear-gradient(165deg,rgba(255,255,255,.96),rgba(255,241,245,.90) 48%,rgba(219,242,255,.93));border:3px solid rgba(255,255,255,.95);box-shadow:0 34px 90px rgba(24,58,130,.48),inset 0 1px 0 #fff,0 0 0 6px rgba(255,209,102,.22)}
+#startPanel h1{text-shadow:0 4px 0 rgba(255,255,255,.85),0 14px 34px rgba(230,81,122,.35);letter-spacing:.5px}
+#heroChar,#heroChar2{border-radius:28px;background:linear-gradient(180deg,#8fd8ff,#dff6ff 55%,#b9f0b4);box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),0 18px 38px rgba(40,90,170,.32)}
+.charCard{background:linear-gradient(180deg,#ffffff,#e8f6ff 70%,#ffeef6);box-shadow:0 8px 20px rgba(60,90,160,.16),inset 0 1px 0 #fff;transition:transform .15s,box-shadow .15s}
+.charCard:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 30px rgba(230,81,122,.28)}
+.charCard.sel{background:linear-gradient(180deg,#fff1f5,#ffe4ec);box-shadow:0 16px 34px rgba(230,81,122,.38),0 0 0 4px rgba(255,209,102,.55)}
+.big{position:relative;overflow:hidden;background:linear-gradient(180deg,#6ee7a0,#22c55e 55%,#16a34a);box-shadow:0 9px 0 #15803d,0 22px 44px rgba(22,163,74,.5),inset 0 2px 0 rgba(255,255,255,.75)}
+.logo,.pill{box-shadow:0 10px 26px rgba(24,58,130,.28),inset 0 1px 0 #fff}
+.hbtn{background:linear-gradient(180deg,#ffc46b,#ff8a3d 60%,#f97316);box-shadow:0 6px 0 #c75b12,0 14px 28px rgba(249,115,22,.38),inset 0 2px 0 rgba(255,255,255,.7)}
+#quest{background:linear-gradient(165deg,rgba(255,255,255,.97),rgba(255,247,237,.94));box-shadow:0 18px 42px rgba(24,58,130,.34)}
 </style>
 </head>
 <body>
@@ -128,7 +141,7 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
 <div class="overlay" id="startPanel">
  <div class="panel">
   <h1>עיר החסד</h1>
-  <div class="sub">עולם פתוח אינסופי! הולכים, מגלים שכונות חדשות, פוגשים ילדים ואנשים ועושים טוב 💎</div>
+  <div class="sub">🌈 גרפיקה בינלאומית חדשה! עולם פתוח אינסופי! הולכים, מגלים שכונות חדשות, פוגשים ילדים ואנשים ועושים טוב 💎</div>
   <canvas id="heroChar" width="360" height="235" aria-label="הדמות שלי"></canvas>
   <div class="sub">בחרו דמות ילדותית יפה 👇</div>
   <div class="charGrid" id="charGrid"></div>
@@ -741,6 +754,91 @@ function drawSigns(){ /* v2.5 deferred signs drawn once, above foliage, fully re
   ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(d.s.txt,d.sx,d.sy+1);ctx.textBaseline="alphabetic"}
  framePlacedSigns=[];
 }
+
+/* ===== v3.0 international graphics layer =====
+   Rich layered sky, warm cinematic lighting, detailed houses/trees,
+   bunting + string lights, blossom/fruit, character glow + squash.
+   Existing Kenney CC0 atlas + painterly procedural layers; stylized 2.5D. */
+function drawV3Sky(t){
+ /* rainbow arc + distant castle silhouette + colorful skyline roofs + light shafts */
+ ctx.save();ctx.globalAlpha=.34;ctx.lineCap="round";
+ ["#fb7185","#fbbf24","#4ade80","#38bdf8","#c084fc"].forEach((c,i)=>{
+  ctx.strokeStyle=c;ctx.lineWidth=13;ctx.beginPath();
+  ctx.arc(VW*.30-((cam.x*.04)%80),VH*.58,Math.min(VW,VH)*.52-i*15,Math.PI*1.08,Math.PI*1.72);ctx.stroke()});
+ ctx.restore();
+ /* castle on far hill (universal fairytale, no religious markers) */
+ const cx0=VW*.16-((cam.x*.10)%140),cy0=VH*.47;
+ ctx.save();ctx.globalAlpha=.55;ctx.fillStyle="#a8d8f5";
+ for(const[dx,ww,hh]of[[-70,44,86],[0,58,124],[70,44,86]]){rr(cx0+dx-ww/2,cy0-hh,ww,hh,10);ctx.fill();
+  ctx.fillStyle="#f49ac1";ctx.beginPath();ctx.moveTo(cx0+dx-ww/2-7,cy0-hh);ctx.lineTo(cx0+dx,cy0-hh-44);ctx.lineTo(cx0+dx+ww/2+7,cy0-hh);ctx.closePath();ctx.fill();ctx.fillStyle="#a8d8f5";
+  ctx.fillStyle="rgba(255,246,190,.95)";ctx.fillRect(cx0+dx-6,cy0-hh+24,12,17);ctx.fillStyle="#a8d8f5"}
+ ctx.fillStyle="#e6517a";ctx.beginPath();ctx.moveTo(cx0,cy0-168);ctx.lineTo(cx0+30,cy0-158);ctx.lineTo(cx0,cy0-148);ctx.closePath();ctx.fill();
+ ctx.restore();
+ /* warm god-ray shafts from sun */
+ ctx.save();ctx.globalCompositeOperation="screen";
+ for(let i=0;i<5;i++){const gx=VW*.85-i*VW*.13+Math.sin(t*.3+i)*14;
+  const gg=ctx.createLinearGradient(gx,0,gx-VW*.22,VH);
+  gg.addColorStop(0,"rgba(255,238,175,.20)");gg.addColorStop(1,"rgba(255,238,175,0)");
+  ctx.fillStyle=gg;ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx+54,0);ctx.lineTo(gx-VW*.20,VH);ctx.lineTo(gx-VW*.27,VH);ctx.closePath();ctx.fill()}
+ ctx.restore();
+ /* horizon depth fog */
+ const fog=ctx.createLinearGradient(0,VH*.40,0,VH*.72);
+ fog.addColorStop(0,"rgba(220,244,255,0)");fog.addColorStop(.55,"rgba(220,244,255,.20)");fog.addColorStop(1,"rgba(255,240,200,0)");
+ ctx.fillStyle=fog;ctx.fillRect(0,VH*.40,VW,VH*.32);
+}
+function drawV3BuildingDetails(b,t,seed,cx,bottom,w,top){
+ /* chimney smoke puffs (deterministic, drifting) */
+ for(let i=0;i<4;i++){const ph=((t*.16+i/4+seed*.07)%1),sx=cx+w*.24+ph*44+Math.sin(t+i)*5,sy=top+18-ph*74;
+  ctx.fillStyle=`rgba(255,255,255,${.5*(1-ph)})`;ctx.beginPath();ctx.arc(sx,sy,7+ph*17,0,7);ctx.fill()}
+ /* striped shop awning + scalloped edge */
+ const aw=b.w*.72,ax=cx-aw/2,ay=bottom-52,cols=["#e6517a","#0ea5e9","#f59e0b","#22c55e","#a855f7"];
+ for(let i=0;i<9;i++){ctx.fillStyle=i%2?"#ffffff":cols[seed%5];
+  ctx.beginPath();ctx.moveTo(ax+i*aw/9,ay);ctx.lineTo(ax+(i+1)*aw/9,ay);ctx.lineTo(ax+(i+1)*aw/9-5,ay+24);ctx.lineTo(ax+i*aw/9+5,ay+24);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.arc(ax+(i+.5)*aw/9,ay+24,aw/18,0,Math.PI);ctx.fill()}
+ ctx.strokeStyle="rgba(90,55,30,.35)";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+aw,ay);ctx.stroke();
+ /* warm window glow + flower boxes */
+ for(const wx of[cx-b.w*.27,cx+b.w*.27]){glowDot(wx,bottom-96,30,"rgba(255,224,138,.95)",.34);
+  ctx.fillStyle="#92400e";rr(wx-24,bottom-76,48,13,6);ctx.fill();
+  detailedFlower(wx-14,bottom-80,"#f472b6",1.05,t);detailedFlower(wx,bottom-84,"#fbbf24",1.15,t);detailedFlower(wx+14,bottom-80,"#c084fc",1.05,t)}
+ /* stepping-stone path + fence + lanterns */
+ for(let i=0;i<4;i++){ctx.fillStyle=i%2?"#f3e2b8":"#e7d3a4";ctx.beginPath();ctx.ellipse(cx+(i%2?9:-9),bottom+22+i*17,25-i*2,9,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(170,130,75,.5)";ctx.lineWidth=2;ctx.stroke()}
+ for(const sx of[-1,1]){const lx=cx+sx*(b.w*.46);glowDot(lx,bottom-44,30,"rgba(255,214,120,.95)",.5);
+  ctx.fillStyle="#fff3c4";ctx.beginPath();ctx.arc(lx,bottom-44,8.5,0,7);ctx.fill();
+  ctx.strokeStyle="#92400e";ctx.lineWidth=2.4;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(lx,bottom-78);ctx.lineTo(lx,bottom-53);ctx.stroke()}
+}
+function drawV3TreeDetails(tr,t,seed){
+ /* blossom/fruit dots, hanging lanterns, canopy sparkle, dappled light pool */
+ ctx.fillStyle="rgba(255,244,180,.20)";ctx.beginPath();ctx.ellipse(tr.x+22*tr.s,tr.y+10,52*tr.s,15*tr.s,0,0,7);ctx.fill();
+ for(let i=0;i<12;i++){const a=hash2(seed,i)*6.28,r=(18+hash2(i,seed)*30)*tr.s;
+  const fx=tr.x+Math.cos(a)*r,fy=tr.y-92*tr.s+Math.sin(a)*r*.82;
+  ctx.fillStyle=["#f9a8d4","#fda4af","#fde68a","#ffffff"][i%4];
+  ctx.beginPath();ctx.arc(fx,fy,3.6*tr.s+Math.sin(t*2+i)*.5,0,7);ctx.fill()}
+ for(const sx of[-1,1]){const lx=tr.x+sx*34*tr.s,ly=tr.y-58*tr.s+Math.sin(t*1.6+seed+sx)*3;
+  glowDot(lx,ly,22,"rgba(255,214,120,.95)",.42);
+  ctx.fillStyle=sx<0?"#fda4af":"#fde68a";ctx.beginPath();ctx.ellipse(lx,ly,7*tr.s,9*tr.s,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(120,70,30,.7)";ctx.lineWidth=1.8;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(lx,ly-22*tr.s);ctx.lineTo(lx,ly-9*tr.s);ctx.stroke()}
+}
+function drawV3Plaza(t){
+ if(!inView(1300,700,900))return;
+ /* bunting flags + string lights across plaza (festive international square) */
+ for(const[ax,ay,bx,by]of[[900,520,1300,470],[1300,470,1700,520],[900,520,1700,520]]){
+  ctx.strokeStyle="rgba(90,60,40,.55)";ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(ax,ay);
+  ctx.quadraticCurveTo((ax+bx)/2,Math.max(ay,by)+74,bx,by);ctx.stroke();
+  for(let i=1;i<14;i++){const u=i/14,px=(1-u)*(1-u)*ax+2*(1-u)*u*(ax+bx)/2+u*u*bx,
+   py=(1-u)*(1-u)*ay+2*(1-u)*u*(Math.max(ay,by)+74)+u*u*by;
+   ctx.fillStyle=["#f472b6","#fbbf24","#38bdf8","#4ade80","#c084fc"][i%5];
+   ctx.beginPath();ctx.moveTo(px-11,py);ctx.lineTo(px+11,py);ctx.lineTo(px,py+22+Math.sin(t*3+i)*2);ctx.closePath();ctx.fill();
+   glowDot(px,py+4,15,"rgba(255,230,160,.95)",.38+.18*Math.sin(t*4+i));
+   ctx.fillStyle="#fff7d6";ctx.beginPath();ctx.arc(px,py+4,3.4,0,7);ctx.fill()}}
+ /* confetti petals on plaza stones */
+ for(let i=0;i<70;i++){const px=900+hash2(i,71)*800,py=610+hash2(i,72)*300;
+  ctx.save();ctx.translate(px,py);ctx.rotate(hash2(i,73)*6.28);
+  ctx.fillStyle=["rgba(244,114,182,.55)","rgba(251,191,36,.55)","rgba(56,189,248,.45)","rgba(255,255,255,.7)"][i%4];
+  ctx.beginPath();ctx.ellipse(0,0,6,3.4,0,0,7);ctx.fill();ctx.restore()}
+}
 function drawChar(c,t){
  if(!atlasReady)return drawCharProcedural(c,t);
  const age=c.ageYears||30,ageGrow=c===player?(.82+AGES.indexOf(ageOf())*.055):(age<=12?.86:1);
@@ -753,7 +851,12 @@ function drawChar(c,t){
  const name=(c.old?"old":"char")+variant+"_"+frame;
  softShadow(c.x,c.y+6,30*c.scale,9,Math.max(.12,.30-jumpY*.003));
  const r=spriteRect(name),w=baseH*r[2]/r[3]*(age>=16?.92:1);
- drawSprite(name,c.x,c.y-bob-jumpY+4,w,c.dir<0);
+ /* v3.0 squash-and-stretch walk/idle breathing + warm rim glow */
+ const squash=c.moving?1+Math.sin(c.phase*2)*.035:1+Math.sin(t*2.2+c.phase)*.018;
+ glowDot(c.x,c.y-baseH*.48,baseH*.62,c===player?"rgba(255,209,102,.95)":"rgba(255,240,200,.95)",c===player?.30:.16);
+ ctx.save();ctx.translate(c.x,c.y-bob-jumpY+4);ctx.scale(2-squash,squash);ctx.translate(-c.x,-(c.y-bob-jumpY+4));
+ drawSprite(name,c.x,c.y-bob-jumpY+4,w,c.dir<0);ctx.restore();
+ if(c.wave)for(let i=0;i<6;i++){const a=t*3+i*1.05;ctx.font="17px serif";ctx.textAlign="center";ctx.fillText(i%2?"💗":"⭐",c.x+Math.cos(a)*42,c.y-baseH*.72+Math.sin(a)*20)}
  const headTop=c.y-bob-jumpY+4-baseH+baseH*spriteHeadFrac(variant); /* actual head top, not sprite top */
  if(!c.old){const meta=CHARACTERS[variant];if(meta)drawAccessory(ctx,c.x,headTop+1,baseH/104,meta.acc,meta.accColor)}
  queueLabel(c,c.x,headTop,true); /* label attached to head, drawn after depth pass */
@@ -766,6 +869,7 @@ function drawBuilding(b,t){
  const cx=b.x+b.w/2,bottom=b.y+b.h+22,w=b.w*1.42;
  softShadow(cx,bottom+4,w*.42,24,.28);
  drawSprite(name,cx,bottom,w,false);
+ drawV3BuildingDetails(b,t,seed,cx,bottom,w,bottom-w*spriteRect(name)[3]/spriteRect(name)[2]);
  /* garden sprites in front */
  drawSprite("planter",b.x+42,b.y+b.h+28,92,false);drawSprite("flower"+(seed%3),b.x+b.w-38,b.y+b.h+30,54,false);
  if(b.home&&S.shop.garden)for(let i=0;i<5;i++)drawSprite("flower"+(i%3),b.x+50+i*(b.w-80)/4,b.y+b.h+42,48,false);
@@ -781,6 +885,7 @@ function drawTree(tr,t){
  const seed=Math.abs(Math.round(tr.x+tr.y)),name="tree"+(seed%6),sway=Math.sin(t*1.25+tr.x*.01)*2.5;
  softShadow(tr.x+6,tr.y+6,34*tr.s,10*tr.s,.26);
  drawSprite(name,tr.x+sway,tr.y+8,84*tr.s,seed%2===0); /* trees harmonized: canopy ~140px, below house roofs */
+ drawV3TreeDetails(tr,t,seed);
  if(seed%3===0)drawSprite("flower"+(seed%3),tr.x+30*tr.s,tr.y+12,30*tr.s,false);
 }
 function drawDog(t){return drawDogProcedural(t)} /* Kenney dog is face-only; full-body procedural dog kept */
@@ -1375,6 +1480,7 @@ function draw(t){
   const by=92+(i%3)*38+Math.sin(t*2+i)*7,fl=Math.sin(t*9+i*2)*5;
   ctx.beginPath();ctx.moveTo(bx-13,by-fl);ctx.quadraticCurveTo(bx-4,by+3,bx,by);
   ctx.quadraticCurveTo(bx+4,by+3,bx+13,by-fl);ctx.stroke()}
+ drawV3Sky(t);
  /* distant rounded skyline (soft silhouettes, lit windows) */
  ctx.save();ctx.globalAlpha=.5;
  for(let i=-1;i<Math.ceil(VW/150)+1;i++){
@@ -1522,6 +1628,7 @@ function draw(t){
   ctx.strokeStyle="rgba(36,48,77,.5)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,by+34);ctx.quadraticCurveTo(bx+8,by+58,bx,by+82);ctx.stroke();
   ctx.fillStyle=["#f472b6","#38bdf8","#fbbf24","#a78bfa","#4ade80"][i];ctx.beginPath();ctx.ellipse(bx,by,24,30,0,0,7);ctx.fill();
   ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.ellipse(bx-8,by-11,8,12,-.4,0,7);ctx.fill()}
+ drawV3Plaza(t);
  if(!safeMode)drawRichScenery(t); else if(dest){ctx.strokeStyle="#e6517a";ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(dest.x,dest.y,42,15,0,0,7);ctx.stroke()}
  /* depth-sorted entities: sort by base/feet y so canopies occlude correctly */
  ensurePlayerVisible();
@@ -1842,10 +1949,23 @@ function drawHero(){ /* large preview in BOTH start + החלפת דמות panels
   const hc=document.getElementById(id);if(!hc)continue;
   ctx=hc.getContext("2d");
   ctx.clearRect(0,0,hc.width,hc.height);
-  const hg=ctx.createRadialGradient(180,105,18,180,118,168);
-  hg.addColorStop(0,"rgba(255,224,236,.95)");hg.addColorStop(.62,"rgba(219,242,255,.75)");hg.addColorStop(1,"rgba(219,242,255,0)");
-  ctx.fillStyle=hg;ctx.beginPath();ctx.arc(180,118,166,0,7);ctx.fill();
-  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=4;ctx.beginPath();ctx.arc(180,118,150,0,7);ctx.stroke();
+  /* v3.0 beautiful start hero scene: sky, sun, rainbow, hills, houses, trees */
+  const hg=ctx.createLinearGradient(0,0,0,235);
+  hg.addColorStop(0,"#5ec8ff");hg.addColorStop(.55,"#c9efff");hg.addColorStop(.78,"#fff0c2");hg.addColorStop(1,"#8fe388");
+  ctx.fillStyle=hg;ctx.fillRect(0,0,360,235);
+  glowDot(312,38,66,"rgba(255,230,150,.95)",.8);
+  ctx.fillStyle="#ffe873";ctx.beginPath();ctx.arc(312,38,24,0,7);ctx.fill();
+  ctx.save();ctx.globalAlpha=.55;ctx.lineCap="round";
+  ["#fb7185","#fbbf24","#4ade80","#38bdf8"].forEach((c,i)=>{ctx.strokeStyle=c;ctx.lineWidth=8;
+   ctx.beginPath();ctx.arc(88,196,132-i*10,Math.PI*1.12,Math.PI*1.78);ctx.stroke()});ctx.restore();
+  ctx.fillStyle="#ffffff";for(const[cx2,cy2]of[[62,42],[150,30],[252,58]]){
+   ctx.beginPath();ctx.ellipse(cx2,cy2,34,13,0,0,7);ctx.ellipse(cx2+20,cy2-9,22,12,0,0,7);ctx.fill()}
+  ctx.fillStyle="#57c96b";ctx.beginPath();ctx.moveTo(0,235);ctx.quadraticCurveTo(90,168,190,205);ctx.quadraticCurveTo(285,168,360,208);ctx.lineTo(360,235);ctx.closePath();ctx.fill();
+  if(atlasReady){const hr=spriteRect("house3");ctx.drawImage(atlasImg,hr[0],hr[1],hr[2],hr[3],8,116,118,118*hr[3]/hr[2]);
+   const hr2=spriteRect("house6");ctx.drawImage(atlasImg,hr2[0],hr2[1],hr2[2],hr2[3],238,124,112,112*hr2[3]/hr2[2]);
+   const tr2=spriteRect("tree0");ctx.drawImage(atlasImg,tr2[0],tr2[1],tr2[2],tr2[3],112,104,58,58*tr2[3]/tr2[2]);
+   ctx.drawImage(atlasImg,tr2[0],tr2[1],tr2[2],tr2[3],196,108,52,52*tr2[3]/tr2[2])}
+  ctx.fillStyle="rgba(255,243,207,.95)";ctx.beginPath();ctx.ellipse(180,226,118,20,0,0,7);ctx.fill();
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.4;
    detailedFlower(180+Math.cos(a)*146,118+Math.sin(a)*104,["#f472b6","#fbbf24","#c084fc","#fb7185"][i%4],1.5,i)}
   if(atlasReady){const r=spriteRect("char"+(S.char||0)+"_cheer1"),w=150,hh=w*r[3]/r[2];
