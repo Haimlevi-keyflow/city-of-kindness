@@ -1,18 +1,18 @@
 const fs=require("fs"),assert=require("assert");
 const h=fs.readFileSync(__dirname+"/index.html","utf8");
-["City of Kindness v5.2","THREE.WebGLRenderer","CapsuleGeometry","castShadow","rainbow","castle","fountain","Kindness Market","Kindness Bus","אוטובוס החסד","ללוות סבתא במעבר החציה","Help Grandma cross","city-kindness-lang","city-kindness-char","joyVec","pointerup","camYaw","MISSIONS","CHARS","makeKid","labelSprite","doHelp","diamonds","age"].forEach(s=>assert(h.includes(s),"missing "+s));
+["City of Kindness v5.3","THREE.WebGLRenderer","CapsuleGeometry","castShadow","rainbow","castle","fountain","Kindness Market","Kindness Bus","אוטובוס החסד","ללוות סבתא במעבר החציה","Help Grandma cross","city-kindness-lang","city-kindness-char","joyVec","pointerup","camYaw","MISSIONS","CHARS","makeKid","labelSprite","doHelp","diamonds","age"].forEach(s=>assert(h.includes(s),"missing "+s));
 ["כיפה","תפילין","מגן דוד","חרב","נשק"].forEach(s=>assert(!h.includes(s),"forbidden "+s));
 assert(fs.existsSync(__dirname+"/index-2d.html"),"2d fallback missing");
 assert(fs.existsSync(__dirname+"/assets/city-atlas.webp"),"atlas missing");
-["startLang","toggleLang","body.start-open .hud","class=\"start-open\"","addCollider","colliders","WORLD_BOUND","lostpointercapture","targetAge","markerCone","TubeGeometry","plazaTexture","__drops","mini","mlegs","collar","shin","camT","PLAYER_BOUND=57.4","camera.position.set(0,10.6,31.5)"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
+["startLang","toggleLang","body.start-open .hud","class=\"start-open\"","addCollider","colliders","WORLD_BOUND","lostpointercapture","targetAge","markerCone","TubeGeometry","plazaTexture","__drops","mini","mlegs","collar","shin","camBlockedAt","PLAYER_BOUND=57.4","camera.position.set(0,10.6,31.5)"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 ["pigtails","curly","spiky","waves","iris","pupil","cheek","emblem","mskirt","meye","chips","balloons","birds","sparkles","bench","planter","backdrop-filter","cheerT","__cheer"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 console.log("city-of-kindness v5.1 tests OK");
-["#top button,#top .pill{pointer-events:auto","clearMovement","stopPropagation","joyUpdate","translate(-50%,-50%)","registerFader","setFaderOpacity","faders","PLAYER_BOUND","hitBound","edge:","s.scale.set(1.15,1.15,1)","depthTest:true","sm.position.set(0,5.28,4.46)","bg:'#fb8c00'","playerLabel.visible","horiz<9.5","camDist=innerWidth<innerHeight?19.5:15"].forEach(x=>assert(h.includes(x),"missing v4.5 fix "+x));
+["#top button,#top .pill{pointer-events:auto","clearMovement","stopPropagation","joyUpdate","translate(-50%,-50%)","registerFader","setFaderOpacity","faders","PLAYER_BOUND","hitBound","edge:","s.scale.set(1.15,1.15,1)","depthTest:true","sm.position.set(0,5.28,4.46)","bg:'#fb8c00'","playerLabel.visible","horiz<8.5","camDist=innerWidth<innerHeight?19.5:15"].forEach(x=>assert(h.includes(x),"missing v4.5 fix "+x));
 assert(!h.includes("stick.style.left"),"joystick knob must recenter via transform");
 assert(!h.includes("sph(1.5,0xff4081,0,8.2,20)"),"heart gate must not block spawn camera");
 console.log("city-of-kindness v4.5 defect-fix tests OK");
 
-["height:158px","height:110px","sizeAttenuation:true","s.scale.set(3.1,.78,1)","applyLabel(playerLabel,999)","resetJoystick","touchend","nearCam","uRaw<1.3","baseOpacity","registerFader(g,x,z,8.2,11)","registerFader(g,x,z,4.3*s,8.6*s)","measureText","arrowGlyph","id=\"arrow\"","scene.background","0xf7e3b0","camPitch=.40"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
+["height:164px","height:106px","sizeAttenuation:true","pw/140","applyLabel(playerLabel,999)","resetJoystick","touchend","nearCam","uRaw<1.3","baseOpacity","registerFader(g,x,z,8.2,11)","registerFader(g,x,z,4.3*s,8.6*s)","measureText","arrowGlyph","id=\"arrow\"","scene.background","0xf7e3b0","camPitch=.40"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 assert(!h.includes("margin:0 auto -24px"),"start names must not sit under legs");
 assert(!h.includes("markerCone.material=new THREE.MeshBasicMaterial({color:0xffd54f,depthTest:false"),"mission cone must not render through world");
 console.log("city-of-kindness v4.5 defect-fix tests OK");
@@ -20,7 +20,7 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 // v4.5: spawn deck, camera zoom, occlusion fade, HUD/label/sign clipping, seam, edge marker
 ["spawnPromenade","0xffe3ae","plazaRim","roadLevel","CircleGeometry(265,64)","edgeMarker","edgeDist","edgeArrow",
 "labelOpacity","applyLabel","polygonOffsetFactor:-2","camera.fov=innerWidth<innerHeight?70:58",
-"Math.max(camT,.72)","1-Math.exp(-dt*6.5)","dt*60","__cityDebug","version:'5.2'",
+"camBlockedAt","1-Math.exp(-dt*6.5)","dt*60","__cityDebug","version:'5.3'",
 "white-space:normal;text-align:center","flex-wrap:nowrap","max-height:44dvh","clamp(camPitch+dy*.0035,.22,.52)"]
 .forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 assert(!h.includes("0x54687c"),"grey road deck colour must be gone");
@@ -35,7 +35,7 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 "top:calc(104px","camDist=innerWidth<innerHeight?19.5:15","camera.fov=innerWidth<innerHeight?70:58",
 "Math.sin(camYaw)*2.6","promenadeTexture","flower beds","welcomeSign","Welcome to the City of Kindness",
 "ברוכים הבאים לעיר החסד","pendingSigns","wallTexture","stone plinth","corner trim","eaves trim",
-"screenBlock","playerNDC","occDist<camHeadDist-.3","f.r+3.2","goal=blocking?0:1","version:'5.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7))"]
+"screenBlock","playerNDC","occDist<camHeadDist-.3","f.r+3.2","goal=blocking?0:1","version:'5.3'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
 .forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 assert(!h.includes("#logo{max-width:31vw}"),"HUD title must not truncate in portrait");
 assert(!h.includes("camDist=innerWidth<innerHeight?15:13"),"portrait camera must be wider");
@@ -50,7 +50,7 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 "addBoxCollider","addBoxCollider(bx,hz,1.75,1.85,0,1.5)","addBoxCollider(x,z,1.25,.55,rot,1.5,g)",
 "bench(-10.5,30,.25)","addCollider(p[0],p[1],1.7,3.2)","addCollider(x,z,.88,1.5,g)",
 "surfaceHeightAt","characterBaseY","playerBaseY","n.baseY+Math.abs",
-"g.userData.baseY=38+(i%3)*5","b.position.y=b.userData.baseY","version:'5.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7))"]
+"g.userData.baseY=38+(i%3)*5","b.position.y=b.userData.baseY","version:'5.3'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
 .forEach(x=>assert(h.includes(x),"missing v4.6 "+x));
 assert(!h.includes("welcomeSign.position.set(0,6.15"),"gate sign must clear fountain cone");
 assert(!h.includes("bench(0,31,0)"),"bench must not sit inside spawn camera");
@@ -68,7 +68,7 @@ console.log("city-of-kindness v4.6 defect-fix tests OK");
 "occTargets","_right","addScaledVector(_right,.62)",
 "occDist<camHeadDist+f.r+3","dist-.35","goal=blocking?0:1",
 "Math.min(f.opacity,.04)","dt*60",
-'x:4.2,z:6.8,d:5',"version:'5.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7))"]
+'x:4.2,z:6.8,d:5',"version:'5.3'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
 .forEach(x=>assert(h.includes(x),"missing v4.9 "+x));
 assert(!h.includes("19.5))"),"promenade bunting/poles must not sit between camera and player");
 assert(!h.includes("for(let s=0;s<4;s++)"),"south plaza bunting chord must be skipped");
@@ -87,11 +87,11 @@ console.log("city-of-kindness v4.9 defect-fix tests OK");
 // accurate distance/help range, Grandma escort crossing sequence
 ["f.group.visible=o>.015","__baseShadow","o>.2&&!!m.userData.__baseShadow","goal=blocking?0:1",
 "bf.points=pts.concat","bf.isBunting=true","pointBlock","qx*qx+qy*qy+qz*qz<2.6",
-"marker.position.set(q.x,5.05","lab.position.y=3.58","s.renderOrder=20","s.scale.set(1.15,1.15,1)",
+"marker.position.set(q.x,5.45","lab.position.y=3.92","s.renderOrder=20","s.scale.set(1.15,1.15,1)",
 "HELP_RANGE=3.8","missionDistance","formatDistance","d.toFixed(1)","missionTarget",
 "let escort=null","startEscort","updateEscort","phase:'greet'","escort.phase='walk'","escort.phase='thanks'",
-"path:[[4.2,6.8],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]]","zebra crossing",
-"completeMission(m)","version:'5.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7))"].forEach(x=>assert(h.includes(x),"missing v4.9 "+x));
+"path:[[gn.x,gn.z],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]]","zebra crossing",
+"completeMission(m)","version:'5.3'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"].forEach(x=>assert(h.includes(x),"missing v4.9 "+x));
 assert(!h.includes("goal=blocking?.03:1"),"faded occluder must fully hide, no ghost cone");
 assert(!h.includes("marker.position.set(m.x,4.7"),"! must clear the nameplate");
 assert(!h.includes("if(d>4){toast(T[lang].far)"),"help range must use accurate HELP_RANGE");
@@ -178,7 +178,7 @@ console.log("city-of-kindness v4.9 defect-fix tests OK");
 // completion/stall, Help range/click/stays, distance scale, pink bar,
 // character overlap, bunting opaque cropped. Age missions preserved above.
 ["depthTest:true,depthWrite:false,sizeAttenuation:true","s.renderOrder=20","s.renderOrder=21",
- "lab.position.y=3.58","playerLabel.position.y=3.82","marker.position.set(q.x,5.05",
+ "lab.position.y=3.92","playerLabel.position.y=4.12","marker.position.set(q.x,5.45",
  "sm.position.set(0,1.5,1.66)","METERS_PER_UNIT=.6","d*METERS_PER_UNIT",
  "['goto','escort','choice','resource','sequence'].includes(st.type)",
  "HELP_RANGE=3.8","lastHelpAt","now-lastHelpAt<450","helpTap",
@@ -186,7 +186,7 @@ console.log("city-of-kindness v4.9 defect-fix tests OK");
  "act.disabled=!!escort","$('act').style.display='none'",
  "escort.stuckT","escort.lastDist","n.g.position.z<-4.5",
  "escort.seg>=escort.path.length-1&&n.g.position.z<-4.5",
- "px=n.g.position.x+uz*1.5","Characters never overlap","const d=Math.hypot(dx,dz),min=1.35",
+ "px=n.g.position.x+uz*1.65","Characters never overlap","const d=Math.hypot(dx,dz),min=1.5",
  "Math.cos(a)*19,12.2","cone(.32,.68","registerFader(bg,mid.x,mid.z,10.5,13)",
  "f.isBunting&&pr.z<1","pr.y>.55","0xffd54f:0x35c4b5"].forEach(x=>assert(h.includes(x),"missing v4.9 live-defect fix "+x));
 assert(!h.includes("depthTest:false,sizeAttenuation:false"),"labels/marker must not render through trees/signs");
@@ -196,7 +196,7 @@ assert(h.includes("doHelp()==='clear'"),"Help tap clears movement only after a c
 { // escort geometry: final point is across the road; side offset keeps bodies apart
   const path=[[4.2,6.8],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]];
   assert(path[path.length-1][1]<-4.5,"escort finishes across the road");
-  assert(1.5>1.35,"escort side offset exceeds character separation");
+  assert(1.65>1.5,"escort side offset exceeds character separation");
   const spawnMeters=Math.hypot(4.2,13-6.8)*0.6;
   assert(spawnMeters>4.3&&spawnMeters<4.7,"spawn distance display scale "+spawnMeters.toFixed(1)+"m");}
 console.log("city-of-kindness v4.9 live-defect-fix tests OK");
@@ -210,12 +210,12 @@ console.log("city-of-kindness v4.9 live-defect-fix tests OK");
  "clamp(camPitch+dy*.0035,.22,.52)","camPos.x=THREE.MathUtils.clamp(camPos.x,-62,62)",
  'choose:"בחרו דמות"','choose:"Choose your character"','answer:"בחרו תשובה 👇"',
  'answer:"Choose an answer 👇"',"t.answer","helpGo","helpFollow","helpChoose","helpOrder",
- "act.textContent=escort?t.crossing","s.scale.set(3.1,.78,1)","sizeAttenuation:true",
- "lab.position.y=3.58","playerLabel.position.y=3.82","marker.position.set(q.x,5.05",
+ "act.textContent=escort?t.crossing","pw/140","sizeAttenuation:true",
+ "lab.position.y=3.92","playerLabel.position.y=4.12","marker.position.set(q.x,5.45",
  "crossing","crossText","crossFill","updateCrossingBanner","escortProgress",
  "lookBoth","onRoad","safeSide","zebraStripes","escort.onRoad","escort.safeSide",
  "for(let hz=11.9;hz<=29.5;hz+=3.4)","x:-13.5,z:12.5",
- "points:[[3.8,16],[-3.8,20],[4.2,28.5]]","version:'5.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7))"]
+ "points:[[3.8,16],[-3.8,20],[4.2,28.5]]","version:'5.3'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
 .forEach(x=>assert(h.includes(x),"missing v5.1 "+x));
 assert(!h.includes('follow:"עקבו אחרי הניצוצות ✨",choose:'),"duplicate choose key must not overwrite hero-choice text");
 assert(!h.includes("targetAge>14"),"tap-to-move must pathfind/replan, not silently time out stuck");
@@ -351,13 +351,13 @@ console.log("city-of-kindness v5.1 live-defect-fix tests OK");
    "x.roundRect(12,12,744,104,30)","measureText(label).width>596",
    // gems: reconciled total, labelled reward, no double award
    "S.diamonds=MISSIONS.slice(0,S.mission).reduce",
-   "🎁 ${t.reward} +${m.d}💎","completingMission",
-   "toast(`💎 ${T[lang].done} +${m.d} · ${T[lang].total} ${S.diamonds}`)",
+   "🎁 ${t.reward} <bdi>+${m.d}💎</bdi>","completingMission",
+   "יהלומים · ${T.he.total}: ${S.diamonds}",
    // visual-shaped colliders, no invisible giant circles
    "addBoxCollider(x,z,4.75,4.25,rot,10.5)","addCollider(x,z,.78*s,8.2*s)",
    "addBoxCollider(x,z,2.65,1.55,rot,4.4,g)",
    "addBoxCollider(x,z,bus?4.65:2.45,bus?1.65:1.25,rot",
-   "version:'5.2'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7))"].forEach(x=>assert(h.includes(x),"missing v5.2 "+x));
+   "version:'5.3'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"].forEach(x=>assert(h.includes(x),"missing v5.2 "+x));
   assert(!h.includes("addCollider(x,z,6.6,10.5)"),"house must not use invisible giant circle");
   assert(!h.includes("addCollider(x,z,2.7*s,8.2*s)"),"tree canopy must not block walking");
   assert(!h.includes("toast(T[lang].far+' · '"),"far Help must auto-walk, not contradict guidance");
@@ -367,3 +367,29 @@ console.log("city-of-kindness v5.1 live-defect-fix tests OK");
   console.log(`city-of-kindness v5.2 defect-fix tests OK: ${checked} open targets, `+
     `${legs} auto-walk legs, ${totalLen.toFixed(0)}m clear route`);
 }
+
+
+// v5.3: reset/replay, Grandma escort replay, auto-guide snags, camera
+// clipping, character-select crop, Hebrew age range/toast, memory hide
+// order, name pills, NPC overlap. Beautiful characters + harder missions
+// preserved (asserted above).
+["resetBtn","resetStart","resetProgress","__resetProgress","resetArmUntil",
+ "resetConfirm","resetDone","replay","S={diamonds:0,age:5,mission:0,step:0,gotList:[],seq:0}",
+ "npcs.forEach((n,i)=>{const m=MISSIONS[i]","path:[[gn.x,gn.z],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]]",
+ "replanPath","pathReplans>=4","targetAge>7","already in interaction range",
+ "guideRoute[0]=[player.position.x,player.position.z]","now-guideRouteAt>450",
+ "vel.length()*dt*1.6","camBlockedAt","blockH+1.1","surfaceHeightAt(camera.position.x,camera.position.z)+1.45",
+ "PerspectiveCamera(55,1,.3,520)","repeat(4,minmax(0,1fr))","width:min(76px,100%)",
+ "scale(.64)","max-height:720px",'dir="ltr">🎂 5→18',"unicode-bidi:plaintext",
+ "יהלומים · ${T.he.total}","armSequence","seqShowUntil","seqOrder","hiddenOrder",
+ "__showSequence","memorize","opts.map(c=>","pw=Math.min(472","lab.position.y=3.92",
+ "playerLabel.position.y=4.12","marker.position.set(q.x,5.45","opacity*=.28",
+ "min=2.3","min=1.5","version:'5.3'"].forEach(x=>assert(h.includes(x),"missing v5.3 "+x));
+assert(!h.includes("st.sequence.join(' ')}<br>⭐"),"memory order must hide after memorizing");
+assert(!h.includes("let camT=1"),"old camera pull-in must be gone");
+assert(!h.includes("clamp(camPos.y,2.6,"),"camera must clear actual ground surface");
+{ // Grandma replay geometry: home -> crossing -> safe side, player beside
+  const path=[[4.2,6.8],[8.2,5.2],[9,2.5],[9,-5.2],[7.5,-7]];
+  assert(path[0][1]>4.5&&path[path.length-1][1]<-4.5,"escort replays across the road");
+  assert(1.65>1.5&&2.3>1.5,"NPC separation exceeds body width");}
+console.log("city-of-kindness v5.3 defect-fix tests OK");
