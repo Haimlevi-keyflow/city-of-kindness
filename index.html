@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v6.2</title>
+<title>עיר החסד — City of Kindness v6.3</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -491,7 +491,8 @@ function attachToBone(model,bone,build){
   const wp=new THREE.Vector3(),wq=new THREE.Quaternion(),ws=new THREE.Vector3();
   bone.matrixWorld.decompose(wp,wq,ws);
   g.quaternion.copy(wq.invert()); // prop axes = model axes
-  g.scale.set(1/ws.x,1/ws.y,1/ws.z); // prop units = metres
+  const ps=model.userData.propScale||1;
+  g.scale.set(ps/ws.x,ps/ws.y,ps/ws.z); // prop units = native metres, scaled with the body
   build(g);return g}
 function addCharProps(model,cfg){
   const B={};model.traverse(o=>{if(o.isBone)B[normBone(o.name)]=o});
@@ -551,21 +552,17 @@ function addCharProps(model,cfg){
 function buildRealistic(g,cfg,height,template,clips){
   const u=g.userData;
   const model=SkeletonUtils.clone(template);
+  // Clone every material per character so camera-proximity fading one
+  // NPC can never fade (or tint) another character sharing the template.
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
-    if(cfg.hue&&o.material&&o.material.name.includes('body')&&o.material.map){
-      o.material=o.material.clone();
-      o.material.map=hueShiftTexture(o.material.map,cfg.hue);
-      o.material.needsUpdate=true}
-    if(cfg.greyHead&&o.material&&o.material.name.includes('head')){
-      o.material=o.material.clone();
-      o.material.color=new THREE.Color(0xa8adb8)}}});
-  const bb=new THREE.Box3().setFromObject(model);
-  const modelH=Math.max(.5,bb.max.y-bb.min.y);
-  const s=height/modelH;
-  model.scale.set(s*(cfg.width||1),s,s);
-  model.position.y=-bb.min.y*s;
+    if(o.material){o.material=o.material.clone();
+      if(cfg.hue&&o.material.name.includes('body')&&o.material.map){
+        o.material.map=hueShiftTexture(o.material.map,cfg.hue)}
+      if(cfg.greyHead&&o.material.name.includes('head'))
+        o.material.color=new THREE.Color(0xa8adb8);
+      o.material.needsUpdate=true}}});
+  model.scale.set(1,1,1);model.position.set(0,0,0);
   g.add(model);u.model=model;
-  u.bones=addCharProps(model,cfg);
   const boneByNorm={};
   model.traverse(o=>{if(o.isBone)boneByNorm[normBone(o.name)]=o.name});
   u.mixer=new THREE.AnimationMixer(model);
@@ -582,6 +579,34 @@ function buildRealistic(g,cfg,height,template,clips){
   addAction('idle',clips.idle);addAction('walk',clips.walk);
   addAction('run',clips.run);addAction('wave',clips.wave);
   addAction('cheer',clips.cheer);
+  // v6.3 ROOT-CAUSE FIX (giant floating adults): Box3.setFromObject on
+  // an unposed skinned clone returned a ~0.5-unit box (cached skeleton
+  // bounding box, stale matrices), so adults were scaled x6.6 to ~11
+  // units tall -- 3x a house -- with feet floating metres up. Now the
+  // idle pose is applied first, matrices/skeleton updated, and the
+  // PRECISE skinned-vertex box measured; the model is scaled so its
+  // real height equals the target and its feet sit exactly at y=0.
+  if(u.actions.idle){u.actions.idle.reset();u.actions.idle.play()}
+  u.mixer.update(0);
+  g.updateMatrixWorld(true);
+  model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.update()});
+  const bb=new THREE.Box3().setFromObject(model,true);
+  const nativeH=Math.max(.5,bb.max.y-bb.min.y);
+  const k=height/nativeH;
+  // Box centre/feet relative to the group origin, in group-local axes.
+  const rel=new THREE.Vector3((bb.min.x+bb.max.x)/2-g.position.x,
+    bb.min.y-g.position.y,(bb.min.z+bb.max.z)/2-g.position.z);
+  const cs=Math.cos(-g.rotation.y),sn=Math.sin(-g.rotation.y);
+  const cx=cs*rel.x+sn*rel.z,cz=-sn*rel.x+cs*rel.z;
+  model.scale.set(k*(cfg.width||1),k,k);
+  model.position.set(-cx*k*(cfg.width||1),-rel.y*k,-cz*k);
+  u.modelScale=k;u.nativeHeight=nativeH;
+  u.measuredHeight=nativeH*k;u.feetY=0;
+  model.userData.propScale=k;
+  u.bones=addCharProps(model,cfg);
+  u.materials=[];model.traverse(o=>{if(o.isMesh&&o.material&&
+    !u.materials.includes(o.material))u.materials.push(o.material)});
+  u.fadeOpacity=1;
   u.loaded=true;g.visible=true;model.visible=true;
   const mode=u.mode;u.mode=null;setCharMode(g,mode||'idle',u.speed);
   if(u.onLoad)u.onLoad()}
@@ -832,7 +857,7 @@ else if(masterGain&&audioCtx)masterGain.gain.linearRampToValueAtTime(0,audioCtx.
 addEventListener(ev,()=>{if(!soundMuted)ensureAudio()},{once:false,passive:true}));
 function toast(msg){$('toast').dir=lang==='he'?'rtl':'ltr';$('toast').textContent=msg;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2600)}
 function refresh(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=lang==='he'?'עיר החסד — City of Kindness v6.2':'City of Kindness v6.2';
+document.title=lang==='he'?'עיר החסד — City of Kindness v6.3':'City of Kindness v6.3';
 $('title').textContent=t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
 $('logo').textContent='🌈 '+t.title;$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent=lang==='he'?'🌐 English':'🌐 עברית';
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent='🎂 '+S.age;
@@ -1217,10 +1242,13 @@ const d=Math.hypot(dx,dz),min=c.r+.68;
 if(d<min){const ux=d>.001?dx/d:(vel.x>0?-1:1),uz=d>.001?dz/d:0;
 player.position.x=c.x+ux*min;player.position.z=c.z+uz*min;
 const vn=vel.x*ux+vel.z*uz;if(vn<0){vel.x-=vn*ux;vel.z-=vn*uz}}}
-// Characters never overlap: keep a body-width gap from every NPC
-// (escort side-walking already maintains 1.5 from Grandma).
-if(!escort)for(let pass=0;pass<2;pass++)for(const n of npcs){const dx=player.position.x-n.g.position.x,dz=player.position.z-n.g.position.z;
-const d=Math.hypot(dx,dz),min=1.5;
+// Characters never overlap: keep a clear body-width gap from every
+// NPC (v6.3: 1.65 units; escort side-walking holds 1.65 from Grandma,
+// other NPCs still separate during the escort).
+for(let pass=0;pass<2;pass++)for(let ni=0;ni<npcs.length;ni++){const n=npcs[ni];
+if(escort&&ni===0)continue;
+const dx=player.position.x-n.g.position.x,dz=player.position.z-n.g.position.z;
+const d=Math.hypot(dx,dz),min=1.65;
 if(d<min){const ux=d>.01?dx/d:1,uz=d>.01?dz/d:0;
 player.position.x=n.g.position.x+ux*min;player.position.z=n.g.position.z+uz*min;
 const vn=vel.x*ux+vel.z*uz;if(vn<0){vel.x-=vn*ux;vel.z-=vn*uz}}}}
@@ -1233,7 +1261,7 @@ if(t-(animate.edgeT||-9)>4){animate.edgeT=t;toast(T[lang].edge)}}
 if(joyId===null&&(joyVec.x||joyVec.y))resetJoystick();
 updateEscort(dt,t);updateMissionPlay(dt,t);
 for(let i=0;i<npcs.length;i++)for(let j=i+1;j<npcs.length;j++){
-const A=npcs[i].g.position,B=npcs[j].g.position,dx=B.x-A.x,dz=B.z-A.z,d=Math.hypot(dx,dz),min=2.3;
+const A=npcs[i].g.position,B=npcs[j].g.position,dx=B.x-A.x,dz=B.z-A.z,d=Math.hypot(dx,dz),min=1.9;
 if(d<min&&d>.001){const push=(min-d)/2,ux=dx/d,uz=dz/d;
 if(!(escort&&i===0)){A.x-=ux*push;A.z-=uz*push}
 if(!(escort&&j===0)){B.x+=ux*push;B.z+=uz*push}}}
@@ -1293,11 +1321,42 @@ if(!camBlockedAt(bx,bz,Math.max(camPos.y,head.y+4.2))){camPos.x=bx;camPos.z=bz}
 camPos.y=Math.max(camPos.y,head.y+4.2)}
 camPos.y=THREE.MathUtils.clamp(camPos.y,surfaceHeightAt(camPos.x,camPos.z)+1.7,head.y+9.2);
 camPos.x=THREE.MathUtils.clamp(camPos.x,-62,62);camPos.z=THREE.MathUtils.clamp(camPos.z,-62,62);
+// v6.3 camera vs characters: the camera must never sit inside an NPC's
+// clothes. If the head->camera segment passes through an NPC capsule,
+// lift over their head; if the endpoint itself is inside, push it out.
+for(const n of npcs){const np=n.g.position,top=np.y+(n.g.userData.height||3.3);
+const sx=camPos.x-head.x,sz=camPos.z-head.z,len2=sx*sx+sz*sz||1;
+const tt=THREE.MathUtils.clamp(((np.x-head.x)*sx+(np.z-head.z)*sz)/len2,0,1);
+const qx=head.x+sx*tt,qz=head.z+sz*tt,qy=head.y+(camPos.y-head.y)*tt;
+if(tt>.04&&tt<.98&&Math.hypot(np.x-qx,np.z-qz)<1.05&&qy<top+.55)
+camPos.y=Math.min(Math.max(camPos.y,top+1.35),head.y+9.2);
+const ex=camPos.x-np.x,ez=camPos.z-np.z,ed=Math.hypot(ex,ez);
+if(ed<1.6&&camPos.y<top+.8){const ux=ed>.01?ex/ed:1,uz=ed>.01?ez/ed:0;
+camPos.x=np.x+ux*1.6;camPos.z=np.z+uz*1.6;
+camPos.y=Math.max(camPos.y,Math.min(top+.8,head.y+9.2))}}
 camera.position.lerp(camPos,1-Math.exp(-dt*6.5));
 camera.position.y=Math.max(camera.position.y,surfaceHeightAt(camera.position.x,camera.position.z)+1.45);
 const camHit=camBlockedAt(camera.position.x,camera.position.z,camera.position.y);
 if(camHit)camera.position.y=Math.max(camera.position.y,Math.min(camHit.h+1.0,head.y+9.2));
 camera.lookAt(player.position.x-Math.sin(camYaw)*2.6,player.position.y+1.7,player.position.z-Math.cos(camYaw)*2.6);
+// v6.3: an NPC standing between camera and player, close to the camera,
+// fades to a ghost instead of filling the screen with clothes. This is
+// camera-proximity only -- reaching Grandma never fades her (v6.1 rule),
+// because then the camera is metres away and she is beside the player.
+for(const n of npcs){const u=n.g.userData;if(!u.materials)continue;
+const np=n.g.position;
+const sx=head.x-camera.position.x,sz=head.z-camera.position.z,len2=sx*sx+sz*sz||1;
+const tt=((np.x-camera.position.x)*sx+(np.z-camera.position.z)*sz)/len2;
+const qx=camera.position.x+sx*tt,qz=camera.position.z+sz*tt;
+const qy=camera.position.y+(head.y-camera.position.y)*tt;
+const camDistNpc=Math.hypot(np.x-camera.position.x,np.z-camera.position.z);
+const blocking=tt>.03&&tt<.94&&Math.hypot(np.x-qx,np.z-qz)<1.15&&
+qy<np.y+(u.height||3.3)+.4&&camDistNpc<7.5;
+const goal=blocking?.14:1;
+u.fadeOpacity=(u.fadeOpacity??1)+(goal-(u.fadeOpacity??1))*Math.min(1,dt*10);
+if(Math.abs(u.fadeOpacity-goal)<.01)u.fadeOpacity=goal;
+for(const m of u.materials){m.transparent=u.fadeOpacity<.99;
+m.opacity=u.fadeOpacity;m.depthWrite=u.fadeOpacity>.5}}
 // Fade anything between camera and player: 3D segment vs occluder sphere,
 // extended slightly past the camera so canopies/roofs over the camera fade too.
 const _ab=camera.position.clone().sub(head),_len2=_ab.lengthSq()||1;
@@ -1431,8 +1490,8 @@ zebraStripes.forEach((s,i)=>{s.material.color.setHex(escort&&escort.phase==='wal
 player.visible=true;if(player.userData.model)player.userData.model.visible=true;
 npcs.forEach(n=>{n.g.visible=true;if(n.g.userData.model)n.g.userData.model.visible=true});
 if(!document.body.classList.contains('start-open'))renderer.render(scene,camera)}
-window.__cityDebug={version:'6.2',camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
-player:()=>player,modelsReady:()=>modelsReady,loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
+window.__cityDebug={version:'6.3',camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
+player:()=>player,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 // Final collect: groups registered before all meshes were added
 // (bench, fountain jets/drops) must fade/raycast as a whole.
 faders.forEach(collectFader);buildStepMarkers();
