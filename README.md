@@ -1,4 +1,4 @@
-# עיר החסד — City of Kindness v2.0
+# עיר החסד — City of Kindness v2.1
 
 עולם פתוח חי בסגנון דמויות ילדים ואנשים ממשיות יותר זזות: הולכים בעיר צבעונית, מצלמה עוקבת,
 תושבים מסתובבים ומדברים, אוטובוס נוסע, מזרקה, פרפרים ופרחים.
@@ -27,6 +27,12 @@
 
 גרסה 1.0: תוויות שמות וסימן המשימה הורחקו מהראש והשיער, סמן השחקן לא מכסה את התווית, נוספו נפח פנים ותפרי בגד לדמויות, אבני פינה מעוגלות ואור מרפסת ואדנית מעוקלת לבתים, וצללית צמרת טבעית לא סימטרית וקשר גזע לעצים. עדיין קנבס 2.5D מסוגנן — לא תלת־ממד פוטוריאליסטי.
 
+
+## v2.1 defect fixes
+- Depth sorting by sprite base/feet for player, NPCs, trees, buildings, lamps, fountain, heart gate, market stalls and bus — characters no longer stand on tree canopies.
+- Labels/mission markers attached to heads, drawn after the depth pass with speech-bubble collision avoidance; HUD and quest-arrow distance share one calculation.
+- Character descriptions corrected to the actual atlas shirt/pants colors; caps/bows/headbands/star accessories distinguish the 8 selectable characters; NPC sprite variants mapped per character.
+- Compact start/character panels (no sticky enter button obscuring the girls row), large preview drawn in both panels, harmonized tree/lamp/van/flower scale and ground texture.
 
 ## v2.0 real graphics
 - Real CC0 Kenney graphics atlas (`assets/city-atlas.webp`, 701 KB): suburban houses, commercial buildings, nature trees/flowers, street lamp, van/cars, dog, boy/girl character sprites. See `assets/CREDITS.md`.
