@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>כל מעשה טוב משנה עולם 💛 v6.5</title>
+<title>כל מעשה טוב משנה עולם 💛 v6.6</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -89,29 +89,35 @@ h1{margin:2px 0 0;font-size:clamp(38px,6.5vw,56px);font-weight:950;letter-spacin
 #act.ready{outline:4px solid #ffd54f;transform:scale(1.06);box-shadow:0 0 0 6px rgba(255,213,79,.35),0 14px 34px rgba(0,0,0,.35)}
 
 /* v6.4: BIG bold good-deed celebration — the heart of the game */
-#deedBanner{position:fixed;z-index:9;left:50%;top:16%;transform:translate(-50%,-50%) scale(.7);width:min(94vw,620px);pointer-events:none;text-align:center;opacity:0;transition:opacity .35s ease,transform .45s cubic-bezier(.2,1.6,.4,1);background:linear-gradient(160deg,rgba(255,251,230,.97),rgba(255,236,178,.95));border:4px solid #ffd54f;border-radius:34px;padding:20px 22px 16px;box-shadow:0 30px 80px rgba(120,70,0,.45),0 0 0 8px rgba(255,213,79,.25);overflow:visible}
+/* v6.6: dark navy translucent backdrop (white/gold text stays readable on
+   bright sky), positioned below the mission card (JS refines top from the
+   quest card's real bottom; fallback clears its max height), emoji rain
+   small/faint and BEHIND the text so it never hides the deed line. */
+#deedBanner{position:fixed;z-index:9;left:50%;top:calc(58px + 38dvh + 112px);transform:translate(-50%,-50%) scale(.7);width:min(94vw,620px);pointer-events:none;text-align:center;opacity:0;transition:opacity .35s ease,transform .45s cubic-bezier(.2,1.6,.4,1);background:linear-gradient(160deg,rgba(10,32,64,.88),rgba(18,64,102,.84));backdrop-filter:blur(10px);border:3px solid rgba(255,213,79,.9);border-radius:34px;padding:20px 22px 16px;box-shadow:0 30px 80px rgba(4,20,44,.55),0 0 0 8px rgba(255,213,79,.18);overflow:hidden}
 #deedBanner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#deedBanner .deedTitle{font-size:clamp(29px,7.6vw,50px);font-weight:1000;line-height:1.12;color:#0d2a52;text-shadow:0 3px 0 #ffe9a8}
+#deedBanner .deedTitle{position:relative;z-index:1;font-size:clamp(29px,7.6vw,50px);font-weight:1000;line-height:1.12;color:#fff;text-shadow:0 3px 0 rgba(4,20,44,.65),0 6px 22px rgba(0,0,0,.45)}
 #deedBanner .deedTitle .heart{display:inline-block;animation:deedHeart .7s ease-in-out infinite}
-#deedBanner .deedWhat{margin-top:8px;font-size:clamp(21px,5.6vw,32px);font-weight:1000;line-height:1.3;color:#c2185b}
-#deedBanner .deedGems{margin-top:10px;display:inline-block;background:linear-gradient(145deg,#0d2a52,#155e8a);color:#ffe9a8;border-radius:999px;padding:7px 20px;font-size:clamp(18px,5vw,26px);font-weight:1000;direction:ltr;unicode-bidi:isolate}
+#deedBanner .deedWhat{position:relative;z-index:1;margin-top:8px;font-size:clamp(21px,5.6vw,32px);font-weight:1000;line-height:1.3;color:#ffb3cd;text-shadow:0 2px 0 rgba(4,20,44,.6)}
+#deedBanner .deedGems{position:relative;z-index:1;margin-top:10px;display:inline-block;background:linear-gradient(145deg,#ffd54f,#ffb300);color:#0d2a52;border-radius:999px;padding:7px 20px;font-size:clamp(18px,5vw,26px);font-weight:1000;direction:ltr;unicode-bidi:isolate}
 #deedBanner.step{width:min(92vw,520px);padding:15px 18px 12px}
 #deedBanner.step .deedTitle{font-size:clamp(25px,6.8vw,40px)}
 #deedBanner.step .deedWhat{font-size:clamp(18px,5vw,26px)}
-#deedBanner .confetti{position:absolute;inset:0;pointer-events:none;overflow:visible}
-#deedBanner .confetti span{position:absolute;top:-14px;font-size:26px;animation:deedFall 2.6s ease-in forwards}
+#deedBanner .confetti{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#deedBanner .confetti span{position:absolute;top:-14px;font-size:15px;opacity:.45;animation:deedFall 2.6s ease-in forwards}
 @keyframes deedHeart{50%{transform:scale(1.3) rotate(-6deg)}}
-@keyframes deedFall{0%{transform:translateY(0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(240px) rotate(320deg);opacity:0}}
-@media(max-width:560px){#deedBanner{top:20%}}
+@keyframes deedFall{0%{transform:translateY(0) rotate(0);opacity:.45}85%{opacity:.45}100%{transform:translateY(200px) rotate(320deg);opacity:0}}
+@media(max-width:560px){#deedBanner{top:calc(96px + 38dvh + 104px)}}
 /* v6.5: rotating motto phrases — big, bold, with a heart, non-blocking */
-#mottoBanner{position:fixed;z-index:8;left:50%;top:34%;transform:translate(-50%,-50%) scale(.82);width:min(94vw,680px);pointer-events:none;text-align:center;opacity:0;transition:opacity .6s ease,transform .6s cubic-bezier(.2,1.4,.4,1)}
+/* v6.6: dark navy translucent pill behind the motto so the white text has
+   strong contrast against the bright sky, below the mission card. */
+#mottoBanner{position:fixed;z-index:8;left:50%;top:calc(58px + 38dvh + 96px);transform:translate(-50%,-50%) scale(.82);width:min(92vw,640px);pointer-events:none;text-align:center;opacity:0;transition:opacity .6s ease,transform .6s cubic-bezier(.2,1.4,.4,1);background:linear-gradient(160deg,rgba(10,32,64,.86),rgba(18,64,102,.82));backdrop-filter:blur(10px);border:3px solid rgba(255,213,79,.85);border-radius:36px;padding:16px 24px 20px;box-shadow:0 26px 70px rgba(4,20,44,.5),0 0 0 8px rgba(255,213,79,.14)}
 #mottoBanner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#mottoBanner .mottoHeart{font-size:clamp(34px,9vw,58px);line-height:1;display:block;animation:deedHeart .8s ease-in-out infinite;filter:drop-shadow(0 6px 14px rgba(255,143,0,.55))}
-#mottoBanner .mottoText{margin-top:6px;font-size:clamp(30px,8.4vw,56px);font-weight:1000;line-height:1.15;color:#fff;text-shadow:0 3px 0 #0d2a52,0 8px 28px rgba(8,30,60,.75),0 0 34px rgba(255,213,79,.65)}
+#mottoBanner .mottoHeart{font-size:clamp(28px,7.5vw,44px);line-height:1;display:block;animation:deedHeart .8s ease-in-out infinite;filter:drop-shadow(0 6px 14px rgba(255,143,0,.55))}
+#mottoBanner .mottoText{margin-top:6px;font-size:clamp(30px,8.4vw,56px);font-weight:1000;line-height:1.15;color:#fff;text-shadow:0 3px 0 rgba(4,20,44,.65),0 6px 22px rgba(0,0,0,.45)}
 #title{transition:opacity .45s ease}
 #title.mottoFade{opacity:0}
 .brandLine{font-weight:950;color:#155e8a;font-size:clamp(14px,2.6vw,18px);margin-top:2px}
-@media(max-width:560px){#mottoBanner{top:32%}}
+@media(max-width:560px){#mottoBanner{top:calc(96px + 38dvh + 88px);padding:13px 16px 16px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 </head><body class="start-open"><canvas id="c"></canvas>
@@ -907,6 +913,17 @@ addEventListener(ev,()=>{if(!soundMuted)ensureAudio()},{once:false,passive:true}
 function toast(msg){$('toast').dir=lang==='he'?'rtl':'ltr';$('toast').textContent=msg;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2600)}
 
 let deedTimer=null;
+// v6.6: place a banner fully BELOW the mission (#quest) card — its top edge
+// clears the card's real bottom (collapsed or expanded) by 12px, clamped to
+// stay on screen. CSS top is only a no-JS fallback.
+function positionBannerBelowQuest(b){if(!b)return;
+ const q=$('quest'),qr=q?q.getBoundingClientRect():null;
+ const bh=b.offsetHeight||160;
+ const below=(qr&&qr.height?qr.bottom:58)+12+bh/2;
+ const maxTop=Math.max(bh/2+8,innerHeight-bh/2-8);
+ b.style.top=Math.min(below,maxTop)+'px'}
+addEventListener('resize',()=>{['deedBanner','mottoBanner'].forEach(id=>{
+ const b=$(id);if(b&&b.classList.contains('show'))positionBannerBelowQuest(b)})});
 function showDeed(what,gems,total,isStep){
  const b=$('deedBanner');if(!b)return;
  b.dir=lang==='he'?'rtl':'ltr';
@@ -918,12 +935,13 @@ function showDeed(what,gems,total,isStep){
  else g.style.display='none';
  const conf=b.querySelector('.confetti');conf.innerHTML='';
  const pieces=['💛','❤️','⭐','🎉','✨','🌸','💎','🎊'];
- for(let i=0;i<26;i++){const s=document.createElement('span');
+ for(let i=0;i<14;i++){const s=document.createElement('span'); // v6.6: fewer, smaller, fainter — never hides the deed line
   s.textContent=pieces[i%pieces.length];
   s.style.left=(Math.random()*96)+'%';
   s.style.animationDelay=(Math.random()*.7)+'s';
-  s.style.fontSize=(18+Math.random()*18)+'px';
+  s.style.fontSize=(11+Math.random()*7)+'px';
   conf.appendChild(s)}
+ positionBannerBelowQuest(b);
  b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
  clearTimeout(deedTimer);
  deedTimer=setTimeout(()=>b.classList.remove('show'),isStep?2400:3600);
@@ -938,6 +956,7 @@ function showMotto(){const b=$('mottoBanner');if(!b)return;
  b.dir=lang==='he'?'rtl':'ltr';
  b.querySelector('.mottoText').textContent=mottoText(mottoIdx);
  mottoIdx=(mottoIdx+1)%MOTTOES.length;
+ positionBannerBelowQuest(b);
  b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
  clearTimeout(mottoTimer);
  mottoTimer=setTimeout(()=>b.classList.remove('show'),3400);
@@ -953,7 +972,7 @@ function startEntranceMotto(){clearInterval(mottoEntranceTimer);
 setInterval(()=>{if(document.body.classList.contains('start-open'))return;
  if(mottoNextAt&&Date.now()>=mottoNextAt)showMotto()},1000);
 function refresh(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=mottoText(mottoIdx)+' 💛 v6.5';
+document.title=mottoText(mottoIdx)+' 💛 v6.6';
 updateEntranceMotto(false);$('brandLine').textContent='💛 '+t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
 $('logo').textContent='💛 '+t.title;if($('mottoBanner').classList.contains('show')){$('mottoBanner').dir=lang==='he'?'rtl':'ltr';$('mottoBanner').querySelector('.mottoText').textContent=mottoText(mottoIdx-1)}$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent=lang==='he'?'🌐 English':'🌐 עברית';
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent='🎂 '+S.age;
@@ -1591,7 +1610,7 @@ zebraStripes.forEach((s,i)=>{s.material.color.setHex(escort&&escort.phase==='wal
 player.visible=true;if(player.userData.model)player.userData.model.visible=true;
 npcs.forEach(n=>{n.g.visible=true;if(n.g.userData.model)n.g.userData.model.visible=true});
 if(!document.body.classList.contains('start-open'))renderer.render(scene,camera)}
-window.__cityDebug={version:'6.5',showDeed,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
+window.__cityDebug={version:'6.6',showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
 player:()=>player,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 // Final collect: groups registered before all meshes were added
 // (bench, fountain jets/drops) must fade/raycast as a whole.
