@@ -952,6 +952,10 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
   assert(T[l].rights.includes("© 2026"),"T."+l+" rights year");
   assert(T[l].rights.includes("™"),"T."+l+" rights mark");
   assert(!T[l].rights.includes("®"),"T."+l+" no registered mark");}
+ for(const l of ["he","en","fr","es","zh","tw"]){
+  assert(!T[l].termsBody.includes("MIT"),"T."+l+" terms must not claim MIT for the game/code");
+  assert(T[l].credits.includes("Microsoft Rocketbox")&&T[l].credits.includes("MIT"),
+   "T."+l+" third-party Rocketbox MIT credit kept");}
  assert(T.he.rights.includes("חיים לוי"),"he owner name");
  assert(T.en.rights.includes("Haim Levi"),"en owner name");
  assert(server.includes('version:"7.4"'),"healthz 7.4");
