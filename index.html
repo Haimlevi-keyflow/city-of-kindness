@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v0.2</title>
+<title>עיר החסד — City of Kindness v0.3</title>
 <meta name="description" content="עולם פתוח רגוע לכל המשפחה: דמויות זזות בעיר חיה, עוזרים, אוספים יהלומי חסד ומשדרגים את הבית. בלי אלימות, בלי צ'אט חופשי לילדים.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -68,6 +68,7 @@ h2{font-size:clamp(32px,5vw,48px);font-weight:1000}
  <div class="pill">💎 <span id="diamonds">0</span></div>
  <div class="pill">🎂 גיל <span id="age">5</span></div>
  <div class="sp"></div>
+ <button class="hbtn" id="musicBtn" onclick="toggleMusic()">🎵 מוזיקה</button>
  <button class="hbtn" onclick="openPanel('missionsPanel')">💗 משימות</button>
  <button class="hbtn" onclick="openPanel('homePanel')">🏡 הבית שלי</button>
 </div>
@@ -117,17 +118,17 @@ const WORLDS={5:"הבית והחצר",7:"הרחוב שלנו",9:"השכונה",1
 const MISSIONS=[
  {id:"toys",age:5,ic:"🧸",t:"לסדר את הצעצועים",p:"אספו את הצעצועים בחצר הבית והחזירו לקופסה",r:15,giver:"mom",items:["🧸","🚗","⚽","🪁","🧩"],zone:[430,760],done:"החצר מסודרת! אמא ואבא שמחים 😊"},
  {id:"water",age:5,ic:"🥛",t:"כוס מים לסבא",p:"קחו כוס מים מהבית והביאו לסבא בגינה",r:15,giver:"grandpa",items:["🥛"],zone:[620,700],deliver:"grandpa",done:"סבא שותה ומחייך: תודה רבה! 💗"},
- {id:"flower",age:5,ic:"🌻",t:"להשקות את הפרחים",p:"עברו ליד כל הפרחים הצמאים בגינה",r:15,giver:"mom",items:["💧","💧","💧","💧"],zone:[300,900],done:"הפרחים פורחים ויפים! 🌻"},
+ {id:"flower",age:5,ic:"🌻",t:"להשקות את הפרחים",p:"עברו ליד כל הפרחים הצמאים בגינה",r:15,giver:"mom",items:["💧","💧","💧","💧"],zone:[300,820],done:"הפרחים פורחים ויפים! 🌻"},
  {id:"cross",age:7,ic:"👵",t:"ללוות סבתא במעבר החציה",p:"הגיעו לסבתא ולוו אותה יד ביד לצד השני",r:20,giver:"granny",escort:[1750,1010],done:"סבתא חצתה בבטחה. כל הכבוד! 💗"},
  {id:"groceries",age:7,ic:"🛒",t:"להרים קניות שנפלו",p:"אספו את המצרכים שנפלו ליד החנות",r:15,giver:"neighbor",items:["🍎","🥖","🥛","🍌","🧀"],zone:[1500,620],done:"כל הקניות בסל. השכן אומר תודה!"},
  {id:"cat",age:7,ic:"🐱",t:"להאכיל את החתול",p:"הביאו אוכל ומים לחתול הקטן בפארק",r:15,giver:"kid1",items:["🥣","💧"],zone:[1050,1250],done:"החתול שבע ומגרגר 😻"},
- {id:"basket",age:9,ic:"🧺",t:"סל אוכל לשכן",p:"אספו מצרכים לסל נתינה והביאו לשכן",r:25,giver:"neighbor",items:["🍞","🍎","🧀","🥚","🍯","🥕"],zone:[1650,420],deliver:"neighbor",done:"הסל מלא! נתינה מכל הלב 💗"},
+ {id:"basket",age:9,ic:"🧺",t:"סל אוכל לשכן",p:"אספו מצרכים לסל נתינה והביאו לשכן",r:25,giver:"neighbor",items:["🍞","🍎","🧀","🥚","🍯","🥕"],zone:[1650,580],deliver:"neighbor",done:"הסל מלא! נתינה מכל הלב 💗"},
  {id:"bus",age:9,ic:"🚌",t:"לעזור לסבא בתחנה",p:"לוו את סבא לתחנת האוטובוס ועזרו לו לשבת",r:15,giver:"grandpa",escort:[900,1010],done:"סבא יושב בנחת. כבוד למבוגר!"},
  {id:"park",age:9,ic:"🌳",t:"לנקות את הפארק",p:"אספו את הלכלוך בפארק ושמרו על הטבע",r:30,giver:"kid2",items:["🥤","🍬","📰","🧃","🍌"],zone:[1100,1300],done:"הפארק נקי וירוק! 🌳"},
- {id:"wallet",age:11,ic:"👛",t:"להחזיר ארנק שאבד",p:"מצאו את הארנק בכיכר והחזירו לבעלים",r:30,giver:"vendor",items:["👛"],zone:[1250,760],deliver:"vendor",done:"הבעלים שמח מאוד. השבת אבדה! 💗"},
+ {id:"wallet",age:11,ic:"👛",t:"להחזיר ארנק שאבד",p:"מצאו את הארנק בכיכר והחזירו לבעלים",r:30,giver:"vendor",items:["👛"],zone:[1080,760],deliver:"vendor",done:"הבעלים שמח מאוד. השבת אבדה! 💗"},
  {id:"fence",age:11,ic:"🔨",t:"לתקן גדר של שכנה",p:"אספו קרשים וברגים ליד ביתה של השכנה",r:35,giver:"granny",items:["🪵","🪵","🔩","🪵","🎨"],zone:[1900,760],done:"הגדר חזקה ויפה כמו חדשה!"},
- {id:"meal",age:13,ic:"🍲",t:"ארוחה למשפחה",p:"אספו מצרכים מהשוק ובשלו להורים — כיבוד אב ואם",r:40,giver:"mom",items:["🥕","🍅","🥔","🧅","🍗","🍞"],zone:[700,420],deliver:"mom",done:"המשפחה יושבת יחד. איזה ריח טוב!"},
- {id:"parents",age:16,ic:"🌷",t:"פינה יפה להורים בגינה",p:"בנו להורים פינה יפה: פרחים, ספסל וצל",r:60,giver:"dad",items:["🌷","🌻","🪑","🌳","💡","⛲"],zone:[420,980],done:"ההורים מתרגשים. זו המתנה הכי יפה 💗"}
+ {id:"meal",age:13,ic:"🍲",t:"ארוחה למשפחה",p:"אספו מצרכים מהשוק ובשלו להורים — כיבוד אב ואם",r:40,giver:"mom",items:["🥕","🍅","🥔","🧅","🍗","🍞"],zone:[760,560],deliver:"mom",done:"המשפחה יושבת יחד. איזה ריח טוב!"},
+ {id:"parents",age:16,ic:"🌷",t:"פינה יפה להורים בגינה",p:"בנו להורים פינה יפה: פרחים, ספסל וצל",r:60,giver:"dad",items:["🌷","🌻","🪑","🌳","💡","⛲"],zone:[420,820],done:"ההורים מתרגשים. זו המתנה הכי יפה 💗"}
 ];
 const SHOP=[
  {id:"garden",ic:"🌻",t:"גינה פורחת",p:"פרחים צבעוניים סביב הבית בעיר",cost:40},
@@ -137,7 +138,7 @@ const SHOP=[
  {id:"parentsCorner",ic:"🌷",t:"פינה להורים",p:"ספסל, פרחים וצל להורים בחצר",cost:100},
  {id:"kindShop",ic:"💗",t:"חנות חסד",p:"שלט לב גדול על החנות בעיר",cost:200}
 ];
-let S=JSON.parse(localStorage.getItem("city-kindness-v1")||"null")||{d:0,done:{},shop:{},who:"boy",xp:0};
+let S;try{S=JSON.parse(localStorage.getItem("city-kindness-v1")||"null")}catch(e){S=null}S=Object.assign({d:0,done:{},shop:{},who:"boy",xp:0},S||{});
 function save(){localStorage.setItem("city-kindness-v1",JSON.stringify(S))}
 function ageOf(){let a=5;AGES.forEach((g,i)=>{if(S.xp>=i*60)a=g});return a}
 
@@ -166,7 +167,7 @@ function makeChar(o){return Object.assign({x:0,y:0,vx:0,vy:0,dir:1,phase:Math.ra
 const player=makeChar({x:520,y:720,scale:1.05,name:"אני"});
 const NPCS=[
  makeChar({x:430,y:700,shirt:"#e6517a",girl:true,name:"אמא",id:"mom",home:[430,700],say:"איזה ילד טוב! 💗"}),
- makeChar({x:620,y:760,shirt:"#64748b",old:true,name:"אבא",id:"dad",home:[620,760],say:"גאה בך!"}),
+ makeChar({x:620,y:760,shirt:"#64748b",name:"אבא",id:"dad",home:[620,760],say:"גאה בך!"}),
  makeChar({x:760,y:840,shirt:"#92400e",old:true,name:"סבא",id:"grandpa",home:[760,840],say:"תודה שבאת לבקר"}),
  makeChar({x:1750,y:860,shirt:"#9333ea",girl:true,old:true,name:"סבתא",id:"granny",home:[1750,860],say:"אפשר יד לחצות? 💗"}),
  makeChar({x:1620,y:560,shirt:"#16a34a",name:"השכן",id:"neighbor",home:[1620,560],say:"שכנים טובים זה אוצר"}),
@@ -180,7 +181,7 @@ const NPCS=[
 ];
 const dog={x:480,y:780,phase:0,dir:1,moving:false};
 const bus={x:-300,y:965,speed:95};
-let cam={x:player.x,y:player.y},started=false,t0=performance.now(),particles=[],butterflies=[];
+let cam={x:player.x,y:player.y},started=false,panelOpen=false,musicOn=false,audioCtx=null,musicTimer=null,noteI=0,t0=performance.now(),particles=[],butterflies=[];
 for(let i=0;i<14;i++)butterflies.push({x:200+Math.random()*2200,y:300+Math.random()*1200,p:Math.random()*9,c:["#f472b6","#38bdf8","#fbbf24","#c084fc"][i%4]});
 
 /* ---------- quest ---------- */
@@ -204,8 +205,10 @@ function beginStage(){
  quest.stage="collect";toast("✨ אספו את כל הפריטים הזוהרים ("+m.items.length+")");
 }
 function finishQuest(){
- const m=quest.m;S.d+=m.r;S.xp+=m.r;S.done[m.id]=1;save();rain();burst(player.x,player.y-60);
- toast("🎉 "+m.done+"  +💎"+m.r);
+ const m=quest.m,first=!S.done[m.id],reward=first?m.r:Math.ceil(m.r/2),ageBefore=ageOf();
+ S.d+=reward;if(first)S.xp+=m.r;S.done[m.id]=1;save();rain();burst(player.x,player.y-60);chime(true);
+ toast("🎉 "+m.done+"  +💎"+reward+(first?"":" (שוב — חצי פרס)"));
+ if(ageOf()>ageBefore)setTimeout(()=>{toast("🎂 גדלתם! עכשיו גיל "+ageOf()+" — "+WORLDS[ageOf()]+" נפתח!");rain();burst(player.x,player.y-90)},1800);
  if(quest.escortNpc){quest.escortNpc.home=[quest.escortNpc.x,quest.escortNpc.y]}
  quest=null;refresh();
  const next=MISSIONS.find(x=>!S.done[x.id]&&x.age<=ageOf());
@@ -216,7 +219,7 @@ function interact(){
  const tp=questTargetPos();if(!tp)return;
  const d=Math.hypot(player.x-tp.x,player.y-tp.y);
  if(d>120)return;
- if(quest.stage==="go"){quest.target.say="תודה שבאת לעזור! 💗";quest.target.sayT=3;beginStage()}
+ if(quest.stage==="go"){quest.target.say="תודה שבאת לעזור! 💗";quest.target.sayT=3;chime();beginStage()}
  else if(quest.stage==="deliver"){quest.target.say="תודה רבה מכל הלב! 💗";quest.target.sayT=3.5;finishQuest()}
 }
 document.getElementById("promptBtn").onclick=interact;
@@ -266,6 +269,8 @@ function drawChar(c,t){
  if(c.old){ctx.strokeStyle="#475569";ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(-10,-118,9,0,7);ctx.arc(11,-118,9,0,7);ctx.stroke()}
  ctx.restore();
  /* name + bubble */
+ const nearLabel=!started||c===player||Math.hypot(player.x-c.x,player.y-c.y)<330||(quest&&quest.target===c);
+ if(!nearLabel&&!(c.sayT>0&&c.say))return;
  ctx.font="900 17px 'Segoe UI',Arial";ctx.textAlign="center";
  const label=c.name;const w=ctx.measureText(label).width+20;
  ctx.fillStyle="rgba(255,255,255,.88)";rr(c.x-w/2,c.y-178*s,w,26,13);ctx.fill();
@@ -303,6 +308,9 @@ function drawBuilding(b,t){
  for(let r=0;r<2;r++)for(let cI=0;cI<3;cI++){const wx=b.x+34+cI*(b.w-90)/2,wy=b.y+38+r*74;
   ctx.fillStyle=lit?"#fde68a":"#bae6fd";rr(wx,wy,48,54,9);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.stroke();
   ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(wx+24,wy);ctx.lineTo(wx+24,wy+54);ctx.stroke()}
+ /* awning + flower boxes */
+ ctx.fillStyle=b.roof;for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(b.x+b.w/2-75+i*30,b.y+b.h-96,17,0,Math.PI);ctx.fill()}
+ ctx.font="26px serif";ctx.textAlign="center";ctx.fillText("🌸 🌼 🌸",b.x+70,b.y+112);ctx.fillText("🌼 🌸 🌼",b.x+b.w-70,b.y+112);
  /* door + sign */
  ctx.fillStyle="#92400e";rr(b.x+b.w/2-32,b.y+b.h-92,64,92,28);ctx.fill();
  ctx.fillStyle="#fbbf24";ctx.beginPath();ctx.arc(b.x+b.w/2+18,b.y+b.h-46,5,0,7);ctx.fill();
@@ -379,6 +387,16 @@ function draw(t){
  if(quest&&quest.stage==="escort"){const e=quest.m.escort,pu=1+Math.sin(t*5)*.15;
   ctx.save();ctx.translate(e[0],e[1]);ctx.scale(pu,pu);ctx.strokeStyle="#4ade80";ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(0,0,74,30,0,0,7);ctx.stroke();
   ctx.font="52px serif";ctx.textAlign="center";ctx.fillText("💗",0,-46);ctx.restore()}
+ /* dotted kindness route to the current goal */
+ if(started&&quest){const tp=questTargetPos();if(tp){ctx.save();ctx.strokeStyle="rgba(230,81,122,.75)";ctx.lineWidth=7;ctx.lineCap="round";ctx.setLineDash([2,26]);ctx.lineDashOffset=-t*70;
+  ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.quadraticCurveTo((player.x+tp.x)/2,Math.min(player.y,tp.y)-70,tp.x,tp.y);ctx.stroke();ctx.restore()}}
+ /* benches, planters, balloons — street life */
+ for(const bx of[560,1020,1580,2050]){ctx.fillStyle="#92400e";rr(bx,842,96,14,7);ctx.fill();rr(bx,818,96,12,6);ctx.fill();ctx.fillRect(bx+10,856,10,22);ctx.fillRect(bx+76,856,10,22);
+  ctx.font="34px serif";ctx.textAlign="center";ctx.fillText("🌷",bx+128,858)}
+ for(let i=0;i<5;i++){const bx=340+i*520+Math.sin(t+i)*16,by=560+Math.cos(t*.8+i*2)*22;
+  ctx.strokeStyle="rgba(36,48,77,.5)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,by+34);ctx.quadraticCurveTo(bx+8,by+58,bx,by+82);ctx.stroke();
+  ctx.fillStyle=["#f472b6","#38bdf8","#fbbf24","#a78bfa","#4ade80"][i];ctx.beginPath();ctx.ellipse(bx,by,24,30,0,0,7);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.ellipse(bx-8,by-11,8,12,-.4,0,7);ctx.fill()}
  /* depth-sorted entities */
  const ents=[];
  BUILDINGS.forEach(b=>ents.push({y:b.y+b.h,f:()=>drawBuilding(b,t)}));
@@ -386,7 +404,7 @@ function draw(t){
  LAMPS.forEach(l=>ents.push({y:l.y,f:()=>{ctx.fillStyle="#334155";ctx.fillRect(l.x-4,l.y-96,8,96);ctx.fillStyle="#fde68a";ctx.beginPath();ctx.arc(l.x,l.y-106,15,0,7);ctx.fill();ctx.fillStyle="rgba(253,230,138,.4)";ctx.beginPath();ctx.arc(l.x,l.y-106,30,0,7);ctx.fill()}}));
  NPCS.forEach(n=>ents.push({y:n.y,f:()=>drawChar(n,t)}));
  if(S.shop.pet)ents.push({y:dog.y,f:()=>drawDog(t)});
- ents.push({y:player.y,f:()=>drawChar(player,t)});
+ ents.push({y:player.y,f:()=>{ctx.strokeStyle="rgba(230,81,122,.85)";ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(player.x,player.y+6,42+Math.sin(t*4)*4,14,0,0,7);ctx.stroke();drawChar(player,t)}});
  /* bus */
  ents.push({y:bus.y+40,f:()=>{ctx.save();ctx.translate(bus.x,bus.y);
   ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(0,44,112,15,0,0,7);ctx.fill();
@@ -421,18 +439,28 @@ function draw(t){
 let last=performance.now();
 function update(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
+ if(panelOpen){draw(t);requestAnimationFrame(update);return}
  if(started){
   let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x;
   let iy=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyVec.y;
   const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
   const run=keys.ShiftLeft||keys.ShiftRight||runHeld;
-  const sp=run?430:265;
-  player.moving=l>.12;
-  if(player.moving){player.x+=ix*sp*dt;player.y+=iy*sp*dt;player.phase+=dt*(run?13:9.5);if(Math.abs(ix)>.1)player.dir=ix>0?1:-1}
+  const sp=run?430:265,accel=player.moving?7:9;
+  /* smooth acceleration / deceleration — no instant stops or sideways sliding */
+  player.vx+=(ix*sp-player.vx)*Math.min(1,dt*accel);
+  player.vy+=(iy*sp-player.vy)*Math.min(1,dt*accel);
+  if(Math.hypot(player.vx,player.vy)<4&&l<=.12){player.vx=0;player.vy=0}
+  player.moving=Math.hypot(player.vx,player.vy)>18;
+  if(player.moving){player.x+=player.vx*dt;player.y+=player.vy*dt;player.phase+=dt*(run?13:9.5);if(Math.abs(player.vx)>24)player.dir=player.vx>0?1:-1}
   player.x=Math.max(60,Math.min(W-60,player.x));player.y=Math.max(150,Math.min(H-50,player.y));
   for(const b of BUILDINGS){if(player.x>b.x-24&&player.x<b.x+b.w+24&&player.y>b.y+40&&player.y<b.y+b.h+16){
    const dl=player.x-(b.x-24),dr=(b.x+b.w+24)-player.x,db=(b.y+b.h+16)-player.y;
    if(db<dl&&db<dr)player.y=b.y+b.h+16;else if(dl<dr)player.x=b.x-24;else player.x=b.x+b.w+24}}
+  /* fountain + tree trunks are solid */
+  {const dx=(player.x-1300)/132,dy=(player.y-760)/64,d=Math.hypot(dx,dy);
+   if(d<1&&d>0){player.x=1300+dx/d*132;player.y=760+dy/d*64}}
+  for(const tr of TREES){const dx=player.x-tr.x,dy=player.y-tr.y,d=Math.hypot(dx,dy);
+   if(d<30&&d>0){player.x=tr.x+dx/d*30;player.y=tr.y+dy/d*30}}
   if(player.jumpT>0)player.jumpT-=dt;
  }
  /* NPC living city: stroll around home, pause, chat, wave near player */
@@ -455,6 +483,7 @@ function update(now){
    n.wp=[n.home[0]+(Math.random()-.5)*460,n.home[1]+(Math.random()-.5)*300];
    n.wp[0]=Math.max(80,Math.min(W-80,n.wp[0]));n.wp[1]=Math.max(220,Math.min(H-70,n.wp[1]));
    if(n.wp[1]>880&&n.wp[1]<1080)n.wp[1]=n.home[1];
+   if(BUILDINGS.some(b=>n.wp[0]>b.x-30&&n.wp[0]<b.x+b.w+30&&n.wp[1]>b.y-10&&n.wp[1]<b.y+b.h+30))n.wp=[n.home[0],n.home[1]];
   }
   const dx=n.wp[0]-n.x,dy=n.wp[1]-n.y,d=Math.hypot(dx,dy)||1,sp=n.old?72:96;
   n.moving=true;n.x+=dx/d*sp*dt;n.y+=dy/d*sp*dt;n.phase+=dt*7.5;if(Math.abs(dx)>4)n.dir=dx>0?1:-1;
@@ -463,14 +492,16 @@ function update(now){
  if(S.shop.pet){const tx=player.x-player.dir*86,ty=player.y+26,dx=tx-dog.x,dy=ty-dog.y,d=Math.hypot(dx,dy);
   dog.moving=d>30;if(dog.moving){dog.x+=dx/d*Math.min(380,d*3)*dt;dog.y+=dy/d*Math.min(380,d*3)*dt;dog.phase+=dt*13;if(Math.abs(dx)>4)dog.dir=dx>0?1:-1}}
  /* bus loop, slows near crosswalks */
- bus.x+=bus.speed*dt;if(bus.x>W+320)bus.x=-320;
+ {const ahead=[player,...NPCS].some(c=>c.y>890&&c.y<1070&&c.x>bus.x+90&&c.x<bus.x+300);
+  bus.v=((bus.v===undefined?bus.speed:bus.v)+((ahead?0:bus.speed)-(bus.v===undefined?bus.speed:bus.v))*Math.min(1,dt*3));
+  bus.x+=bus.v*dt;if(bus.x>W+320)bus.x=-320}
  /* quest collect */
- if(quest&&quest.stage==="collect"){for(const p of quest.points){if(!p.got&&Math.hypot(player.x-p.x,player.y-p.y)<64){p.got=true;burst(p.x,p.y-30);
+ if(quest&&quest.stage==="collect"){for(const p of quest.points){if(!p.got&&Math.hypot(player.x-p.x,player.y-p.y)<64){p.got=true;burst(p.x,p.y-30);chime();
    const left=quest.points.filter(q=>!q.got).length;
    if(left===0){if(quest.m.deliver){quest.stage="deliver";quest.target=npcById(quest.m.deliver);toast("🧺 עכשיו הביאו הכול אל "+quest.target.name)}else finishQuest()}
    else toast("✨ יפה! נשארו "+left)}}}
  /* camera follows smoothly */
- const tx=started?player.x:1300+Math.sin(t*.14)*520,ty=started?player.y-40:820+Math.cos(t*.11)*180;
+ const tx=started?player.x+player.vx*.32:1300+Math.sin(t*.14)*520,ty=started?player.y-40+player.vy*.22:820+Math.cos(t*.11)*180;
  cam.x+=(tx-cam.x)*Math.min(1,dt*4.2);cam.y+=(ty-cam.y)*Math.min(1,dt*4.2);
  const zoom=VW<700?.72:VW<1100?.88:1,mx=VW/2/zoom,my=VH/2/zoom;
  cam.x=Math.max(mx-260,Math.min(W-mx+260,cam.x));cam.y=Math.max(my-200,Math.min(H-my+200,cam.y));
@@ -489,7 +520,11 @@ function updateHUD(){
  const q=document.getElementById("quest"),pr=document.getElementById("prompt");
  if(started&&quest){q.style.display="block";
   document.getElementById("qTitle").textContent=quest.m.ic+" "+quest.m.t;
-  document.getElementById("qText").textContent=quest.stage==="collect"?`אספו פריטים זוהרים: ${quest.points.filter(p=>p.got).length}/${quest.points.length}`:quest.m.p;
+  document.getElementById("qText").textContent=
+   quest.stage==="collect"?`אספו פריטים זוהרים: ${quest.points.filter(p=>p.got).length}/${quest.points.length}`:
+   quest.stage==="go"?`לכו אל ${quest.target.name} ולחצו E / לעזור`:
+   quest.stage==="deliver"?`הביאו הכול אל ${quest.target.name} ולחצו E`:
+   `לוו יד ביד אל הלב הזוהר — לאט ובבטחה`;
   const tp=questTargetPos();document.getElementById("qDist").textContent=tp?"📍 "+Math.round(Math.hypot(player.x-tp.x,player.y-tp.y)/12)+" מטר · 💎 "+quest.m.r:"";
   const near=tp&&(quest.stage==="go"||quest.stage==="deliver")&&Math.hypot(player.x-tp.x,player.y-tp.y)<120;
   pr.style.display=near?"block":"none";
@@ -511,6 +546,7 @@ function drawMinimap(){
 function refresh(){
  document.getElementById("diamonds").textContent=S.d;
  const a=ageOf();document.getElementById("age").textContent=a;
+ player.scale=.92+AGES.indexOf(a)*.045; /* the character visibly grows with age */
  document.getElementById("ladder").innerHTML=AGES.map(g=>`<div class="age ${g===a?"now":""}">גיל ${g}<br><small>${WORLDS[g]}</small></div>`).join("");
  document.getElementById("missionGrid").innerHTML=MISSIONS.map(m=>{
   const locked=m.age>a,done=S.done[m.id];
@@ -526,16 +562,29 @@ function refresh(){
 }
 function chooseMission(id){closePanels();if(!started)startGame(true);startQuest(MISSIONS.find(m=>m.id===id))}
 function buy(id){const s=SHOP.find(x=>x.id===id);if(S.d<s.cost)return;S.d-=s.cost;S.shop[id]=1;save();rain();refresh();toast(s.ic+" "+s.t+" — מופיע עכשיו בעיר!")}
-function openPanel(id){document.getElementById(id).classList.remove("hidden");refresh()}
-function closePanels(){document.querySelectorAll(".overlay").forEach(o=>o.classList.add("hidden"))}
+function openPanel(id){panelOpen=true;document.getElementById(id).classList.remove("hidden");refresh()}
+function closePanels(){panelOpen=false;document.querySelectorAll(".overlay").forEach(o=>o.classList.add("hidden"))}
+function ensureAudio(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume()}
+function tone(f,dur=.35,vol=.05,when=0){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain(),st=audioCtx.currentTime+when;
+ o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(vol,st+.03);g.gain.exponentialRampToValueAtTime(.0001,st+dur);
+ o.connect(g).connect(audioCtx.destination);o.start(st);o.stop(st+dur+.05)}
+function chime(big){ensureAudio();[659,784,988].forEach((f,i)=>tone(f,.4,.05,i*.09));if(big)[784,988,1175,1319].forEach((f,i)=>tone(f,.55,.055,.28+i*.11))}
+function toggleMusic(){ensureAudio();musicOn=!musicOn;
+ document.getElementById("musicBtn").textContent=musicOn?"🎵 מוזיקה: פועלת":"🎵 מוזיקה";
+ clearInterval(musicTimer);
+ if(musicOn){const notes=[523,587,659,784,659,587,523,440];
+  const play=()=>{tone(notes[noteI%notes.length],.7,.032);tone(notes[noteI%notes.length]/2,.9,.02);noteI++};
+  play();musicTimer=setInterval(play,620)}
+ toast(musicOn?"🎵 מוזיקה רגועה פועלת":"🔇 המוזיקה כבויה")}
 function rain(){const r=document.getElementById("rain");r.innerHTML="";for(let i=0;i<42;i++){const s=document.createElement("span");s.textContent=["💎","💗","⭐","🌸"][i%4];s.style.left=Math.random()*98+"%";s.style.fontSize=(22+Math.random()*26)+"px";s.style.animationDelay=(Math.random()*.7)+"s";r.appendChild(s)}setTimeout(()=>r.innerHTML="",3600)}
 function pick(w){S.who=w;save();player.girl=w==="girl";player.shirt=w==="girl"?"#e6517a":"#0ea5e9";player.hair="#6b3f1d";
  document.getElementById("pickBoy").classList.toggle("sel",w==="boy");
  document.getElementById("pickGirl").classList.toggle("sel",w==="girl")}
 function startGame(skipQuest){
  started=true;closePanels();
- document.getElementById("joy").style.display="block";
- document.getElementById("actions").style.display="flex";
+ const touch=matchMedia("(pointer:coarse)").matches||"ontouchstart" in window;
+ document.getElementById("joy").style.display=touch?"block":"none";
+ document.getElementById("actions").style.display=touch?"flex":"none";
  cam.x=player.x;cam.y=player.y-40;
  toast("🌈 ברוכים הבאים לעיר החסד! לכו עם החצים או הג'ויסטיק");
  if(!skipQuest&&!quest){const m=MISSIONS.find(x=>!S.done[x.id]&&x.age<=ageOf())||MISSIONS[0];setTimeout(()=>startQuest(m),900)}
