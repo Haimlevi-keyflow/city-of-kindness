@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v4.4</title>
+<title>עיר החסד — City of Kindness v4.5</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -8,7 +8,7 @@
 #top button,#top .pill{pointer-events:auto;touch-action:manipulation}
 #quest,#toast,#act{pointer-events:auto;touch-action:manipulation}
 .pill{background:linear-gradient(160deg,rgba(13,38,76,.88),rgba(23,50,79,.78));backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 14px;font-weight:900;letter-spacing:.2px;box-shadow:0 10px 28px rgba(8,30,60,.35);pointer-events:auto;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-#logo{background:linear-gradient(135deg,#0d2a52,#155e8a);color:#ffe9a8;flex:0 1 auto}
+#logo{background:linear-gradient(135deg,#0d2a52,#155e8a);color:#ffe9a8;flex:0 1 auto;overflow:visible;text-overflow:clip}
 #top button{white-space:nowrap;flex:0 0 auto}
 button{font:inherit;font-weight:900;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:9px 16px;background:linear-gradient(160deg,rgba(13,38,76,.9),rgba(23,50,79,.8));color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(8,30,60,.32);transition:transform .15s,filter .15s}
 button:hover{transform:translateY(-1px);filter:brightness(1.12)}
@@ -60,8 +60,8 @@ h1{margin:4px 0 0;font-size:clamp(40px,8vw,68px);font-weight:950;letter-spacing:
 #startLang{position:absolute;top:16px;inset-inline-end:16px;z-index:2}
 #enter{background:linear-gradient(145deg,#35c759,#0f9d58);color:#fff;font-size:24px;padding:15px 52px;border:3px solid #d9ffe4;box-shadow:0 18px 42px rgba(15,157,88,.45)}
 #hint{margin-top:13px;color:#33506e;font-weight:800}
-@media(max-width:560px){#top{top:calc(6px + env(safe-area-inset-top));inset-inline:6px;gap:4px;max-width:calc(100vw - 12px)}#logo{max-width:31vw}.pill,button{padding:6px 8px;font-size:12px}
-#arrow{bottom:148px;width:48px;height:48px}#arrow span{font-size:24px}#quest{top:calc(52px + env(safe-area-inset-top));inset-inline-start:6px;max-width:min(248px,64vw);padding:9px 12px;border-radius:16px;font-size:13px}
+@media(max-width:560px){#top{top:calc(6px + env(safe-area-inset-top));inset-inline:6px;gap:5px;row-gap:5px;max-width:calc(100vw - 12px);flex-wrap:wrap}#logo{order:1;flex:1 1 55%;max-width:none;text-align:center;font-size:15px;white-space:nowrap;overflow:visible;text-overflow:clip}#charBtn{order:2}#diam{order:3}#age{order:4}#langBtn{order:5;margin-inline-start:auto}.pill,button{padding:6px 9px;font-size:12px}
+#arrow{bottom:148px;width:48px;height:48px}#arrow span{font-size:24px}#quest{top:calc(104px + env(safe-area-inset-top));inset-inline-start:6px;max-width:min(248px,64vw);padding:9px 12px;border-radius:16px;font-size:13px}
 #quest b{font-size:15px}.card{padding:14px 10px;border-radius:26px}h1{font-size:36px}.sub{font-size:14px}.chips span{font-size:11px;padding:4px 9px}.mini{transform:scale(.72);transform-origin:top center;height:110px;margin:0 auto}.char{padding:7px 2px 7px;border-radius:18px}.char b{font-size:14px;margin-top:8px}
 #chars{gap:8px}#joy{width:106px;height:106px;bottom:16px;inset-inline-start:16px}
 #act{width:82px;height:82px;bottom:26px;inset-inline-end:16px}#enter{font-size:20px;padding:13px 34px}}
@@ -158,11 +158,45 @@ for(let i=-4;i<=4;i++){const s=box(vert?.28:2.2,.03,vert?2.2:.28,0xfff8e1,vert?x
 road(130,9,0,0);road(9,130,0,0);road(110,8,0,-34);road(110,8,0,34);road(8,110,-34,0);road(8,110,34,0);
 const plazaRim=new THREE.Mesh(new THREE.TorusGeometry(17,.2,10,72),M(0xff8fab,.6));
 plazaRim.rotation.x=Math.PI/2;plazaRim.scale.z=.45;plazaRim.position.y=.23;plazaRim.receiveShadow=true;scene.add(plazaRim);
+const pendingSigns=[];
 // warm tiled spawn promenade: the foreground at spawn is never a grey road deck
 (function spawnPromenade(){const deck=box(11,.09,25,0xffe3ae,0,.095,18.5);deck.castShadow=false;
+(function promenadeTexture(){const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');
+x.fillStyle='#ffe3ae';x.fillRect(0,0,256,256);
+for(let i=-1;i<5;i++)for(let j=-1;j<5;j++){const cx=i*64+((j%2)?32:0),cy=j*64;
+x.beginPath();x.moveTo(cx,cy-30);x.lineTo(cx+30,cy);x.lineTo(cx,cy+30);x.lineTo(cx-30,cy);x.closePath();
+x.fillStyle=['#ffd9a0','#fff0c9','#ffc9d6','#bdeee8'][(i+j+8)%4];x.fill();
+x.strokeStyle='rgba(217,169,79,.75)';x.lineWidth=3;x.stroke()}
+const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
+t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2.2,5);deck.material.map=t;deck.material.needsUpdate=true})();
 [-5.25,5.25].forEach((x,i)=>{const b=box(.55,.06,25,i?0x35c4b5:0xff8fab,x,.15,18.5);b.castShadow=false});
-for(let z=8;z<=29;z+=3){const line=box(10.4,.025,.16,0xe8b96a,0,.15,z);line.castShadow=false}
-for(let i=0;i<9;i++){[-4.35,4.35].forEach((x,j)=>{const dot=cyl(.62,.62,.035,[0xff8fab,0x35c4b5,0xffd54f][(i+j)%3],x,.155,8.6+i*2.55,scene,22);dot.castShadow=false})}})();
+for(let i=0;i<9;i++){[-4.35,4.35].forEach((x,j)=>{const dot=cyl(.62,.62,.035,[0xff8fab,0x35c4b5,0xffd54f][(i+j)%3],x,.155,8.6+i*2.55,scene,22);dot.castShadow=false})}
+// flower beds + low hedges flanking the promenade: colourful foreground, no plain beige
+[-7.4,7.4].forEach((bx,side)=>{const bed=box(3.1,.34,24,0x5d4037,bx,.17,18.5);bed.castShadow=false;
+const soil=box(2.7,.12,23.4,0x3e7d32,bx,.4,18.5);soil.castShadow=false;
+for(let i=0;i<26;i++){const fz=7.4+i*.92,fx=bx+((i*37)%3-1)*.85;
+sph(.34,[0xff4081,0xffeb3b,0xff9800,0xba68c8,0xffffff][(i+side)%5],fx,.78,fz).castShadow=false;
+sph(.42,0x2e9e4f,fx+(side?.55:-.55),.62,fz+.4).castShadow=false}
+for(let i=0;i<6;i++)sph(.85,0x35a852,bx+(side?1.35:-1.35),.72,9+i*4.1).castShadow=false});
+// welcome arch north of spawn, sign facing the arriving camera
+const arch=new THREE.Group();arch.position.set(0,0,8.2);scene.add(arch);
+[-5.9,5.9].forEach(px=>{cyl(.42,.52,6.4,0xff8fab,px,3.2,0,arch);sph(.72,0xff4081,px,6.75,0,arch);
+cyl(.85,.95,.5,0xffffff,px,.25,0,arch,18)});
+box(12.6,1.15,.55,0x00897b,0,6.15,0,arch);
+const welcomeSign=new THREE.Mesh(new THREE.PlaneGeometry(9.6,1.55),
+new THREE.MeshBasicMaterial({map:signTexture('ברוכים הבאים לעיר החסד','Welcome to the City of Kindness','#00897b'),transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));
+welcomeSign.position.set(0,6.15,.34);welcomeSign.renderOrder=4;arch.add(welcomeSign);
+pendingSigns.push({mesh:welcomeSign,he:'ברוכים הבאים לעיר החסד',en:'Welcome to the City of Kindness',bg:'#00897b'});
+[-5.9,5.9].forEach(px=>addCollider(px,8.2,.8,7.4));registerFader(arch,0,8.2,6.6,7.4);
+// bunting strung over the promenade behind the player
+[-6.8,6.8].forEach(px=>{const pole=new THREE.Group();pole.position.set(px,0,19.5);scene.add(pole);
+cyl(.14,.18,6.8,0xffffff,0,3.4,0,pole);sph(.34,0xffd54f,0,6.95,0,pole);addCollider(px,19.5,.5,7,pole)});
+{const pts=[];for(let i=0;i<=20;i++){const t=i/20;pts.push(new THREE.Vector3(-6.8+t*13.6,6.7-Math.sin(t*Math.PI)*.9,19.5))}
+const string=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.03,6),M(0xffffff,.5));
+string.castShadow=false;scene.add(string);
+for(let i=0;i<11;i++){const t=i/10;
+const f=cone(.5,1.05,[0xff4081,0xffeb3b,0x40c4ff,0x69f0ae][i%4],-6.8+t*13.6,6.05-Math.sin(t*Math.PI)*.9,19.5);
+f.rotation.x=Math.PI;f.castShadow=false}}})();
 // fountain + heart gate
 (function fountain(){const g=new THREE.Group();scene.add(g);cyl(5.2,5.8,1,0xb0bec5,0,.5,0,g,28);
 const water=cyl(4.7,4.7,.25,0x29b6f6,0,1.02,0,g,28);water.material.transparent=true;water.material.opacity=.85;
@@ -184,11 +218,24 @@ while(x.measureText(label).width>620&&fs>22){fs-=4;x.font='900 '+fs+'px Arial'}
 x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle='rgba(60,20,0,.45)';
 x.strokeText(label,384,68);x.fillStyle='#fff';x.fillText(label,384,68);
 const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
-const signMeshes=[];
+const signMeshes=[...pendingSigns];
+function wallTexture(hex){const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');
+const base='#'+hex.toString(16).padStart(6,'0');x.fillStyle=base;x.fillRect(0,0,256,256);
+for(let r=0;r<8;r++){for(let c=-1;c<4;c++){const bx=c*72+(r%2?36:0),by=r*32;
+x.fillStyle=(r+c)%2?'rgba(255,255,255,.14)':'rgba(90,50,20,.10)';x.fillRect(bx+2,by+2,68,28)}}
+x.strokeStyle='rgba(90,50,20,.28)';x.lineWidth=3;
+for(let r=0;r<=8;r++){x.beginPath();x.moveTo(0,r*32);x.lineTo(256,r*32);x.stroke()}
+for(let i=0;i<160;i++){x.fillStyle='rgba(90,50,20,.12)';x.fillRect((i*53)%256,(i*97)%256,3,3)}
+const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
+t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1.4);return t}
 function house(x,z,rot,wall,roof,he,en,shop=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
-box(9,6,8,wall,0,3,0,g);const r=cone(7.2,4.2,roof,0,8.1,0,g);r.scale.z=.82;r.rotation.y=Math.PI/4;
+const wallMesh=box(9,6,8,wall,0,3,0,g);wallMesh.material.map=wallTexture(wall);wallMesh.material.needsUpdate=true;
+box(9.5,.85,8.5,0xbcaaa4,0,.42,0,g); // stone plinth
+[-4.42,4.42].forEach(cx=>box(.55,6,.55,0xffffff,cx,3,3.9,g)); // corner trim
+box(9.7,.42,8.7,0xffffff,0,6.05,0,g); // eaves trim under roof
+box(2.5,.28,1.15,0xd7ccc8,0,.14,4.55,g); // door stepconst r=cone(7.2,4.2,roof,0,8.1,0,g);r.scale.z=.82;r.rotation.y=Math.PI/4;
 box(1.8,3.2,.25,0x6d4c41,0,1.6,4.08,g);sph(.14,0xffd54f,.65,1.65,4.25,g);
-[-2.7,2.7].forEach(wx=>{box(1.9,1.9,.18,0xb3e5fc,wx,3.9,4.06,g);box(2.2,.28,.5,0xffffff,wx,2.85,4.2,g);
+[-2.7,2.7].forEach(wx=>{box(1.9,1.9,.18,0xb3e5fc,wx,3.9,4.06,g);box(.14,1.9,.1,0xffffff,wx,3.9,4.18,g);box(1.9,.14,.1,0xffffff,wx,3.9,4.18,g);box(2.2,.28,.5,0xffffff,wx,2.85,4.2,g);
 for(let i=0;i<4;i++)sph(.22,[0xff4081,0xffeb3b,0xff9800,0xe040fb][i],wx-.7+i*.45,3.1,4.45,g)});
 if(shop){const aw=box(8,.28,2.6,roof,0,3.15,5.1,g);aw.rotation.x=.32;
 for(let i=0;i<6;i++)box(.65,.3,2.65,0xffffff,-3.3+i*1.32,3.17,5.1,g).rotation.x=.32}
@@ -345,7 +392,7 @@ player=makeKid(CHARS[sel],.82+S.age*.018);player.position.copy(pos);player.rotat
 playerLabel=labelSprite(lang==='he'?'אני':'Me');playerLabel.position.y=3.85;player.add(playerLabel);renderChars()})}
 function toast(msg){$('toast').textContent=msg;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2600)}
 function refresh(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=lang==='he'?'עיר החסד — City of Kindness v4.4':'City of Kindness v4.4';
+document.title=lang==='he'?'עיר החסד — City of Kindness v4.5':'City of Kindness v4.5';
 $('title').textContent=t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;$('enter').textContent=t.enter;$('hint').textContent=t.hint;
 $('logo').textContent='🌈 '+t.title;$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent=lang==='he'?'🌐 English':'🌐 עברית';
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent='🎂 '+S.age;
@@ -377,7 +424,7 @@ for(let i=0;i<24;i++){const h=sph(.16,[0xff4081,0xffd54f,0x69f0ae][i%3],m.x+(Mat
 h.material=new THREE.MeshBasicMaterial({color:h.material.color});setTimeout(()=>scene.remove(h),1400)}}
 $('act').onclick=()=>{clearMovement();doHelp()};addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyE')doHelp()});
 // movement: keys, joystick, click-to-move, camera drag
-const keys={},vel=new THREE.Vector3();let target=null,targetAge=0,camYaw=0,camPitch=.44,joyVec={x:0,y:0};camera.position.set(0,8.8,26.5);camera.lookAt(0,2.2,13);
+const keys={},vel=new THREE.Vector3();let target=null,targetAge=0,camYaw=0,camPitch=.40,joyVec={x:0,y:0};camera.position.set(0,10.6,31.5);camera.lookAt(0,1.8,10.4);
 addEventListener('keydown',e=>keys[e.code]=1);addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=0);joyEnd()});
 const joy=$('joy'),stick=$('stick');let joyId=null;
@@ -400,14 +447,14 @@ const ray=new THREE.Raycaster(),groundPlane=new THREE.Plane(new THREE.Vector3(0,
 let drag=null,moved=0;
 $('c').addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0});
 $('c').addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-moved+=Math.abs(dx)+Math.abs(dy);if(moved>8){camYaw-=dx*.006;camPitch=THREE.MathUtils.clamp(camPitch+dy*.0035,.30,.64)}drag={x:e.clientX,y:e.clientY}});
+moved+=Math.abs(dx)+Math.abs(dy);if(moved>8){camYaw-=dx*.006;camPitch=THREE.MathUtils.clamp(camPitch+dy*.0035,.28,.60)}drag={x:e.clientX,y:e.clientY}});
 $('c').addEventListener('pointerup',e=>{if(drag&&moved<=8){const ndc=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
 ray.setFromCamera(ndc,camera);const p=new THREE.Vector3();ray.ray.intersectPlane(groundPlane,p);
 if(p){target=new THREE.Vector3(THREE.MathUtils.clamp(p.x,-PLAYER_BOUND,PLAYER_BOUND),0,THREE.MathUtils.clamp(p.z,-PLAYER_BOUND,PLAYER_BOUND));targetAge=0;
 for(const c of colliders){const dx=target.x-c.x,dz=target.z-c.z,d=Math.hypot(dx,dz),min=c.r+1.1;
 if(d<min){const a=d>.01?Math.atan2(dz,dx):0;target.x=c.x+Math.cos(a)*min;target.z=c.z+Math.sin(a)*min}}}}drag=null});
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;
-camera.fov=innerWidth<innerHeight?64:55;camera.updateProjectionMatrix()}
+camera.fov=innerWidth<innerHeight?70:58;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();refresh();
 const clock=new THREE.Clock();let walkT=0,cheerT=0;window.__cheer=()=>cheerT=1.1;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
@@ -450,7 +497,7 @@ __jets.forEach((j,i)=>j.scale.y=1+Math.sin(t*7+i)*.18);
 __drops.forEach(d=>{const p=(d.userData.p+t*.55)%1,a=d.userData.a;
 d.position.set(Math.cos(a)*(0.5+p*3.4),6.7+p*1.5-p*p*4.6,Math.sin(a)*(0.5+p*3.4))});
 heart.scale.setScalar(1+Math.sin(t*3)*.07);
-const camDist=innerWidth<innerHeight?15:13,head=new THREE.Vector3(player.position.x,player.position.y+2.4,player.position.z);
+const camDist=innerWidth<innerHeight?19.5:15,head=new THREE.Vector3(player.position.x,player.position.y+2.4,player.position.z);
 let camPos=new THREE.Vector3(
 player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,
 player.position.y+Math.sin(camPitch)*camDist+2,
@@ -464,26 +511,36 @@ if(tt>0&&tt<camT&&head.y+seg.y*tt<c.h+.6)camT=Math.max(.45,tt-.025)}}
 // steep top-down close-up after movement.
 if(camT<1)camPos=head.clone().addScaledVector(seg,Math.max(camT,.72));
 const horiz=Math.hypot(camPos.x-head.x,camPos.z-head.z);
-if(horiz<8.5){const back=seg.clone();back.y=0;
+if(horiz<9.5){const back=seg.clone();back.y=0;
 if(back.lengthSq()<.01)back.set(0,0,1);back.normalize();
-camPos.x=head.x+back.x*8.5;camPos.z=head.z+back.z*8.5;camPos.y=Math.max(camPos.y,head.y+4.2)}
+camPos.x=head.x+back.x*9.5;camPos.z=head.z+back.z*9.5;camPos.y=Math.max(camPos.y,head.y+4.2)}
 camPos.y=THREE.MathUtils.clamp(camPos.y,2.6,head.y+8.6);
 camPos.x=THREE.MathUtils.clamp(camPos.x,-66,66);camPos.z=THREE.MathUtils.clamp(camPos.z,-66,66);
 camera.position.lerp(camPos,1-Math.exp(-dt*6.5));
-camera.lookAt(player.position.x,player.position.y+2.1,player.position.z);
+camera.lookAt(player.position.x-Math.sin(camYaw)*2.6,player.position.y+1.7,player.position.z-Math.cos(camYaw)*2.6);
 // Fade anything between camera and player: 3D segment vs occluder sphere,
 // extended slightly past the camera so canopies/roofs over the camera fade too.
 const _ab=camera.position.clone().sub(head),_len2=_ab.lengthSq()||1;
+const camHeadDist=camera.position.distanceTo(head);
+const playerNDC=new THREE.Vector3(player.position.x,player.position.y+1.35,player.position.z).project(camera);
 for(const f of faders){
-const cx=f.x-head.x,cy=Math.min(f.h*.55,4.5)-head.y,cz=f.z-head.z;
+const cyC=Math.min(f.h*.62,5.2);
+const cx=f.x-head.x,cy=cyC-head.y,cz=f.z-head.z;
 const uRaw=(cx*_ab.x+cy*_ab.y+cz*_ab.z)/_len2;
-const u=THREE.MathUtils.clamp(uRaw,0,1.15);
-const px=head.x+_ab.x*u-f.x,py=head.y+_ab.y*u-Math.min(f.h*.55,4.5),pz=head.z+_ab.z*u-f.z;
-const radius=Math.max(f.r*.86,Math.min(f.h*.6,f.r+2.2));
-const nearCam=Math.hypot(camera.position.x-f.x,camera.position.z-f.z)<f.r+1.6&&camera.position.y<f.h+1;
-const blocking=(uRaw>.03&&uRaw<1.15&&(px*px+py*py+pz*pz)<radius*radius)||nearCam;
-const goal=blocking?.08:1;
-setFaderOpacity(f,f.opacity+(goal-f.opacity)*Math.min(1,dt*(goal<f.opacity?22:7)))}
+const u=THREE.MathUtils.clamp(uRaw,0,1.3);
+const px=head.x+_ab.x*u-f.x,py=head.y+_ab.y*u-cyC,pz=head.z+_ab.z*u-f.z;
+const radius=Math.max(f.r*.98,Math.min(f.h*.68,f.r+2.6));
+const nearCam=Math.hypot(camera.position.x-f.x,camera.position.z-f.z)<f.r+3.2&&camera.position.y<f.h+2.5;
+// Screen-space test: a canopy/roof whose centre projects near the player and
+// sits closer to the camera blocks the view even if the 3D segment misses it.
+const occ=new THREE.Vector3(f.x,cyC,f.z),occDist=camera.position.distanceTo(occ);
+let screenBlock=false;
+if(occDist<camHeadDist-.3){const pr=occ.clone().project(camera);
+if(pr.z<1&&pr.z>-1){const sd=Math.hypot(pr.x-playerNDC.x,(pr.y-playerNDC.y)*.8);
+screenBlock=sd<THREE.MathUtils.clamp(f.r*1.15/occDist,.24,.85)}}
+const blocking=(uRaw>-.02&&uRaw<1.3&&(px*px+py*py+pz*pz)<radius*radius)||nearCam||screenBlock;
+const goal=blocking?.05:1;
+setFaderOpacity(f,f.opacity+(goal-f.opacity)*Math.min(1,dt*(goal<f.opacity?30:5)))}
 const _camDir=camera.getWorldDirection(new THREE.Vector3());
 function labelOpacity(sprite,maxDist){const wp=sprite.getWorldPosition(new THREE.Vector3());
 const dist=camera.position.distanceTo(wp);
@@ -521,7 +578,7 @@ $('edgeDist').textContent=Math.round(d)+'m';
 $('edgeArrow').style.transform='rotate('+(Math.atan2(ey-innerHeight/2,ex-innerWidth/2)*180/Math.PI).toFixed(0)+'deg)'}
 else em.style.display='none'}}
 renderer.render(scene,camera)}
-window.__cityDebug={version:'4.4',camera,scene,faders,colliders,
+window.__cityDebug={version:'4.5',camera,scene,faders,colliders,
 player:()=>player,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 animate();
 </script></body></html>
