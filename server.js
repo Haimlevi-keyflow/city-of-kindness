@@ -8,7 +8,7 @@ const manifest=fs.readFileSync(path.join(__dirname,"manifest.webmanifest"));
 const icon192=fs.readFileSync(path.join(__dirname,"icon-192.png"));
 const icon512=fs.readFileSync(path.join(__dirname,"icon-512.png"));
 http.createServer((req,res)=>{
- if(req.url==="/healthz"){res.writeHead(200,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});return res.end(JSON.stringify({ok:true,game:"city-of-kindness",version:"7.4"}))}
+ if(req.url==="/healthz"){res.writeHead(200,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});return res.end(JSON.stringify({ok:true,game:"city-of-kindness",version:"7.5"}))}
  if(req.url==="/assets/city-atlas.webp"){res.writeHead(200,{"Content-Type":"image/webp","Cache-Control":"public, max-age=86400"});return res.end(atlas)}
  if(req.url==="/manifest.webmanifest"){res.writeHead(200,{"Content-Type":"application/manifest+json; charset=utf-8","Cache-Control":"no-cache"});return res.end(manifest)}
  if(req.url==="/icon-192.png"){res.writeHead(200,{"Content-Type":"image/png","Cache-Control":"public, max-age=604800"});return res.end(icon192)}
