@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v6.3</title>
+<title>עיר החסד — City of Kindness v6.4</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -87,11 +87,27 @@ h1{margin:2px 0 0;font-size:clamp(38px,6.5vw,56px);font-weight:950;letter-spacin
 #diam,#age{unicode-bidi:isolate;direction:ltr}
 #resetStart{margin-top:10px;background:linear-gradient(145deg,#fff,#ffeec2);color:#0d2a52}
 #act.ready{outline:4px solid #ffd54f;transform:scale(1.06);box-shadow:0 0 0 6px rgba(255,213,79,.35),0 14px 34px rgba(0,0,0,.35)}
+
+/* v6.4: BIG bold good-deed celebration — the heart of the game */
+#deedBanner{position:fixed;z-index:9;left:50%;top:16%;transform:translate(-50%,-50%) scale(.7);width:min(94vw,620px);pointer-events:none;text-align:center;opacity:0;transition:opacity .35s ease,transform .45s cubic-bezier(.2,1.6,.4,1);background:linear-gradient(160deg,rgba(255,251,230,.97),rgba(255,236,178,.95));border:4px solid #ffd54f;border-radius:34px;padding:20px 22px 16px;box-shadow:0 30px 80px rgba(120,70,0,.45),0 0 0 8px rgba(255,213,79,.25);overflow:visible}
+#deedBanner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#deedBanner .deedTitle{font-size:clamp(29px,7.6vw,50px);font-weight:1000;line-height:1.12;color:#0d2a52;text-shadow:0 3px 0 #ffe9a8}
+#deedBanner .deedTitle .heart{display:inline-block;animation:deedHeart .7s ease-in-out infinite}
+#deedBanner .deedWhat{margin-top:8px;font-size:clamp(21px,5.6vw,32px);font-weight:1000;line-height:1.3;color:#c2185b}
+#deedBanner .deedGems{margin-top:10px;display:inline-block;background:linear-gradient(145deg,#0d2a52,#155e8a);color:#ffe9a8;border-radius:999px;padding:7px 20px;font-size:clamp(18px,5vw,26px);font-weight:1000;direction:ltr;unicode-bidi:isolate}
+#deedBanner.step{width:min(92vw,520px);padding:15px 18px 12px}
+#deedBanner.step .deedTitle{font-size:clamp(25px,6.8vw,40px)}
+#deedBanner.step .deedWhat{font-size:clamp(18px,5vw,26px)}
+#deedBanner .confetti{position:absolute;inset:0;pointer-events:none;overflow:visible}
+#deedBanner .confetti span{position:absolute;top:-14px;font-size:26px;animation:deedFall 2.6s ease-in forwards}
+@keyframes deedHeart{50%{transform:scale(1.3) rotate(-6deg)}}
+@keyframes deedFall{0%{transform:translateY(0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(240px) rotate(320deg);opacity:0}}
+@media(max-width:560px){#deedBanner{top:20%}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 </head><body class="start-open"><canvas id="c"></canvas>
 <div class="hud" id="top"><span class="pill" id="logo">🌈 עיר החסד</span><span class="pill" id="diam">💎 0</span><span class="pill" id="age">🎂 5</span><button id="langBtn">🌐 English</button><button id="charBtn">🧒</button><button id="camBtn">🎥</button><button id="soundBtn" title="Music">🔊</button><button id="resetBtn" title="Reset">🔄</button></div><div class="hud" id="crossing"><div id="crossText"></div><div id="crossBar"><div id="crossFill"></div></div></div>
-<div class="hud" id="quest"></div><div class="hud" id="arrow"><span id="arrowGlyph">⬆</span></div><div class="hud" id="edgeMarker"><span id="edgeArrow">➤</span><b id="edgeIcon">!</b><span id="edgeDist"></span></div><div class="hud" id="toast"></div>
+<div class="hud" id="quest"></div><div class="hud" id="arrow"><span id="arrowGlyph">⬆</span></div><div class="hud" id="edgeMarker"><span id="edgeArrow">➤</span><b id="edgeIcon">!</b><span id="edgeDist"></span></div><div class="hud" id="toast"></div><div id="deedBanner" role="status" aria-live="polite"><div class="confetti"></div><div class="deedTitle"></div><div class="deedWhat"></div><div class="deedGems"></div></div>
 <div class="hud" id="joy"><div id="stick"></div></div><button class="hud" id="act">💛 עזרה</button>
 <div id="start"><div class="card"><button id="startLang">🌐 English</button><div style="font-size:34px">🌈🏡💛</div><h1 id="title">עיר החסד</h1>
 <div class="sub" id="subtitle"></div><div class="chips"><span>✨ 3D</span><span>💛 Kindness</span><span>🌍 עברית · English</span><span dir="ltr">🎂 5→18</span></div><div id="choose" style="font-weight:900"></div><div id="chars"></div>
@@ -162,14 +178,29 @@ const MISSIONS=[
 {type:"resource",he:"תקציב 40: תוכנית שמחזיקה שנים",en:"Budget 40: a plan that lasts for years",x:14,z:27,answer:0,choices:[{he:"🌳 עצים 16 + ספסלים 14 + תאורה 10",en:"🌳 Trees 16 + benches 14 + lights 10"},{he:"🎆 זיקוקים לערב אחד (40)",en:"🎆 Fireworks for one evening (40)"},{he:"🪧 שלט ענק בלבד (40)",en:"🪧 Only a giant sign (40)"}]},
 {type:"route",he:"הזמינו שכנים מ־3 רחובות",en:"Invite neighbors from 3 streets",points:[[-14,16],[0,24],[14,18]]},
 {type:"goto",he:"בנו וחנכו את הפינה עם אבא",en:"Build and open the corner with Dad",x:14,z:27}]}];
+
+// v6.4: specific good-deed text per mission (past tense, he/en)
+const DEEDS=[
+{he:"עזרת לסבתא לחצות את הכביש בבטחה",en:"You helped Grandma cross the street safely"},
+{he:"הבאת זר פרחים יפה לאמא",en:"You brought Mom a beautiful flower bouquet"},
+{he:"מסרת סל אוכל לשכן",en:"You delivered a food basket to a neighbor"},
+{he:"ניקית את הגינה ושתלת פרחים",en:"You cleaned the garden and planted flowers"},
+{he:"הבאת ארוחה חמה בזמן",en:"You delivered a warm meal on time"},
+{he:"עזרת למורה עם הספרים",en:"You helped the teacher with the books"},
+{he:"מצאת את החתול האבוד והאכלת אותו",en:"You found the lost cat and fed it"},
+{he:"פתחת ספרייה לכולם",en:"You opened a library for everyone"},
+{he:"בישלת וחילקת ארוחות במטבח הקהילתי",en:"You cooked and shared meals at the community kitchen"},
+{he:"בנית פארק יפה לכולם",en:"You built a beautiful park for everyone"},
+{he:"ארגנת פסטיבל חסד נגיש לכולם",en:"You organized a kindness festival for everyone"},
+{he:"בנית פינה יפה להורים ולקהילה",en:"You built a lovely corner for parents and community"}];
 const NPCDEF=[["סבתא","Grandma",0x9c27b0],["אמא","Mom",0xff5c8a],["שכן","Neighbor",0x607d8b],["גננת","Gardener",0x35c759],["דודה","Aunt",0xff7043],["מורה","Teacher",0x3f51b5],["אורי","Ori",0xff9800],["ספרנית","Librarian",0x5e35b1],["אופה","Baker",0x8d6e63],["מאמן","Coach",0x00897b],["ראש העיר","Mayor",0x3949ab],["אבא","Dad",0x795548]];
 let lang=localStorage.getItem('city-kindness-lang')||'he';
 let sel=+localStorage.getItem('city-kindness-char')||0;
 let S=JSON.parse(localStorage.getItem('city-kindness-v4')||'{"diamonds":0,"age":5,"mission":0,"step":0,"gotList":[],"seq":0}');
 S.mission=Math.min(Math.max(0,S.mission|0),MISSIONS.length);S.step=Math.max(0,S.step|0);S.gotList=Array.isArray(S.gotList)?S.gotList:[];S.seq=Math.max(0,S.seq|0);if(MISSIONS[S.mission]){S.age=MISSIONS[S.mission].age;if(S.step>=MISSIONS[S.mission].steps.length)S.step=0}
 S.diamonds=MISSIONS.slice(0,S.mission).reduce((sum,m)=>sum+m.d,0); // gem total reconciled with completed missions
-const T={he:{title:"עיר החסד",sub:"גרפיקה בינלאומית תלת־ממדית · עולם פתוח של מעשים טובים",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה · 🎥 לאיפוס מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛",step:"שלב",ageMission:"משימה לגיל",collected:"נאספו",tryAgain:"לא נורא, נסו שוב — לא איבדתם יהלומים 💛",stepDone:"מעולה! לשלב הבא ⭐",timeUp:"הזמן נגמר, מתחילים את השלב מחדש בלי לאבד יהלומים 💛",follow:"עקבו אחרי הניצוצות ✨",answer:"בחרו תשובה 👇",sequence:"הסדר לזכור",helpGo:"💛 קדימה!",helpFollow:"✨ לניצוצות",helpChoose:"👇 בחרו",helpOrder:"📚 הסדר",helpCollect:"✨ אוספים!",helpRoute:"✨ לנקודה",reward:"פרס",total:"סך הכול",collecting:"אוספים עכשיו ✨",checkpoint:"הגעתם לנקודה ✨",lookBoth:"👀 מסתכלים לשני הצדדים…",onRoad:"🚶 על מעבר החציה — לאט ובטוח",safeSide:"✅ הגענו לצד הבטוח!",tapGo:"✨ הולכים לשם…",tapBlocked:"לא מצאתי דרך לשם — נסו מקום פתוח 💛",camReset:"🎥 מצלמה",reset:"🔄 התחילו מחדש",resetConfirm:"לחצו שוב על 🔄 לאישור איפוס ההתקדמות",resetDone:"התחלנו מחדש! המשימה הראשונה: ללוות את סבתא 💛",replay:"🔄 שחקו שוב מההתחלה",memorize:"זכרו את הסדר… 👀",hiddenOrder:"הסדר מוסתר — לחצו מהזיכרון 🧠",showAgain:"👀 הצג שוב",loading:"💛 מכינים את הדמויות האמיתיות…",loadingSub:"רגע אחד — הילדים, אמא, אבא וסבתא מתלבשים",loadingEnter:"⏳ מכינים את העיר…",loadReady:"✅ הדמויות מוכנות!",loadReadySub:"כולם כאן — אפשר להיכנס לעיר",loadError:"לא הצלחנו לטעון את הדמויות 💛",loadErrorSub:"בדקו את החיבור לאינטרנט ונסו שוב",retry:"🔄 נסו שוב"},
-en:{title:"City of Kindness",sub:"International 3D graphics · An open world of good deeds",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera · 🎥 resets camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛",step:"Step",ageMission:"Mission for age",collected:"Collected",tryAgain:"No worries, try again — no diamonds lost 💛",stepDone:"Great! Next step ⭐",timeUp:"Time is up — restart this step with no diamonds lost 💛",follow:"Follow the sparkles ✨",answer:"Choose an answer 👇",sequence:"Order to remember",helpGo:"💛 Go!",helpFollow:"✨ Sparkles",helpChoose:"👇 Choose",helpOrder:"📚 Order",helpCollect:"✨ Collect!",helpRoute:"✨ Checkpoint",reward:"Reward",total:"total",collecting:"Collecting now ✨",checkpoint:"At the checkpoint ✨",lookBoth:"👀 Look both ways…",onRoad:"🚶 On the crossing — slow and safe",safeSide:"✅ We reached the safe side!",tapGo:"✨ Walking there…",tapBlocked:"No path there — try an open spot 💛",camReset:"🎥 Camera",reset:"🔄 Start over",resetConfirm:"Tap 🔄 again to confirm resetting progress",resetDone:"Starting over! First mission: help Grandma 💛",replay:"🔄 Play again from the start",memorize:"Memorize the order… 👀",hiddenOrder:"Order hidden — tap from memory 🧠",showAgain:"👀 Show again",loading:"💛 Preparing the real characters…",loadingSub:"One moment — the kids, Mom, Dad and Grandma are getting ready",loadingEnter:"⏳ Preparing the city…",loadReady:"✅ Characters ready!",loadReadySub:"Everyone is here — you can enter the city",loadError:"We could not load the characters 💛",loadErrorSub:"Check your internet connection and try again",retry:"🔄 Try again"}};
+const T={he:{title:"עיר החסד",sub:"גרפיקה בינלאומית תלת־ממדית · עולם פתוח של מעשים טובים",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה · 🎥 לאיפוס מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛",step:"שלב",ageMission:"משימה לגיל",collected:"נאספו",tryAgain:"לא נורא, נסו שוב — לא איבדתם יהלומים 💛",stepDone:"מעולה! לשלב הבא ⭐",timeUp:"הזמן נגמר, מתחילים את השלב מחדש בלי לאבד יהלומים 💛",follow:"עקבו אחרי הניצוצות ✨",answer:"בחרו תשובה 👇",sequence:"הסדר לזכור",helpGo:"💛 קדימה!",helpFollow:"✨ לניצוצות",helpChoose:"👇 בחרו",helpOrder:"📚 הסדר",helpCollect:"✨ אוספים!",helpRoute:"✨ לנקודה",reward:"פרס",total:"סך הכול",collecting:"אוספים עכשיו ✨",checkpoint:"הגעתם לנקודה ✨",lookBoth:"👀 מסתכלים לשני הצדדים…",onRoad:"🚶 על מעבר החציה — לאט ובטוח",safeSide:"✅ הגענו לצד הבטוח!",tapGo:"✨ הולכים לשם…",tapBlocked:"לא מצאתי דרך לשם — נסו מקום פתוח 💛",camReset:"🎥 מצלמה",reset:"🔄 התחילו מחדש",resetConfirm:"לחצו שוב על 🔄 לאישור איפוס ההתקדמות",resetDone:"התחלנו מחדש! המשימה הראשונה: ללוות את סבתא 💛",replay:"🔄 שחקו שוב מההתחלה",memorize:"זכרו את הסדר… 👀",hiddenOrder:"הסדר מוסתר — לחצו מהזיכרון 🧠",showAgain:"👀 הצג שוב",loading:"💛 מכינים את הדמויות האמיתיות…",loadingSub:"רגע אחד — הילדים, אמא, אבא וסבתא מתלבשים",loadingEnter:"⏳ מכינים את העיר…",loadReady:"✅ הדמויות מוכנות!",loadReadySub:"כולם כאן — אפשר להיכנס לעיר",loadError:"לא הצלחנו לטעון את הדמויות 💛",loadErrorSub:"בדקו את החיבור לאינטרנט ונסו שוב",retry:"🔄 נסו שוב",deedTitle:"יופי! עשית מעשה טוב",deedStep:"יופי! מעשה טוב בדרך"},
+en:{title:"City of Kindness",sub:"International 3D graphics · An open world of good deeds",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera · 🎥 resets camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛",step:"Step",ageMission:"Mission for age",collected:"Collected",tryAgain:"No worries, try again — no diamonds lost 💛",stepDone:"Great! Next step ⭐",timeUp:"Time is up — restart this step with no diamonds lost 💛",follow:"Follow the sparkles ✨",answer:"Choose an answer 👇",sequence:"Order to remember",helpGo:"💛 Go!",helpFollow:"✨ Sparkles",helpChoose:"👇 Choose",helpOrder:"📚 Order",helpCollect:"✨ Collect!",helpRoute:"✨ Checkpoint",reward:"Reward",total:"total",collecting:"Collecting now ✨",checkpoint:"At the checkpoint ✨",lookBoth:"👀 Look both ways…",onRoad:"🚶 On the crossing — slow and safe",safeSide:"✅ We reached the safe side!",tapGo:"✨ Walking there…",tapBlocked:"No path there — try an open spot 💛",camReset:"🎥 Camera",reset:"🔄 Start over",resetConfirm:"Tap 🔄 again to confirm resetting progress",resetDone:"Starting over! First mission: help Grandma 💛",replay:"🔄 Play again from the start",memorize:"Memorize the order… 👀",hiddenOrder:"Order hidden — tap from memory 🧠",showAgain:"👀 Show again",loading:"💛 Preparing the real characters…",loadingSub:"One moment — the kids, Mom, Dad and Grandma are getting ready",loadingEnter:"⏳ Preparing the city…",loadReady:"✅ Characters ready!",loadReadySub:"Everyone is here — you can enter the city",loadError:"We could not load the characters 💛",loadErrorSub:"Check your internet connection and try again",retry:"🔄 Try again",deedTitle:"Great! You did a good deed",deedStep:"Great! A good deed on the way"}};
 function save(){localStorage.setItem('city-kindness-v4',JSON.stringify(S))}
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -856,8 +887,31 @@ else if(masterGain&&audioCtx)masterGain.gain.linearRampToValueAtTime(0,audioCtx.
 ['pointerdown','keydown','touchstart'].forEach(ev=>
 addEventListener(ev,()=>{if(!soundMuted)ensureAudio()},{once:false,passive:true}));
 function toast(msg){$('toast').dir=lang==='he'?'rtl':'ltr';$('toast').textContent=msg;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2600)}
+
+let deedTimer=null;
+function showDeed(what,gems,total,isStep){
+ const b=$('deedBanner');if(!b)return;
+ b.dir=lang==='he'?'rtl':'ltr';
+ b.classList.toggle('step',!!isStep);
+ b.querySelector('.deedTitle').innerHTML=(isStep?T[lang].deedStep:T[lang].deedTitle)+' <span class="heart">💛</span>';
+ b.querySelector('.deedWhat').textContent=what;
+ const g=b.querySelector('.deedGems');
+ if(gems){g.style.display='';g.textContent='💎 +'+gems+(total!==undefined?'  ·  '+total:'')}
+ else g.style.display='none';
+ const conf=b.querySelector('.confetti');conf.innerHTML='';
+ const pieces=['💛','❤️','⭐','🎉','✨','🌸','💎','🎊'];
+ for(let i=0;i<26;i++){const s=document.createElement('span');
+  s.textContent=pieces[i%pieces.length];
+  s.style.left=(Math.random()*96)+'%';
+  s.style.animationDelay=(Math.random()*.7)+'s';
+  s.style.fontSize=(18+Math.random()*18)+'px';
+  conf.appendChild(s)}
+ b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
+ clearTimeout(deedTimer);
+ deedTimer=setTimeout(()=>b.classList.remove('show'),isStep?2400:3600);
+}
 function refresh(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=lang==='he'?'עיר החסד — City of Kindness v6.3':'City of Kindness v6.3';
+document.title=lang==='he'?'עיר החסד — City of Kindness v6.4':'City of Kindness v6.4';
 $('title').textContent=t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
 $('logo').textContent='🌈 '+t.title;$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent=lang==='he'?'🌐 English':'🌐 עברית';
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent='🎂 '+S.age;
@@ -918,7 +972,10 @@ g.userData.phase=i*1.3;g.userData.next=next;stepMarkers.add(g)})}
 function resetStepProgress(){S.gotList=[];S.seq=0;armSequence();const st=currentStep();stepTimeLeft=st&&st.time?st.time:null;buildStepMarkers();save()}
 function advanceStep(){const m=MISSIONS[S.mission];if(!m)return;
 if(S.step>=m.steps.length-1){completeMission(m);return}
-S.step++;resetStepProgress();sfx('step');toast(T[lang].stepDone);questSig='';updateQuest()}
+const doneStep=currentStep();
+S.step++;resetStepProgress();sfx('step');
+showDeed(doneStep?(lang==='he'?doneStep.he:doneStep.en):'',0,undefined,true);
+toast(T[lang].stepDone);questSig='';updateQuest()}
 window.__missionChoice=function(i){const st=currentStep();if(!st)return;
 if(st.type==='sequence'){if(i===S.seq){S.seq++;save();sfx('collect');
 if(S.seq>=st.sequence.length){advanceStep();return}toast('⭐ '+S.seq+'/'+st.sequence.length)}
@@ -1010,12 +1067,14 @@ if(e.target.closest('.qtoggle')||e.target.closest('.qhead')){$('quest').classLis
 document.querySelectorAll('.hud,#start').forEach(el=>{['pointerdown','pointerup','pointercancel'].forEach(ev=>
 el.addEventListener(ev,e=>e.stopPropagation()))});
 let escort=null,completingMission=false;
-function completeMission(m){if(completingMission)return;completingMission=true;const n=npcs[S.mission],q=n?{x:n.g.position.x,z:n.g.position.z}:m;
+function completeMission(m){if(completingMission)return;completingMission=true;const deedIdx=S.mission;const n=npcs[S.mission],q=n?{x:n.g.position.x,z:n.g.position.z}:m;
 S.diamonds+=m.d;S.mission++;S.step=0;S.gotList=[];S.seq=0;stepTimeLeft=null;
 if(MISSIONS[S.mission])S.age=MISSIONS[S.mission].age;
 rebuildPlayer();save();buildStepMarkers();questSig=''; // grows taller with age; teen model from 15
 $('diam').textContent='💎 '+S.diamonds;
-sfx('success');if(window.__cheer)__cheer();toast(lang==='he'?`💎 ${T.he.done} +${m.d} יהלומים · ${T.he.total}: ${S.diamonds}`:`💎 ${T.en.done} +${m.d} · ${T.en.total} ${S.diamonds}`);refresh();completingMission=false;
+sfx('success');if(window.__cheer)__cheer();
+showDeed(DEEDS[deedIdx]?(lang==='he'?DEEDS[deedIdx].he:DEEDS[deedIdx].en):(lang==='he'?m.he:m.en),m.d,S.diamonds,false);
+toast(lang==='he'?`💎 ${T.he.done} +${m.d} יהלומים · ${T.he.total}: ${S.diamonds}`:`💎 ${T.en.done} +${m.d} · ${T.en.total} ${S.diamonds}`);refresh();completingMission=false;
 for(let i=0;i<24;i++){const h=sph(.16,[0xff4081,0xffd54f,0x69f0ae][i%3],q.x+(Math.random()-.5)*3,2+Math.random()*2,q.z+(Math.random()-.5)*3);
 h.material=new THREE.MeshBasicMaterial({color:h.material.color});setTimeout(()=>scene.remove(h),1400)}}
 function startEscort(m){clearMovement();
@@ -1490,7 +1549,7 @@ zebraStripes.forEach((s,i)=>{s.material.color.setHex(escort&&escort.phase==='wal
 player.visible=true;if(player.userData.model)player.userData.model.visible=true;
 npcs.forEach(n=>{n.g.visible=true;if(n.g.userData.model)n.g.userData.model.visible=true});
 if(!document.body.classList.contains('start-open'))renderer.render(scene,camera)}
-window.__cityDebug={version:'6.3',camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
+window.__cityDebug={version:'6.4',showDeed,DEEDS,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
 player:()=>player,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 // Final collect: groups registered before all meshes were added
 // (bench, fountain jets/drops) must fade/raycast as a whole.
