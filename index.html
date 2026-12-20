@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
-<title>כל מעשה טוב משנה עולם 💛 v6.8</title>
+<title>כל מעשה טוב משנה עולם 💛 v7.0</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -269,26 +269,49 @@ const MOTTOES=[
 {he:"בואו נעשה טוב ביחד",en:"Let's do good together"},
 {he:"כל יום, מעשה טוב אחד",en:"One good deed every day"}];
 const NPCDEF=[["סבתא","Grandma",0x9c27b0],["אמא","Mom",0xff5c8a],["שכן","Neighbor",0x607d8b],["גננת","Gardener",0x35c759],["דודה","Aunt",0xff7043],["מורה","Teacher",0x3f51b5],["אורי","Ori",0xff9800],["ספרנית","Librarian",0x5e35b1],["אופה","Baker",0x8d6e63],["מאמן","Coach",0x00897b],["ראש העיר","Mayor",0x3949ab],["אבא","Dad",0x795548]];
+// v7.0: difficulty scales with age — 5 very easy (generous time, big
+// help radius, fewer collect items, full sparkle guidance + hints),
+// rising star by star to 18 champion challenge (tighter timers, smaller
+// help radius, short memory time, sparse guidance, bigger rewards).
+// Gentle retry always: wrong answer / timeout never loses diamonds.
+const DIFFICULTY={
+5:{stars:1,he:"קל מאוד",en:"Very easy",time:1.8,help:1.5,collect:.66,reward:1,guide:16,mem:1.6,hint:1},
+7:{stars:2,he:"קל",en:"Easy",time:1.4,help:1.25,collect:.75,reward:1,guide:14,mem:1.3,hint:1},
+9:{stars:3,he:"בינוני",en:"Medium",time:1.15,help:1.1,collect:1,reward:1.1,guide:12,mem:1,hint:1},
+11:{stars:4,he:"מאתגר",en:"Challenging",time:1,help:1,collect:1,reward:1.15,guide:10,mem:.85,hint:0},
+13:{stars:5,he:"קשה",en:"Hard",time:.9,help:.95,collect:1,reward:1.25,guide:8,mem:.75,hint:0},
+15:{stars:6,he:"קשה מאוד",en:"Very hard",time:.85,help:.9,collect:1,reward:1.4,guide:6,mem:.65,hint:0},
+18:{stars:7,he:"אתגר אלופים",en:"Champion challenge",time:.75,help:.85,collect:1,reward:1.6,guide:5,mem:.55,hint:0}};
+function difficultyForAge(age){let b=5;for(const a of [5,7,9,11,13,15,18])if(age>=a)b=a;return DIFFICULTY[b]}
+function currentDifficulty(){return difficultyForAge(MISSIONS[S.mission]?MISSIONS[S.mission].age:S.age)}
+function difficultyLabel(age){const d=difficultyForAge(age);return '⭐'.repeat(d.stars)+' '+(lang==='he'?d.he:d.en)}
+function missionReward(m){return Math.round(m.d*difficultyForAge(m.age).reward)}
+function stepTime(st){return st&&st.time?Math.round(st.time*currentDifficulty().time):null}
+function collectNeed(st){if(!st||!st.points)return 0;
+ return st.type==='collect'?Math.max(1,Math.min(st.points.length,Math.ceil(st.points.length*currentDifficulty().collect))):st.points.length}
+function helpRange(){return 3.8*currentDifficulty().help}
+function pointRadius(st){return (st.type==='collect'?2.4:3)*currentDifficulty().help}
 let lang=localStorage.getItem('city-kindness-lang')||'he';
 let sel=+localStorage.getItem('city-kindness-char')||0;
 let S=JSON.parse(localStorage.getItem('city-kindness-v4')||'{"diamonds":0,"age":5,"mission":0,"step":0,"gotList":[],"seq":0}');
 S.mission=Math.min(Math.max(0,S.mission|0),MISSIONS.length);S.step=Math.max(0,S.step|0);S.gotList=Array.isArray(S.gotList)?S.gotList:[];S.seq=Math.max(0,S.seq|0);if(MISSIONS[S.mission]){S.age=MISSIONS[S.mission].age;if(S.step>=MISSIONS[S.mission].steps.length)S.step=0}
-S.diamonds=S.preserveDiamonds?Math.max(0,S.diamonds|0):MISSIONS.slice(0,S.mission).reduce((sum,m)=>sum+m.d,0); // gem total reconciled with completed missions (kept as-is after an age switch)
-const T={he:{title:"עיר החסד",sub:"גרפיקה בינלאומית תלת־ממדית · עולם פתוח של מעשים טובים",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה · 🎥 לאיפוס מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛",step:"שלב",ageMission:"משימה לגיל",collected:"נאספו",tryAgain:"לא נורא, נסו שוב — לא איבדתם יהלומים 💛",stepDone:"מעולה! לשלב הבא ⭐",timeUp:"הזמן נגמר, מתחילים את השלב מחדש בלי לאבד יהלומים 💛",follow:"עקבו אחרי הניצוצות ✨",answer:"בחרו תשובה 👇",sequence:"הסדר לזכור",helpGo:"💛 קדימה!",helpFollow:"✨ לניצוצות",helpChoose:"👇 בחרו",helpOrder:"📚 הסדר",helpCollect:"✨ אוספים!",helpRoute:"✨ לנקודה",reward:"פרס",total:"סך הכול",collecting:"אוספים עכשיו ✨",checkpoint:"הגעתם לנקודה ✨",lookBoth:"👀 מסתכלים לשני הצדדים…",onRoad:"🚶 על מעבר החציה — לאט ובטוח",safeSide:"✅ הגענו לצד הבטוח!",tapGo:"✨ הולכים לשם…",tapBlocked:"לא מצאתי דרך לשם — נסו מקום פתוח 💛",camReset:"🎥 מצלמה",reset:"🔄 התחילו מחדש",resetConfirm:"לחצו שוב על 🔄 לאישור איפוס ההתקדמות",resetDone:"התחלנו מחדש! המשימה הראשונה: ללוות את סבתא 💛",replay:"🔄 שחקו שוב מההתחלה",memorize:"זכרו את הסדר… 👀",hiddenOrder:"הסדר מוסתר — לחצו מהזיכרון 🧠",showAgain:"👀 הצג שוב",loading:"💛 מכינים את הדמויות האמיתיות…",loadingSub:"רגע אחד — הילדים, אמא, אבא וסבתא מתלבשים",loadingEnter:"⏳ מכינים את העיר…",loadReady:"✅ הדמויות מוכנות!",loadReadySub:"כולם כאן — אפשר להיכנס לעיר",loadError:"לא הצלחנו לטעון את הדמויות 💛",loadErrorSub:"בדקו את החיבור לאינטרנט ונסו שוב",retry:"🔄 נסו שוב",deedTitle:"יופי! עשית מעשה טוב",deedStep:"יופי! מעשה טוב בדרך",rotateTitle:"סובבו את הטלפון לרוחב",rotateSub:"כדי לשחק בעיר החסד, המשחק עובד רק במסך רחב 💛",rotateTry:"📱 נסו לעבור לרוחב",agePick:"🎂 בחרו גיל — אפשר לעבור לגיל אחר",ageTitle:"🎂 לאיזה גיל עוברים?",ageSub:"בחרו גיל והמשימות והדמות יתאימו לגיל הזה 💛",ageConfirm:"לעבור לגיל {age}?\nהמשימות יתחילו מהמשימה של גיל {age}: {mission}\nהיהלומים נשמרים 💎 {diamonds}",ageYes:"✅ כן, עוברים",ageNo:"ביטול",ageClose:"סגירה ✖",ageNow:"עכשיו",ageDone:"🎂 עברנו לגיל {age}! המשימה: {mission} 💛",ageAlready:"כבר נמצאים במשימה של גיל {age} 💛",ageBtn:"🎂 גיל {age} ▾"},
-en:{title:"City of Kindness",sub:"International 3D graphics · An open world of good deeds",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera · 🎥 resets camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛",step:"Step",ageMission:"Mission for age",collected:"Collected",tryAgain:"No worries, try again — no diamonds lost 💛",stepDone:"Great! Next step ⭐",timeUp:"Time is up — restart this step with no diamonds lost 💛",follow:"Follow the sparkles ✨",answer:"Choose an answer 👇",sequence:"Order to remember",helpGo:"💛 Go!",helpFollow:"✨ Sparkles",helpChoose:"👇 Choose",helpOrder:"📚 Order",helpCollect:"✨ Collect!",helpRoute:"✨ Checkpoint",reward:"Reward",total:"total",collecting:"Collecting now ✨",checkpoint:"At the checkpoint ✨",lookBoth:"👀 Look both ways…",onRoad:"🚶 On the crossing — slow and safe",safeSide:"✅ We reached the safe side!",tapGo:"✨ Walking there…",tapBlocked:"No path there — try an open spot 💛",camReset:"🎥 Camera",reset:"🔄 Start over",resetConfirm:"Tap 🔄 again to confirm resetting progress",resetDone:"Starting over! First mission: help Grandma 💛",replay:"🔄 Play again from the start",memorize:"Memorize the order… 👀",hiddenOrder:"Order hidden — tap from memory 🧠",showAgain:"👀 Show again",loading:"💛 Preparing the real characters…",loadingSub:"One moment — the kids, Mom, Dad and Grandma are getting ready",loadingEnter:"⏳ Preparing the city…",loadReady:"✅ Characters ready!",loadReadySub:"Everyone is here — you can enter the city",loadError:"We could not load the characters 💛",loadErrorSub:"Check your internet connection and try again",retry:"🔄 Try again",deedTitle:"Great! You did a good deed",deedStep:"Great! A good deed on the way",rotateTitle:"Turn your phone sideways",rotateSub:"City of Kindness plays in landscape only 💛",rotateTry:"📱 Try landscape",agePick:"🎂 Choose an age — you can switch ages",ageTitle:"🎂 Which age shall we play?",ageSub:"Pick an age and the missions and character will match it 💛",ageConfirm:"Switch to age {age}?\nMissions will start from the age {age} mission: {mission}\nYour diamonds stay 💎 {diamonds}",ageYes:"✅ Yes, switch",ageNo:"Cancel",ageClose:"Close ✖",ageNow:"now",ageDone:"🎂 Now age {age}! Mission: {mission} 💛",ageAlready:"You are already on the age {age} mission 💛",ageBtn:"🎂 Age {age} ▾"}};
+S.diamonds=S.preserveDiamonds?Math.max(0,S.diamonds|0):MISSIONS.slice(0,S.mission).reduce((sum,m)=>sum+missionReward(m),0); // gem total reconciled with completed missions (kept as-is after an age switch)
+const T={he:{title:"עיר החסד",sub:"עולם פתוח של מעשים טובים 💛",choose:"בחרו דמות",enter:"נכנסים לעיר! ▶",hint:"WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה · 🎥 לאיפוס מצלמה",help:"💛 עזרה",quest:"משימת חסד",done:"כל הכבוד! קיבלתם",far:"התקרבו לדמות עם ה־!",all:"סיימתם את כל המשימות! אלופי החסד 🏆",edge:"זה קצה העיר 🌈",greet:"שלום סבתא! בואי, אלווה אותך 💛",crossing:"חוצים יחד בבטחה…",thanks:"תודה רבה, ילד/ה טוב/ה! 💛",ready:"אפשר לעזור עכשיו 💛",step:"שלב",ageMission:"משימה לגיל",collected:"נאספו",tryAgain:"לא נורא, נסו שוב — לא איבדתם יהלומים 💛",stepDone:"מעולה! לשלב הבא ⭐",timeUp:"הזמן נגמר, מתחילים את השלב מחדש בלי לאבד יהלומים 💛",follow:"עקבו אחרי הניצוצות ✨",answer:"בחרו תשובה 👇",sequence:"הסדר לזכור",helpGo:"💛 קדימה!",helpFollow:"✨ לניצוצות",helpChoose:"👇 בחרו",helpOrder:"📚 הסדר",helpCollect:"✨ אוספים!",helpRoute:"✨ לנקודה",reward:"פרס",total:"סך הכול",collecting:"אוספים עכשיו ✨",checkpoint:"הגעתם לנקודה ✨",lookBoth:"👀 מסתכלים לשני הצדדים…",onRoad:"🚶 על מעבר החציה — לאט ובטוח",safeSide:"✅ הגענו לצד הבטוח!",tapGo:"✨ הולכים לשם…",tapBlocked:"לא מצאתי דרך לשם — נסו מקום פתוח 💛",camReset:"🎥 מצלמה",reset:"🔄 התחילו מחדש",resetConfirm:"לחצו שוב על 🔄 לאישור איפוס ההתקדמות",resetDone:"התחלנו מחדש! המשימה הראשונה: ללוות את סבתא 💛",replay:"🔄 שחקו שוב מההתחלה",memorize:"זכרו את הסדר… 👀",hiddenOrder:"הסדר מוסתר — לחצו מהזיכרון 🧠",showAgain:"👀 הצג שוב",loading:"💛 מכינים את הדמויות האמיתיות…",loadingSub:"רגע אחד — הילדים, אמא, אבא וסבתא מתלבשים",loadingEnter:"⏳ מכינים את העיר…",loadReady:"✅ הדמויות מוכנות!",loadReadySub:"כולם כאן — אפשר להיכנס לעיר",loadError:"לא הצלחנו לטעון את הדמויות 💛",loadErrorSub:"בדקו את החיבור לאינטרנט ונסו שוב",retry:"🔄 נסו שוב",deedTitle:"יופי! עשית מעשה טוב",deedStep:"יופי! מעשה טוב בדרך",rotateTitle:"סובבו את הטלפון לרוחב",rotateSub:"כדי לשחק בעיר החסד, המשחק עובד רק במסך רחב 💛",rotateTry:"📱 נסו לעבור לרוחב",agePick:"🎂 בחרו גיל — אפשר לעבור לגיל אחר",ageTitle:"🎂 לאיזה גיל עוברים?",ageSub:"בחרו גיל והמשימות והדמות יתאימו לגיל הזה 💛",ageConfirm:"לעבור לגיל {age}?\nהמשימות יתחילו מהמשימה של גיל {age}: {mission}\nהיהלומים נשמרים 💎 {diamonds}",ageYes:"✅ כן, עוברים",ageNo:"ביטול",ageClose:"סגירה ✖",ageNow:"עכשיו",ageDone:"🎂 עברנו לגיל {age}! המשימה: {mission} 💛",ageAlready:"כבר נמצאים במשימה של גיל {age} 💛",ageBtn:"🎂 גיל {age} ▾",diffHint:"💡 רמז: חשבו מה הכי עוזר לכולם"},
+en:{title:"City of Kindness",sub:"An open world of good deeds 💛",choose:"Choose your character",enter:"Enter the City! ▶",hint:"WASD / arrows / joystick / tap a place · drag to rotate camera · 🎥 resets camera",help:"💛 Help",quest:"Kindness Mission",done:"Great job! You earned",far:"Go to the character with the !",all:"All missions complete! Kindness Champions 🏆",edge:"This is the edge of the city 🌈",greet:"Hello Grandma! I will walk with you 💛",crossing:"Crossing together safely…",thanks:"Thank you so much, kind child! 💛",ready:"You can help now 💛",step:"Step",ageMission:"Mission for age",collected:"Collected",tryAgain:"No worries, try again — no diamonds lost 💛",stepDone:"Great! Next step ⭐",timeUp:"Time is up — restart this step with no diamonds lost 💛",follow:"Follow the sparkles ✨",answer:"Choose an answer 👇",sequence:"Order to remember",helpGo:"💛 Go!",helpFollow:"✨ Sparkles",helpChoose:"👇 Choose",helpOrder:"📚 Order",helpCollect:"✨ Collect!",helpRoute:"✨ Checkpoint",reward:"Reward",total:"total",collecting:"Collecting now ✨",checkpoint:"At the checkpoint ✨",lookBoth:"👀 Look both ways…",onRoad:"🚶 On the crossing — slow and safe",safeSide:"✅ We reached the safe side!",tapGo:"✨ Walking there…",tapBlocked:"No path there — try an open spot 💛",camReset:"🎥 Camera",reset:"🔄 Start over",resetConfirm:"Tap 🔄 again to confirm resetting progress",resetDone:"Starting over! First mission: help Grandma 💛",replay:"🔄 Play again from the start",memorize:"Memorize the order… 👀",hiddenOrder:"Order hidden — tap from memory 🧠",showAgain:"👀 Show again",loading:"💛 Preparing the real characters…",loadingSub:"One moment — the kids, Mom, Dad and Grandma are getting ready",loadingEnter:"⏳ Preparing the city…",loadReady:"✅ Characters ready!",loadReadySub:"Everyone is here — you can enter the city",loadError:"We could not load the characters 💛",loadErrorSub:"Check your internet connection and try again",retry:"🔄 Try again",deedTitle:"Great! You did a good deed",deedStep:"Great! A good deed on the way",rotateTitle:"Turn your phone sideways",rotateSub:"City of Kindness plays in landscape only 💛",rotateTry:"📱 Try landscape",agePick:"🎂 Choose an age — you can switch ages",ageTitle:"🎂 Which age shall we play?",ageSub:"Pick an age and the missions and character will match it 💛",ageConfirm:"Switch to age {age}?\nMissions will start from the age {age} mission: {mission}\nYour diamonds stay 💎 {diamonds}",ageYes:"✅ Yes, switch",ageNo:"Cancel",ageClose:"Close ✖",ageNow:"now",ageDone:"🎂 Now age {age}! Mission: {mission} 💛",ageAlready:"You are already on the age {age} mission 💛",ageBtn:"🎂 Age {age} ▾",diffHint:"💡 Hint: think what helps everyone most"}};
 function save(){localStorage.setItem('city-kindness-v4',JSON.stringify(S))}
 // v6.7 landscape-required gate: entering play on a phone/tablet requests
 // fullscreen + screen.orientation.lock('landscape') where supported
 // (Android / installed PWA; manifest also declares orientation:landscape).
 // iOS Safari cannot lock orientation, so portrait shows a big rotate
 // overlay instead, pauses play, and auto-resumes in landscape.
-let landscapeBlocked=false,pendingEnter=false,gameEntered=false;
+let landscapeBlocked=false,pendingEnter=false,gameEntered=false,landscapeGateArmed=false;
 function isPortraitViewport(){return innerHeight>innerWidth}
 function landscapeRequiredDevice(){try{
  return matchMedia('(pointer:coarse)').matches||
   (navigator.maxTouchPoints>0&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<=1024)}
  catch(_){return navigator.maxTouchPoints>0}}
 function updateRotateOverlayText(){const el=$('rotateOverlay');if(!el)return;
+ if(el.dataset.lang===lang)return;el.dataset.lang=lang;
  const other=lang==='he'?'en':'he';
  el.dir=lang==='he'?'rtl':'ltr';
  $('rotateTitle').textContent=T[lang].rotateTitle;
@@ -297,9 +320,11 @@ function updateRotateOverlayText(){const el=$('rotateOverlay');if(!el)return;
  alt.textContent=T[other].rotateTitle;
  $('rotateTry').textContent=T[lang].rotateTry}
 function setLandscapeBlocked(blocked){
+ const changed=blocked!==landscapeBlocked;
  landscapeBlocked=blocked;
  document.body.classList.toggle('landscape-blocked',blocked);
  const el=$('rotateOverlay');if(el)el.classList.toggle('show',blocked);
+ if(!changed)return; // transitions only: never clear held keys repeatedly
  if(blocked){try{clearMovement()}catch(_){}
   try{Object.keys(keys).forEach(k=>keys[k]=0)}catch(_){}
   try{if(audioCtx&&audioCtx.state==='running')audioCtx.suspend().catch(()=>{})}catch(_){}}
@@ -308,12 +333,12 @@ function setLandscapeBlocked(blocked){
    audioCtx.resume().catch(()=>{})}catch(_){}}}
 function updateLandscapeGate(){updateRotateOverlayText();
  const inPlay=gameEntered&&!document.body.classList.contains('start-open');
- const blocked=landscapeRequiredDevice()&&isPortraitViewport()&&(pendingEnter||inPlay);
+ const blocked=(landscapeGateArmed||landscapeRequiredDevice())&&isPortraitViewport()&&(pendingEnter||inPlay);
  setLandscapeBlocked(blocked);
  if(!blocked&&pendingEnter&&modelsReady){pendingEnter=false;completeEnter()}
  return blocked}
 async function requestLandscapeMode(){
- if(!landscapeRequiredDevice())return !isPortraitViewport();
+ if(!landscapeGateArmed&&!landscapeRequiredDevice())return !isPortraitViewport();
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  try{const el=document.documentElement;
   if(!document.fullscreenElement&&!document.webkitFullscreenElement){
@@ -334,6 +359,9 @@ async function requestLandscapeMode(){
 addEventListener('orientationchange',()=>setTimeout(updateLandscapeGate,60));
 addEventListener('fullscreenchange',()=>setTimeout(updateLandscapeGate,60));
 if(window.visualViewport)visualViewport.addEventListener('resize',updateLandscapeGate);
+// Rotation does not always deliver resize/orientationchange in fullscreen
+// on every Android browser: poll the gate while it is armed.
+setInterval(()=>{if(landscapeGateArmed||pendingEnter)updateLandscapeGate()},500);
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
@@ -761,11 +789,19 @@ function buildRealistic(g,cfg,height,template,clips){
     bb.min.y-g.position.y,(bb.min.z+bb.max.z)/2-g.position.z);
   const cs=Math.cos(-g.rotation.y),sn=Math.sin(-g.rotation.y);
   const cx=cs*rel.x+sn*rel.z,cz=-sn*rel.x+cs*rel.z;
-  model.scale.set(k*(cfg.width||1),k,k);
-  model.position.set(-cx*k*(cfg.width||1),-rel.y*k,-cz*k);
+  // v7.0 fuller, rounder bodies (חיים: לא רזות שדופות): width/depth
+  // scale 1.12-1.18 varying per character, height unchanged, feet
+  // still exactly grounded; cheeks/clothing gain volume, no caricature.
+  const nameSeed=[...(cfg.name||cfg.model||'')].reduce((a,c)=>a+c.charCodeAt(0),0);
+  const fullX=cfg.full||(1.12+(nameSeed%4)*.02); // 1.12..1.18
+  const fullZ=1+(fullX-1)*.82; // depth slightly less than width
+  const widthX=(cfg.width||1)*fullX;
+  model.scale.set(k*widthX,k,k*fullZ);
+  model.position.set(-cx*k*widthX,-rel.y*k,-cz*k*fullZ);
+  u.fullX=fullX;u.fullZ=fullZ;
   u.modelScale=k;u.nativeHeight=nativeH;
   u.measuredHeight=nativeH*k;u.feetY=0;
-  model.userData.propScale=k;
+  model.userData.propScale=k*1.07; // accessories fit fuller body
   u.bones=addCharProps(model,cfg);
   u.materials=[];model.traverse(o=>{if(o.isMesh&&o.material&&
     !u.materials.includes(o.material))u.materials.push(o.material)});
@@ -889,8 +925,8 @@ let seqShowUntil=0,seqOrder=null,seqStepKey='';
 function armSequence(showMs=6000){const st=currentStep();if(!st||st.type!=='sequence')return;
 seqOrder=st.sequence.map((_,i)=>i);
 for(let i=seqOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[seqOrder[i],seqOrder[j]]=[seqOrder[j],seqOrder[i]]}
-seqShowUntil=Date.now()+showMs;seqStepKey=S.mission+':'+S.step}
-window.__showSequence=()=>{seqShowUntil=Date.now()+3000;questSig='';updateQuest()};
+seqShowUntil=Date.now()+showMs*currentDifficulty().mem;seqStepKey=S.mission+':'+S.step}
+window.__showSequence=()=>{seqShowUntil=Date.now()+Math.max(1500,3000*currentDifficulty().mem);questSig='';updateQuest()};
 // Sparkle guidance trail: a dotted line of light from the player toward
 // the current mission target, so the next step is always findable.
 const guideSparkles=[];for(let i=0;i<16;i++){const s=sph(.13,i%2?0xffd54f:0x69f0ae,0,-5,0);
@@ -1070,9 +1106,11 @@ function showMotto(){const b=$('mottoBanner');if(!b)return;
  mottoTimer=setTimeout(()=>b.classList.remove('show'),3400);
  mottoNextAt=Date.now()+75000} // about every 75s of play — a motto, not a nag
 function mottoAfterMission(){setTimeout(showMotto,3900)} // right after the deed banner fades
+let mottoFadeTimer=null;
 function updateEntranceMotto(fade){const el=$('title');if(!el)return;
  const apply=()=>{el.textContent=mottoText(mottoIdx);el.classList.remove('mottoFade')};
- if(fade){el.classList.add('mottoFade');setTimeout(apply,460)}else apply()}
+ clearTimeout(mottoFadeTimer); // a pending fade must never overwrite a fresh title
+ if(fade){el.classList.add('mottoFade');mottoFadeTimer=setTimeout(apply,460)}else apply()}
 function startEntranceMotto(){clearInterval(mottoEntranceTimer);
  updateEntranceMotto(false);
  mottoEntranceTimer=setInterval(()=>{if(!document.body.classList.contains('start-open'))return;
@@ -1090,7 +1128,7 @@ let pendingAge=null;
 function missionIndexForAge(age){const i=MISSIONS.findIndex(m=>m.age>=age);return i<0?MISSIONS.length-1:i}
 function ageBucket(age){let b=AGES[0];for(const a of AGES)if(age>=a)b=a;return b}
 function ageButtonsHTML(){const cur=ageBucket(S.age);
- return AGES.map(a=>`<button type="button" data-age="${a}" class="${a===cur?'current':''} ${a===pendingAge?'pending':''}" aria-pressed="${a===cur}"><bdi>${a}</bdi>${a===cur?`<small>${T[lang].ageNow}</small>`:''}</button>`).join('')}
+ return AGES.map(a=>`<button type="button" data-age="${a}" class="${a===cur?'current':''} ${a===pendingAge?'pending':''}" aria-pressed="${a===cur}" title="${difficultyLabel(a)}"><bdi>${a}</bdi><small>${'⭐'.repeat(difficultyForAge(a).stars)}</small>${a===cur?`<small>${T[lang].ageNow}</small>`:''}</button>`).join('')}
 function renderAgeSelectors(){const html=ageButtonsHTML();
  $('startAges').innerHTML=html;$('ageGrid').innerHTML=html;
  document.querySelectorAll('#startAges button,#ageGrid button').forEach(b=>
@@ -1106,7 +1144,7 @@ function selectAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
  $('agePanel').classList.add('show');
  $('ageConfirmText').innerText=T[lang].ageConfirm
   .replaceAll('{age}',age).replace('{mission}',lang==='he'?m.he:m.en)
-  .replace('{diamonds}',S.diamonds);
+  .replace('{diamonds}',S.diamonds)+'\n'+difficultyLabel(m.age);
  $('ageConfirm').classList.add('show');sfx('click')}
 function switchAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
  escort=null;completingMission=false;clearMovement();
@@ -1121,11 +1159,11 @@ function switchAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
  player.position.set(0,characterBaseY(0,13),13);player.rotation.y=Math.PI;
  playerBaseY=player.position.y;camYaw=0;camPitch=.40;camResetT=0;
  guideRouteKey='';resetStepProgress();questSig='';save();
- closeAgePanel();refresh();
+ closeAgePanel();refresh();startEntranceMotto(); // start title + age row update now, not on next motto tick
  toast(T[lang].ageDone.replace('{age}',m.age)
   .replace('{mission}',lang==='he'?m.he:m.en));sfx('success')}
 function refresh(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=mottoText(mottoIdx)+' 💛 v6.8';
+document.title=mottoText(mottoIdx)+' 💛 v7.0';
 updateEntranceMotto(false);$('brandLine').textContent='💛 '+t.title;$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
 $('logo').textContent='💛 '+t.title;if($('mottoBanner').classList.contains('show')){$('mottoBanner').dir=lang==='he'?'rtl':'ltr';$('mottoBanner').querySelector('.mottoText').textContent=mottoText(mottoIdx-1)}$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent=lang==='he'?'🌐 English':'🌐 עברית';
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent=T[lang].ageBtn.replace('{age}',S.age);$('agePickLabel').textContent=T[lang].agePick;$('ageTitle').textContent=T[lang].ageTitle;$('ageSub').textContent=T[lang].ageSub;$('ageYes').textContent=T[lang].ageYes;$('ageNo').textContent=T[lang].ageNo;$('ageClose').textContent=T[lang].ageClose;renderAgeSelectors();
@@ -1166,7 +1204,7 @@ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthT
 s.scale.set(3.4,1.06,1);s.renderOrder=24;return s}
 function buildStepMarkers(){while(stepMarkers.children.length)stepMarkers.remove(stepMarkers.children[0]);
 const st=currentStep();if(!st||!st.points)return;
-st.points.forEach((pt,i)=>{const done=st.type==='collect'?S.gotList.includes(i):i<S.gotList.length;
+st.points.forEach((pt,i)=>{if(st.type==='collect'&&i>=collectNeed(st))return;const done=st.type==='collect'?S.gotList.includes(i):i<S.gotList.length;
 if(done)return;const next=i===nextPointIndex(st);
 const meta=collectItemMeta(st,i);
 const g=new THREE.Group();g.position.set(pt[0],0,pt[1]);
@@ -1183,7 +1221,7 @@ halo.rotation.x=Math.PI/2;halo.position.y=.18;g.add(halo);
 const lab=collectLabelSprite(meta.icon+' '+meta.label);
 lab.position.y=next?3.55:3.15;if(!next)lab.scale.multiplyScalar(.82);g.add(lab);
 g.userData.phase=i*1.3;g.userData.next=next;stepMarkers.add(g)})}
-function resetStepProgress(){S.gotList=[];S.seq=0;armSequence();const st=currentStep();stepTimeLeft=st&&st.time?st.time:null;buildStepMarkers();save()}
+function resetStepProgress(){S.gotList=[];S.seq=0;armSequence();const st=currentStep();stepTimeLeft=stepTime(st);buildStepMarkers();save()}
 function advanceStep(){const m=MISSIONS[S.mission];if(!m)return;
 if(S.step>=m.steps.length-1){completeMission(m);return}
 const doneStep=currentStep();
@@ -1198,49 +1236,49 @@ if(st.type==='choice'||st.type==='resource'){
 if(i===st.answer)advanceStep();else{sfx('gentle');toast(T[lang].tryAgain)}}}
 function updateMissionPlay(dt,t){const st=currentStep();if(!st||escort||document.body.classList.contains('start-open'))return;
 stepMarkers.children.forEach(g=>{g.position.y=Math.sin(t*3+g.userData.phase)*.18;g.rotation.y+=dt*1.6});
-if(st.time){if(stepTimeLeft===null)stepTimeLeft=st.time;stepTimeLeft-=dt;
+if(st.time){if(stepTimeLeft===null)stepTimeLeft=stepTime(st);stepTimeLeft-=dt;
 if(stepTimeLeft<=0){resetStepProgress();toast(T[lang].timeUp);questSig='';updateQuest();return}}
 if(st.points&&st.points.length){const i=nextPointIndex(st);if(i<0)return;
 const pt=st.points[i],d=Math.hypot(player.position.x-pt[0],player.position.z-pt[1]);
-const radius=st.type==='collect'?2.4:3;
+const radius=pointRadius(st);
 if(d<=radius){if(st.type==='collect'){if(!S.gotList.includes(i))S.gotList.push(i)}
 else if(S.gotList.length===i)S.gotList.push(i);
 sfx('collect');save();buildStepMarkers();if(window.__cheer)__cheer();
-toast('✨ '+S.gotList.length+'/'+st.points.length);questSig='';
-if(S.gotList.length>=st.points.length)advanceStep();else updateQuest()}}}
+toast('✨ '+S.gotList.length+'/'+collectNeed(st));questSig='';
+if(S.gotList.length>=collectNeed(st))advanceStep();else updateQuest()}}}
 function updateQuest(){const t=T[lang],m=MISSIONS[S.mission];
 if(!m){$('quest').innerHTML=`<b>🏆 ${t.all}</b><br><button onclick="window.__resetProgress()">${t.replay}</button>`;marker.visible=ring.visible=false;stepMarkers.visible=false;$('act').style.display='none';return}
 const st=currentStep(),d=missionDistance(m),q=missionTarget(m);
 const escortStage=typeof escort!=='undefined'&&escort?(escort.phase==='greet'?t.greet:escort.phase==='walk'?t.crossing:t.thanks):'';
-const near=d<=HELP_RANGE;
+const near=d<=helpRange();
 let extra='';
 if(st.points){const ni=nextPointIndex(st),meta=ni>=0?collectItemMeta(st,ni):null;
-extra+=`<br>✨ ${t.collected}: <b><bdi>${S.gotList.length}/${st.points.length}</bdi></b>`+
+extra+=`<br>✨ ${t.collected}: <b><bdi>${S.gotList.length}/${collectNeed(st)}</bdi></b>`+
 (meta?`<br><span class="collectWhat">${meta.icon} ${lang==='he'?'לאסוף':'Collect'}: ${meta.label}</span>`:'')}
-if(st.time)extra+=`<br><span class="timer">⏱️ ${Math.max(0,Math.ceil(stepTimeLeft===null?st.time:stepTimeLeft))}s</span>`;
+if(st.time)extra+=`<br><span class="timer">⏱️ ${Math.max(0,Math.ceil(stepTimeLeft===null?stepTime(st):stepTimeLeft))}s</span>`;
 const seqVisible=st.type==='sequence'&&Date.now()<seqShowUntil;
 if(st.type==='sequence')extra+=seqVisible?`<br>${t.memorize}<br><span dir="ltr">${st.sequence.join(' ')}</span><br>⭐ <bdi>${S.seq}/${st.sequence.length}</bdi>`
 :`<br>${t.hiddenOrder}<br>⭐ <bdi>${S.seq}/${st.sequence.length}</bdi> <button onclick="window.__showSequence()">${t.showAgain}</button>`;
 const canChoose=near&&(st.type==='choice'||st.type==='resource'||st.type==='sequence');
 if(canChoose){if(st.type==='sequence'&&(!seqOrder||seqStepKey!==S.mission+':'+S.step))armSequence();
 const opts=st.type==='sequence'?(seqOrder||st.sequence.map((_,i)=>i)).map(i=>({he:st.sequence[i],en:st.sequence[i],i})):st.choices.map((c,i)=>({...c,i}));
-extra+=`<br>${t.answer}<div class="choices">`+opts.map(c=>`<button onclick="window.__missionChoice(${c.i})">${lang==='he'?c.he:c.en}</button>`).join('')+'</div>'}
-else if(st.type==='collect')extra+=`<br>${d<=2.4?t.collecting:t.follow}`;
-else if(st.type==='route'||st.type==='timed')extra+=`<br>${d<=3?t.checkpoint:t.follow}`;
+extra+=(currentDifficulty().hint?`<br>${t.diffHint}`:'')+`<br>${t.answer}<div class="choices">`+opts.map(c=>`<button onclick="window.__missionChoice(${c.i})">${lang==='he'?c.he:c.en}</button>`).join('')+'</div>'}
+else if(st.type==='collect')extra+=`<br>${d<=pointRadius(st)?t.collecting:t.follow}`;
+else if(st.type==='route'||st.type==='timed')extra+=`<br>${d<=pointRadius(st)?t.checkpoint:t.follow}`;
 else if(near&&!escortStage)extra+=`<br>${t.ready}`;
 else if(!escortStage)extra+=`<br>${t.follow} · ${t.far}`;
 const dots=m.steps.map((_,i)=>i<S.step?'●':i===S.step?'◉':'○').join(' ');
 const sig=[lang,S.mission,S.step,S.gotList.join(','),S.seq,seqVisible,canChoose,Math.ceil(stepTimeLeft||0),escortStage,near,d.toFixed(1),S.diamonds,m.d].join('|');
 if(sig!==questSig){questSig=sig;
 $('quest').classList.toggle('expanded',!!canChoose||st.type==='sequence');
-$('quest').innerHTML=`<div class="qhead"><b>💛 ${lang==='he'?m.he:m.en}</b><button class="qtoggle" aria-label="toggle">${$('quest').classList.contains('collapsed')?'▾':'▴'}</button></div><div class="qbody"><span class="steps">${dots}</span> ${t.step} <bdi>${S.step+1}/${m.steps.length}</bdi> · 🎂 <bdi>${m.age}</bdi><br>${lang==='he'?st.he:st.en}<br><span class="dist" dir="ltr">${formatDistance(d)}</span> · 🎁 ${t.reward} <bdi>+${m.d}💎</bdi>${escortStage?'<br>'+escortStage:''}${extra}</div>`}
+$('quest').innerHTML=`<div class="qhead"><b>💛 ${lang==='he'?m.he:m.en}</b><button class="qtoggle" aria-label="toggle">${$('quest').classList.contains('collapsed')?'▾':'▴'}</button></div><div class="qbody"><span class="steps">${dots}</span> ${t.step} <bdi>${S.step+1}/${m.steps.length}</bdi> · 🎂 <bdi>${m.age}</bdi> · ${difficultyLabel(m.age)}<br>${st.type==='collect'?(lang==='he'?st.he:st.en).replace(/\d+/,collectNeed(st)):(lang==='he'?st.he:st.en)}<br><span class="dist" dir="ltr">${formatDistance(d)}</span> · 🎁 ${t.reward} <bdi>+${missionReward(m)}💎</bdi>${escortStage?'<br>'+escortStage:''}${extra}</div>`}
 const act=$('act');
 const personStep=['goto','escort','choice','resource','sequence'].includes(st.type);
 act.textContent=escort?t.crossing:canChoose?(st.type==='sequence'?t.helpOrder:t.helpChoose):
 personStep?(near?t.help:t.helpGo):
-st.type==='collect'?(d<=2.4?t.helpCollect:t.helpFollow):
-(d<=3?t.helpRoute:t.helpFollow);
-act.classList.toggle('ready',!escort&&((near&&(st.type==='goto'||st.type==='escort'))||(st.points&&d<=(st.type==='collect'?2.4:3))));
+st.type==='collect'?(d<=pointRadius(st)?t.helpCollect:t.helpFollow):
+(d<=pointRadius(st)?t.helpRoute:t.helpFollow);
+act.classList.toggle('ready',!escort&&((near&&(st.type==='goto'||st.type==='escort'))||(st.points&&d<=pointRadius(st))));
 act.disabled=!!escort;act.style.opacity=escort?.45:1;act.style.display='';
 stepMarkers.visible=true;
 marker.visible=personStep;ring.visible=true;
@@ -1252,7 +1290,11 @@ if(st){st.style.transition='transform .14s ease-out';st.style.transform='transla
 function clearMovement(){target=null;pathQueue=[];tapMarker.visible=false;vel.set(0,0,0);resetJoystick()}
 function toggleLang(){clearMovement();lang=lang==='he'?'en':'he';localStorage.setItem('city-kindness-lang',lang);refresh()}
 $('langBtn').onclick=toggleLang;$('startLang').onclick=toggleLang;
-$('charBtn').onclick=()=>{pendingEnter=false;clearMovement();$('start').style.display='flex';document.body.classList.add('start-open');updateLoadingUI();updateLandscapeGate()};
+function openStart(){pendingEnter=false;clearMovement();
+ $('start').style.display='flex';document.body.classList.add('start-open');
+ refresh();startEntranceMotto(); // title, age row and difficulty current immediately
+ updateLoadingUI();updateLandscapeGate()}
+$('charBtn').onclick=openStart;
 $('loadRetry').onclick=()=>location.reload();
 function completeEnter(){if(!modelsReady)return false;
  if(gameEntered&&!document.body.classList.contains('start-open'))return true;
@@ -1262,7 +1304,7 @@ function completeEnter(){if(!modelsReady)return false;
  mottoIdx=(mottoIdx+1)%MOTTOES.length;mottoNextAt=Date.now()+25000;
  updateLandscapeGate();return true}
 async function enterGame(){if(!modelsReady)return;
- if(landscapeRequiredDevice()){pendingEnter=true;
+ if(landscapeRequiredDevice()){landscapeGateArmed=true;pendingEnter=true;
   if(isPortraitViewport())updateLandscapeGate();
   await requestLandscapeMode();
   if(isPortraitViewport()){pendingEnter=true;updateLandscapeGate();return}}
@@ -1284,9 +1326,9 @@ rebuildPlayer();
 player.position.set(0,characterBaseY(0,13),13);player.rotation.y=Math.PI;
 playerBaseY=player.position.y;camYaw=0;camPitch=.40;camResetT=0;
 guideRouteKey='';buildStepMarkers();questSig='';
-if(modelsReady&&!(landscapeRequiredDevice()&&isPortraitViewport()))completeEnter();
+if(modelsReady&&!((landscapeGateArmed||landscapeRequiredDevice())&&isPortraitViewport()))completeEnter();
 else{if(modelsReady)pendingEnter=true;
-$('start').style.display='flex';document.body.classList.add('start-open');updateLoadingUI()}
+openStart()}
 refresh();toast(T[lang].resetDone)}
 window.__resetProgress=resetProgress;
 $('resetBtn').onclick=resetProgress;$('resetStart').onclick=resetProgress;
@@ -1298,13 +1340,13 @@ document.querySelectorAll('.hud,#start,#agePanel').forEach(el=>{['pointerdown','
 el.addEventListener(ev,e=>e.stopPropagation()))});
 let escort=null,completingMission=false;
 function completeMission(m){if(completingMission)return;completingMission=true;const deedIdx=S.mission;const n=npcs[S.mission],q=n?{x:n.g.position.x,z:n.g.position.z}:m;
-S.diamonds+=m.d;S.mission++;S.step=0;S.gotList=[];S.seq=0;stepTimeLeft=null;
+const reward=missionReward(m);S.diamonds+=reward;S.mission++;S.step=0;S.gotList=[];S.seq=0;stepTimeLeft=null;
 if(MISSIONS[S.mission])S.age=MISSIONS[S.mission].age;
 rebuildPlayer();save();buildStepMarkers();questSig=''; // grows taller with age; teen model from 15
 $('diam').textContent='💎 '+S.diamonds;
 sfx('success');if(window.__cheer)__cheer();
-showDeed(DEEDS[deedIdx]?(lang==='he'?DEEDS[deedIdx].he:DEEDS[deedIdx].en):(lang==='he'?m.he:m.en),m.d,S.diamonds,false);mottoAfterMission();
-toast(lang==='he'?`💎 ${T.he.done} +${m.d} יהלומים · ${T.he.total}: ${S.diamonds}`:`💎 ${T.en.done} +${m.d} · ${T.en.total} ${S.diamonds}`);refresh();completingMission=false;
+showDeed(DEEDS[deedIdx]?(lang==='he'?DEEDS[deedIdx].he:DEEDS[deedIdx].en):(lang==='he'?m.he:m.en),reward,S.diamonds,false);mottoAfterMission();
+toast(lang==='he'?`💎 ${T.he.done} +${reward} יהלומים · ${T.he.total}: ${S.diamonds}`:`💎 ${T.en.done} +${reward} · ${T.en.total} ${S.diamonds}`);refresh();completingMission=false;
 for(let i=0;i<24;i++){const h=sph(.16,[0xff4081,0xffd54f,0x69f0ae][i%3],q.x+(Math.random()-.5)*3,2+Math.random()*2,q.z+(Math.random()-.5)*3);
 h.material=new THREE.MeshBasicMaterial({color:h.material.color});setTimeout(()=>scene.remove(h),1400)}}
 function startEscort(m){clearMovement();
@@ -1317,16 +1359,16 @@ if(now-lastHelpAt<450)return false; // pointerdown+click / double-tap = one help
 const m=MISSIONS[S.mission],st=currentStep();if(!m||!st||escort)return false;
 const q=missionTarget(m),d=missionDistance(m);
 const personStep=['goto','escort','choice','resource','sequence'].includes(st.type);
-if(personStep&&d<=HELP_RANGE){lastHelpAt=now;
+if(personStep&&d<=helpRange()){lastHelpAt=now;
 if(st.type==='escort'){startEscort(m);return 'clear'}
 if(st.type==='goto'){advanceStep();return 'clear'}
 toast(T[lang].answer);questSig='';updateQuest();return 'clear'}
-if(st.points&&d<=(st.type==='collect'?2.4:3)){lastHelpAt=now;
+if(st.points&&d<=pointRadius(st)){lastHelpAt=now;
 toast(st.type==='collect'?T[lang].collecting:T[lang].checkpoint);return 'clear'}
 // Far away: the button, quest text and sparkles all say the same thing —
 // follow the sparkles — and pressing it walks that exact route.
 lastHelpAt=now;
-if(setTapTarget(q.x,q.z,personStep?HELP_RANGE:st.type==='collect'?2.4:3)){
+if(setTapTarget(q.x,q.z,personStep?helpRange():pointRadius(st))){
 toast(T[lang].follow);return 'walk'}
 return false}
 function escortProgress(){if(!escort)return 0;const n=npcs[0];let total=0,done=0;
@@ -1484,7 +1526,7 @@ if(p){let tx=THREE.MathUtils.clamp(p.x,-PLAYER_BOUND,PLAYER_BOUND),tz=THREE.Math
 const m=MISSIONS[S.mission];
 let reach=0;
 if(m){const q=missionTarget(m);if(Math.hypot(tx-q.x,tz-q.z)<4.5){tx=q.x;tz=q.z;
-const st=currentStep();reach=st&&st.points?(st.type==='collect'?2.4:3):HELP_RANGE}}
+const st=currentStep();reach=st&&st.points?pointRadius(st):helpRange()}}
 setTapTarget(tx,tz,reach)}}drag=null});
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;
 camera.fov=innerWidth<innerHeight?70:58;camera.updateProjectionMatrix();
@@ -1736,7 +1778,7 @@ const dx=lookX-player.position.x,dz=lookZ-player.position.z,ld=Math.hypot(dx,dz)
 const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),rx=Math.cos(camYaw),rz=-Math.sin(camYaw);
 const ang=d<2.5?0:Math.atan2((dx*rx+dz*rz)/ld,(dx*fx+dz*fz)/ld)*180/Math.PI;
 $('arrowGlyph').style.transform='rotate('+ang.toFixed(1)+'deg)';
-ar.style.opacity=d<=HELP_RANGE?.35:1;
+ar.style.opacity=d<=helpRange()?.35:1;
 // Edge marker: a far or off-screen mission stays findable at the screen edge.
 const mp=new THREE.Vector3(q.x,5.4,q.z);
 const behind=mp.clone().sub(camera.position).dot(_camDir)<=0;
@@ -1760,12 +1802,12 @@ sky.position.set(camera.position.x,0,camera.position.z);
 {const m=MISSIONS[S.mission],show=m&&!escort&&!document.body.classList.contains('start-open');
 const q=show?missionTarget(m):null,st=show?currentStep():null;
 const dist=q?Math.hypot(q.x-player.position.x,q.z-player.position.z):0;
-const hideDist=st&&st.points?(st.type==='collect'?2.4:3):HELP_RANGE;
+const hideDist=st&&st.points?pointRadius(st):helpRange();
 const route=q&&dist>=hideDist?routeToTarget(q):[];
 const segLens=[];let total=0;
 for(let i=1;i<route.length;i++){const len=Math.hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1]);
 segLens.push(len);total+=len}
-guideSparkles.forEach((s,i)=>{if(!q||dist<hideDist||total<.5){s.visible=false;return}
+guideSparkles.forEach((s,i)=>{if(!q||dist<hideDist||total<.5||i>=currentDifficulty().guide){s.visible=false;return}
 s.visible=true;
 const frac=((i+1)/(guideSparkles.length+1)+(t*.14)%(1/(guideSparkles.length+1)));
 let want=Math.min(total,22)*frac,px=q.x,pz=q.z;
@@ -1781,7 +1823,7 @@ zebraStripes.forEach((s,i)=>{s.material.color.setHex(escort&&escort.phase==='wal
 player.visible=true;if(player.userData.model)player.userData.model.visible=true;
 npcs.forEach(n=>{n.g.visible=true;if(n.g.userData.model)n.g.userData.model.visible=true});
 if(!document.body.classList.contains('start-open'))renderer.render(scene,camera)}
-window.__cityDebug={version:'6.8',updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
+window.__cityDebug={version:'7.0',DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
 player:()=>player,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2))};
 // Final collect: groups registered before all meshes were added
 // (bench, fountain jets/drops) must fade/raycast as a whole.
