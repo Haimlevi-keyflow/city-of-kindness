@@ -1,1 +1,1 @@
-{"name": "city-of-kindness", "private": true, "scripts": {"start": "node server.js", "test": "node test.js"}, "version": "2.2.0"}
+{"name": "city-of-kindness", "private": true, "scripts": {"start": "node server.js", "test": "node test.js"}, "version": "2.3.0"}

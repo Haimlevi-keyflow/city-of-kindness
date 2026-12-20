@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>עיר החסד — City of Kindness v2.2</title>
+<title>עיר החסד — City of Kindness v2.3</title>
 <meta name="description" content="עולם פתוח רגוע לכל המשפחה: דמויות זזות בעיר חיה, עוזרים, אוספים יהלומי חסד ומשדרגים את הבית. בלי אלימות, בלי צ'אט חופשי לילדים.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#7ec8ff;color:#24304d}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hud{position:fixed;z-index:20;display:flex;gap:8px;align-items:center}
-#topbar{top:8px;right:8px;left:8px;justify-content:flex-start;pointer-events:none;flex-wrap:wrap;max-width:100vw}
+#topbar{top:8px;right:8px;left:8px;justify-content:flex-start;pointer-events:none;flex-wrap:wrap;max-width:100vw;z-index:30} /* v2.3 topbar/logo pill above mission card */
 .logo{font-size:22px;font-weight:1000;color:#e6517a;background:rgba(255,255,255,.9);border-radius:999px;padding:7px 16px;box-shadow:0 6px 20px rgba(40,70,140,.25)}
 .logo span{color:#f59e0b}
 .pill{background:rgba(255,255,255,.94);border:3px solid #ffd166;border-radius:999px;padding:6px 12px;font-weight:1000;font-size:17px;box-shadow:0 6px 18px rgba(40,70,140,.2)}
 .sp{flex:1}
 .hbtn{pointer-events:auto;cursor:pointer;border:0;background:linear-gradient(180deg,#ffb347,#ff8a3d);color:#fff;font-weight:1000;font-size:15px;border-radius:999px;padding:9px 14px;white-space:nowrap;box-shadow:0 5px 0 #d96a1e}
 .hbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d96a1e}
-#quest{pointer-events:none;top:64px;right:12px;max-width:min(360px,86vw);background:rgba(255,255,255,.94);border-radius:22px;padding:13px 16px;box-shadow:0 12px 30px rgba(40,70,140,.28);border-bottom:7px solid #4ade80;display:none}
+#quest{pointer-events:none;top:116px;right:12px;z-index:19; /* v2.3 mission card clear of top-right logo pill */max-width:min(360px,86vw);background:rgba(255,255,255,.94);border-radius:22px;padding:13px 16px;box-shadow:0 12px 30px rgba(40,70,140,.28);border-bottom:7px solid #4ade80;display:none}
 #quest h3{font-size:21px}#quest p{font-size:16px;font-weight:700;color:#4b5b7d;line-height:1.45;margin-top:3px}
 #quest .dist{font-weight:1000;color:#e6517a;margin-top:5px;font-size:17px}
 #toast{pointer-events:none;top:74px;left:50%;transform:translateX(-50%);background:rgba(36,48,77,.92);color:#fff;font-size:20px;font-weight:1000;border-radius:999px;padding:12px 24px;display:none;max-width:92vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3)}
@@ -540,12 +540,12 @@ const CHARACTERS=[ /* labels verified against atlas sprites */
  {name:"נועה",kind:"girl",label:"חולצה ירוקה",acc:"bow",accColor:"#f59e0b"},
  {name:"תמר",kind:"girl",label:"חולצה ליים · שיער בהיר",acc:"band",accColor:"#a855f7"},
  {name:"ליאן",kind:"girl",label:"חולצה צהובה · שיער אדמדם",acc:"band",accColor:"#0ea5e9"}];
-function drawAccessory(g2,x,headTop,s,acc,color){ /* v2.2 accessory attached to head: origin is actual top of head, drawn inside depth pass */
+function drawAccessory(g2,x,headTop,s,acc,color){ /* v2.3 caps sit lower on head: dome/brim overlap hair, not hovering above it */
  g2.save();g2.translate(x,headTop);g2.scale(s,s);
- if(acc==="cap"){g2.fillStyle=color;g2.beginPath();g2.arc(0,9,16,Math.PI,0);g2.fill();rr2(g2,7,5,23,7,4);g2.fill()}
- else if(acc==="bow"){g2.fillStyle=color;for(const sd of[-1,1]){g2.beginPath();g2.ellipse(sd*10,3,11,6.5,sd*.5,0,7);g2.fill()}g2.fillStyle="#fff";g2.beginPath();g2.arc(0,3,4.6,0,7);g2.fill()}
- else if(acc==="band"){g2.strokeStyle=color;g2.lineWidth=6.5;g2.beginPath();g2.arc(0,15,16.5,Math.PI*1.1,Math.PI*1.9);g2.stroke();g2.fillStyle="#fff";g2.beginPath();g2.arc(12,3,3.8,0,7);g2.fill()}
- else{g2.fillStyle=color;g2.font="24px serif";g2.textAlign="center";g2.fillText("⭐",13,10)}
+ if(acc==="cap"){g2.fillStyle=color;g2.beginPath();g2.arc(0,16,16,Math.PI,0);g2.fill();rr2(g2,6,12,24,7,4);g2.fill()}
+ else if(acc==="bow"){g2.fillStyle=color;for(const sd of[-1,1]){g2.beginPath();g2.ellipse(sd*10,8,11,6.5,sd*.5,0,7);g2.fill()}g2.fillStyle="#fff";g2.beginPath();g2.arc(0,8,4.6,0,7);g2.fill()}
+ else if(acc==="band"){g2.strokeStyle=color;g2.lineWidth=6.5;g2.beginPath();g2.arc(0,20,16.5,Math.PI*1.1,Math.PI*1.9);g2.stroke();g2.fillStyle="#fff";g2.beginPath();g2.arc(12,8,3.8,0,7);g2.fill()}
+ else{g2.fillStyle=color;g2.font="24px serif";g2.textAlign="center";g2.fillText("⭐",13,16)}
  g2.restore()}
 function spriteHeadFrac(variant){return variant>=4?.215:.124} /* measured atlas alpha: girls' head top 21.5% down sprite, boys 12.4% */
 function rr2(g2,x,y,w,h,r){g2.beginPath();g2.roundRect(x,y,w,h,r)}
@@ -564,6 +564,26 @@ function charVariant(c){
  return c.girl?4+(n%4):n%4; /* distinct boy/girl sprite families */
 }
 let pendingLabels=[]; /* depth-sorted sprites, labels drawn attached after occlusion pass */
+let frameOccluders=[],frameView=null; /* v2.3 scenery in front of a character hides/fades its label */
+function addOccluder(base,shape){frameOccluders.push(Object.assign({base},shape))} /* shape: {x0,x1,y0,y1} or {cx,cy,rx,ry} */
+function buildingOccluder(b){const cx=b.x+b.w/2,bottom=b.y+b.h+22,w=b.w*1.42;addOccluder(bottom,{x0:cx-w*.40,x1:cx+w*.40,y0:bottom-w*.72,y1:bottom})}
+function treeOccluder(tr){addOccluder(tr.y+8,{cx:tr.x,cy:tr.y-66*tr.s,rx:40*tr.s,ry:60*tr.s})}
+function occluderCovers(o,x,y){
+ if(o.rx!==undefined){const dx=(x-o.cx)/o.rx,dy=(y-o.cy)/o.ry;return dx*dx+dy*dy<1}
+ return x>o.x0&&x<o.x1&&y>o.y0&&y<o.y1}
+function labelAlpha(L,w2,top){
+ /* v2.3 labels hide/fade when NPC hidden behind scenery or offscreen edge: no floating המורה/המוכר, no clipped אבא/סבא */
+ if(L.c===player)return 1; /* player label always helps locate you */
+ let a=1;
+ if(frameView){
+  const edge=Math.min(L.x-w2/2-frameView.x0,frameView.x1-(L.x+w2/2),top-frameView.y0,frameView.y1-(top+21),frameView.y1-L.headTop);
+  a=Math.min(a,Math.max(0,Math.min(1,(edge+6)/34))); /* fade out at screen edge instead of clipping */
+ }
+ for(const o of frameOccluders){
+  if(o.base<=L.c.y+2)continue; /* only scenery drawn in front of this character can hide it */
+  if(occluderCovers(o,L.x,L.headTop+12)||occluderCovers(o,L.x,top+10))return 0; /* head/label covered: hide, never float */
+ }
+ return a}
 function queueLabel(c,x,headTop,bubble){ /* v2.2 label clearance: every drawn NPC/player gets a label anchored directly above its own head */
  if(c.noLabel||!c.name)return;
  if(pendingLabels.some(L=>L.c===c))return; /* never duplicate a label */
@@ -571,17 +591,31 @@ function queueLabel(c,x,headTop,bubble){ /* v2.2 label clearance: every drawn NP
 }
 function drawPendingLabels(){
  const placed=[];
- pendingLabels.sort((a,b)=>a.headTop-b.headTop);
+ /* v2.3 tight clusters: player + quest target get first pick, then nearest NPCs */
+ const prio=L=>L.c===player?0:(quest&&quest.target===L.c?1:2);
+ pendingLabels.sort((a,b)=>prio(a)-prio(b)||Math.hypot(a.c.x-player.x,a.c.y-player.y)-Math.hypot(b.c.x-player.x,b.c.y-player.y));
  for(const L of pendingLabels){
   ctx.font="900 13px 'Segoe UI',Arial";ctx.textAlign="center";
   const label=L.c.name,w2=ctx.measureText(label).width+15;
-  /* v2.2 label anchored to head: fixed height above own head, collision nudge horizontal only, max 26px, never up onto stalls/trees */
-  const top=L.headTop-27;let x=L.x;
-  for(const off of[0,-16,16,-26,26]){
-   if(!placed.some(p=>Math.abs(p.x-(L.x+off))<(p.w+w2)/2+6&&Math.abs(p.top-top)<24)){x=L.x+off;break}
-   x=L.x+off;
+  const baseTop=L.headTop-27; /* label anchored to head */
+  const alpha=labelAlpha(L,w2,baseTop);
+  if(alpha<.15)continue; /* hidden behind scenery / offscreen: no label at all */
+  /* v2.3 reduce label overlap in tight clusters: wider horizontal search + one staggered row, still anchored near own head */
+  let x=L.x,top=baseTop,best=null;
+  for(const dy of[0,-24,12])for(const off of[0,-18,18,-36,36,-52,52]){
+   const cx=L.x+off,ct=baseTop+dy;
+   const clash=placed.reduce((s,p)=>s+Math.max(0,(p.w+w2)/2+6-Math.abs(p.x-cx))*Math.max(0,24-Math.abs(p.top-ct)),0);
+   const cost=clash+Math.abs(off)*2+(dy>0?90:Math.abs(dy)*3); /* staggered row goes up first, down only as last resort */
+   if(!best||cost<best.cost)best={x:cx,top:ct,cost,clash};
+   if(clash===0)break;
   }
+  x=best.x;top=best.top;
+  const a2=alpha*(best.clash>260?.55:1); /* unavoidable severe overlap fades instead of stacking solid */
   placed.push({x,top,w:w2});
+  ctx.save();ctx.globalAlpha=a2;
+  if(Math.abs(x-L.x)>20||Math.abs(top-baseTop)>4){ /* thin stem keeps staggered label tied to its own head */
+   ctx.strokeStyle="rgba(36,48,77,.45)";ctx.lineWidth=1.6;ctx.beginPath();
+   ctx.moveTo(x,top+21);ctx.lineTo(L.x,L.headTop-3);ctx.stroke()}
   ctx.fillStyle="rgba(255,255,255,.94)";rr(x-w2/2,top,w2,21,10.5);ctx.fill();
   ctx.strokeStyle="rgba(36,48,77,.20)";ctx.lineWidth=1.2;rr(x-w2/2,top,w2,21,10.5);ctx.stroke();
   ctx.fillStyle="#24304d";ctx.fillText(label,x,top+15);
@@ -591,6 +625,7 @@ function drawPendingLabels(){
    ctx.strokeStyle="rgba(36,48,77,.14)";ctx.lineWidth=1.2;rr(bx-w3/2,top-44,w3,34,16);ctx.stroke();
    ctx.beginPath();ctx.moveTo(L.x-8,top-12);ctx.lineTo(L.x+8,top-12);ctx.lineTo(L.x,top-3);ctx.fillStyle="#fff";ctx.fill();
    ctx.fillStyle="#e6517a";ctx.fillText(L.c.say,bx,top-21)}
+  ctx.restore();
  }
  pendingLabels=[];
 }
@@ -760,8 +795,8 @@ function drawCharProcedural(c,t){
  ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=2;
  for(let i=-2;i<=2;i++){ctx.beginPath();ctx.arc(i*headH*.13,headCY-headH*.36,headH*.2,Math.PI*1.15,Math.PI*1.55);ctx.stroke()} /* hair shine strands */
  if(c.cap){ctx.fillStyle=c.accent==="#ffffff"?"#0ea5e9":c.accent;
-  ctx.beginPath();ctx.ellipse(0,headCY-headH*.36,headH*.47,headH*.26,0,Math.PI,0);ctx.fill();
-  rr(headH*.18,headCY-headH*.4,headH*.48,7,4);ctx.fill()}
+  ctx.beginPath();ctx.ellipse(0,headCY-headH*.27,headH*.47,headH*.26,0,Math.PI,0);ctx.fill(); /* v2.3 procedural cap sits lower on head */
+  rr(headH*.18,headCY-headH*.31,headH*.48,7,4);ctx.fill()}
  /* face: brows, eyes with iris/blink/lashes, nose, natural smile (no front teeth), cheeks, freckles */
  const fx=3,eyeY=headCY+1,eyeDX=headH*.18,blink=((t+c.blink)%3.7)<.12;
  ctx.strokeStyle=shade(c.hair,-10);ctx.lineWidth=2.1;ctx.lineCap="round";
@@ -1385,10 +1420,10 @@ function draw(t){
  ensurePlayerVisible();
  ctx.save();ctx.strokeStyle="rgba(230,81,122,.95)";ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(player.x,player.y+6,30+Math.sin(t*4)*3,11,0,0,7);ctx.stroke();
  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(player.x,player.y+6,36+Math.sin(t*4)*3,13,0,0,7);ctx.stroke();ctx.restore();
- const ents=[];
- BUILDINGS.filter(b=>inView(b.x+b.w/2,b.y+b.h/2,620)).forEach(b=>ents.push({y:b.y+b.h+22,f:()=>drawBuilding(b,t)})); /* sort by sprite base */
- TREES.filter(tr=>inView(tr.x,tr.y,300)).forEach(tr=>ents.push({y:tr.y+8,f:()=>drawTree(tr,t)}));
- LAMPS.filter(l=>inView(l.x,l.y,220)).forEach(l=>ents.push({y:l.y+4,f:()=>{
+ const ents=[];frameOccluders=[];frameView={x0:cam.x-VW/zoom/2,x1:cam.x+VW/zoom/2,y0:cam.y-VH/zoom/2,y1:cam.y+VH/zoom/2}; /* v2.3 label edge/occlusion frame */
+ BUILDINGS.filter(b=>inView(b.x+b.w/2,b.y+b.h/2,620)).forEach(b=>{buildingOccluder(b);ents.push({y:b.y+b.h+22,f:()=>drawBuilding(b,t)})}); /* sort by sprite base */
+ TREES.filter(tr=>inView(tr.x,tr.y,300)).forEach(tr=>{treeOccluder(tr);ents.push({y:tr.y+8,f:()=>drawTree(tr,t)})});
+ LAMPS.filter(l=>inView(l.x,l.y,220)).forEach(l=>{addOccluder(l.y+4,{x0:l.x-9,x1:l.x+9,y0:l.y-140,y1:l.y+4});ents.push({y:l.y+4,f:()=>{
   if(atlasReady){softShadow(l.x+8,l.y+5,30,8,.26);glowDot(l.x,l.y-128,42,"rgba(255,224,138,.95)",.4);drawSprite("lamp",l.x,l.y+4,34,false);detailedFlower(l.x+22,l.y-44,"#f472b6",1,t);return}
   softShadow(l.x+8,l.y+5,30,8,.26);
   glowDot(l.x,l.y-112,62,"rgba(255,224,138,.95)",.55);
@@ -1405,25 +1440,25 @@ function draw(t){
   ctx.strokeStyle="#334155";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(l.x,l.y-72);ctx.quadraticCurveTo(l.x+22,l.y-74,l.x+26,l.y-62);ctx.stroke();
   ctx.fillStyle="#92400e";ctx.beginPath();ctx.arc(l.x+27,l.y-58,13,0,Math.PI);ctx.fill();
   detailedFlower(l.x+19,l.y-62,"#f472b6",1.1,t);detailedFlower(l.x+28,l.y-66,"#fbbf24",1.2,t);detailedFlower(l.x+36,l.y-61,"#fb7185",1.1,t);
- }}));
+ }})});
  NPCS.filter(n=>inView(n.x,n.y,340)).forEach(n=>ents.push({y:n.y,f:()=>drawChar(n,t)}));
  for(const ch of chunksNow){if(ch.core)continue;
-  ch.houses.filter(b=>inView(b.x+b.w/2,b.y+b.h/2,560)).forEach(b=>ents.push({y:b.y+b.h+22,f:()=>drawBuilding(b,t)}));
-  ch.trees.filter(tr=>inView(tr.x,tr.y,300)).forEach(tr=>ents.push({y:tr.y+8,f:()=>drawTree(tr,t)}));
+  ch.houses.filter(b=>inView(b.x+b.w/2,b.y+b.h/2,560)).forEach(b=>{buildingOccluder(b);ents.push({y:b.y+b.h+22,f:()=>drawBuilding(b,t)})});
+  ch.trees.filter(tr=>inView(tr.x,tr.y,300)).forEach(tr=>{treeOccluder(tr);ents.push({y:tr.y+8,f:()=>drawTree(tr,t)})});
   ch.residents.filter(n=>inView(n.x,n.y,340)).forEach(n=>ents.push({y:n.y,f:()=>drawChar(n,t)}))}
  if(S.shop.pet)ents.push({y:dog.y,f:()=>drawDog(t)});
  /* bus */
- ents.push({y:bus.y+48,f:()=>{if(atlasReady){softShadow(bus.x,bus.y+44,92,13,.25);drawSprite("van",bus.x,bus.y+48,196,false);ctx.fillStyle="rgba(255,255,255,.94)";rr(bus.x-82,bus.y-76,164,34,17);ctx.fill();ctx.fillStyle="#24304d";ctx.font="1000 20px 'Segoe UI',Arial";ctx.textAlign="center";ctx.fillText("🚌 אוטובוס החסד",bus.x,bus.y-53);return}ctx.save();ctx.translate(bus.x,bus.y);
+ addOccluder(bus.y+48,{x0:bus.x-98,x1:bus.x+98,y0:bus.y-80,y1:bus.y+48});ents.push({y:bus.y+48,f:()=>{if(atlasReady){softShadow(bus.x,bus.y+44,92,13,.25);drawSprite("van",bus.x,bus.y+48,196,false);ctx.fillStyle="rgba(255,255,255,.94)";rr(bus.x-82,bus.y-76,164,34,17);ctx.fill();ctx.fillStyle="#24304d";ctx.font="1000 20px 'Segoe UI',Arial";ctx.textAlign="center";ctx.fillText("🚌 אוטובוס החסד",bus.x,bus.y-53);return}ctx.save();ctx.translate(bus.x,bus.y);
   ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(0,44,112,15,0,0,7);ctx.fill();
   ctx.fillStyle="#f59e0b";rr(-112,-62,224,100,24);ctx.fill();ctx.fillStyle="#fff";rr(-112,-62,224,30,16);ctx.fill();
   ctx.fillStyle="#bae6fd";for(let i=0;i<4;i++){rr(-94+i*52,-24,42,36,8);ctx.fill()}
   ctx.fillStyle="#24304d";ctx.font="1000 21px 'Segoe UI',Arial";ctx.textAlign="center";ctx.fillText("🚌 אוטובוס החסד",0,-38);
   ctx.fillStyle="#1e293b";for(const wx of[-70,70]){ctx.beginPath();ctx.arc(wx,40,21,0,7);ctx.fill();ctx.fillStyle="#e2e8f0";ctx.beginPath();ctx.arc(wx,40,9,0,7);ctx.fill();ctx.fillStyle="#1e293b"}
   ctx.restore()}});
- if(inView(1300,760,620))ents.push({y:822,f:()=>drawFountain(t)});
- if(inView(1300,700,720))ents.push({y:812,f:()=>drawHeartGate(t)});
+ if(inView(1300,760,620)){addOccluder(822,{cx:1300,cy:760,rx:140,ry:62});addOccluder(822,{x0:1284,x1:1316,y0:636,y1:760});ents.push({y:822,f:()=>drawFountain(t)})}
+ if(inView(1300,700,720)){for(const sx of[-1,1])addOccluder(812,{x0:1300+sx*250-26,x1:1300+sx*250+26,y0:540,y1:812});ents.push({y:812,f:()=>drawHeartGate(t)})}
  for(const [mx,my,mc,ic] of [[760,650,"#e6517a","🍎"],[1840,650,"#0ea5e9","🌻"],[760,1180,"#f59e0b","🍞"],[1840,1180,"#22c55e","🧺"]])
-  if(inView(mx,my,340))ents.push({y:my+92,f:()=>drawMarketStall(mx,my,mc,ic,t)});
+  if(inView(mx,my,340)){addOccluder(my+92,{x0:mx-112,x1:mx+112,y0:my-104,y1:my+92});ents.push({y:my+92,f:()=>drawMarketStall(mx,my,mc,ic,t)})}
  /* player depth-sorted by feet: never stands on tree canopy/buildings in front */
  ents.push({y:player.y,f:()=>{try{drawChar(player,t)}catch(err){ctx.fillStyle="#e6517a";ctx.beginPath();ctx.arc(player.x,player.y-38,18,0,7);ctx.fill()}}});
  pendingLabels=[];

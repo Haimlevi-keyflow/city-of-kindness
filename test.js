@@ -24,10 +24,10 @@ assert(fs.existsSync(path.join(__dirname,"assets","city-atlas.webp")),"atlas exi
 const atlasSize=fs.statSync(path.join(__dirname,"assets","city-atlas.webp")).size;
 assert(atlasSize>200000&&atlasSize<3000000,"atlas size "+atlasSize);
 assert(fs.readFileSync(path.join(__dirname,"assets","CREDITS.md"),"utf8").includes("CC0"),"credits CC0");
-assert(server.includes("/assets/city-atlas.webp")&&server.includes("image/webp")&&server.includes('version:"2.2"'),"server atlas/version");
+assert(server.includes("/assets/city-atlas.webp")&&server.includes("image/webp")&&server.includes('version:"2.3"'),"server atlas/version");
 assert((h.match(/kind:"boy"/g)||[]).length>=4&&(h.match(/kind:"girl"/g)||[]).length>=4,"8 characters boy/girl");
 assert(h.includes('?"walk2":"walk1"'),"walk frames");
-console.log("city-of-kindness v2.2 tests OK");
+console.log("city-of-kindness v2.3 tests OK");
 
 /* v2.1 live-defect fixes */
 ["player depth-sorted by feet","sort by sprite base","drawPendingLabels","queueLabel","label anchored to head","NPC_VARIANT","drawAccessory","heroChar2","questDistance","single source: HUD + arrow distance match","drawMarketStall","drawFountain","drawHeartGate","מכנס טורקיז","חולצה חרדל","חולצה צהובה · שיער אדמדם"].forEach(s=>assert(h.includes(s),"missing v2.1 fix "+s));
@@ -39,11 +39,19 @@ assert(h.includes("84*tr.s"),"trees harmonized scale");
 console.log("city-of-kindness v2.1 defect-fix tests OK");
 
 /* v2.2 live-defect fixes */
-["v2.2: start + character panels fully fit","max-height:calc(100dvh - 16px)","overflow:hidden;padding:clamp(6px,1.4dvh,14px)","12dvh","8.2dvh","@media(max-height:640px)","label anchored to head","horizontal only, max 26px","every drawn NPC/player gets a label","frameQuestDist","refreshQuestDistance","same rounded value every frame","opaque pill background, legible over stall","accessory attached to head","spriteHeadFrac","old5-7 atlas sprites are empty","old4 walk/cheer sprites are empty"].forEach(s=>assert(h.includes(s),"missing v2.2 fix "+s));
+["v2.2: start + character panels fully fit","max-height:calc(100dvh - 16px)","overflow:hidden;padding:clamp(6px,1.4dvh,14px)","12dvh","8.2dvh","@media(max-height:640px)","label anchored to head","wider horizontal search + one staggered row","every drawn NPC/player gets a label","frameQuestDist","refreshQuestDistance","same rounded value every frame","opaque pill background, legible over stall","caps sit lower on head","spriteHeadFrac","old5-7 atlas sprites are empty","old4 walk/cheer sprites are empty"].forEach(s=>assert(h.includes(s),"missing v2.2 fix "+s));
 assert(!h.includes("top-=34"),"labels must never nudge up onto stalls");
 assert(!h.includes("Math.hypot(player.x-c.x,player.y-c.y)<330"),"every NPC must be labeled, no distance gate");
-assert(h.includes("for(const off of[0,-16,16,-26,26])"),"label collision horizontal cap 26px");
+assert(h.includes("for(const off of[0,-18,18,-36,36,-52,52])"),"v2.3 label cluster search");
 assert((h.match(/frameQuestDist/g)||[]).length>=5,"HUD+arrow share frameQuestDist");
 assert(h.includes("hudTick++;updateHUD()"),"HUD updates same frame as arrow");
 assert(!h.includes("questDistance(tp)+\" מ׳\""),"arrow must use frameQuestDist, not recompute");
 console.log("city-of-kindness v2.2 defect-fix tests OK");
+
+/* v2.3 minor polish */
+["City of Kindness v2.3","labels hide/fade when NPC hidden behind scenery or offscreen edge","no floating המורה/המוכר, no clipped אבא/סבא","frameOccluders","frameView","labelAlpha","buildingOccluder","treeOccluder","addOccluder(my+92","addOccluder(822","caps sit lower on head","procedural cap sits lower on head","mission card clear of top-right logo pill","reduce label overlap in tight clusters","thin stem keeps staggered label tied"].forEach(s=>assert(h.includes(s),"missing v2.3 polish "+s));
+assert(h.includes("if(alpha<.15)continue"),"occluded/offscreen labels hidden");
+assert(h.includes("o.base<=L.c.y+2"),"only scenery in front hides a label");
+assert(h.includes("g2.arc(0,16,16,Math.PI,0)"),"cap dome lower on head");
+assert(h.includes("#quest{pointer-events:none;top:116px"),"quest card below logo pill");
+console.log("city-of-kindness v2.3 polish tests OK");

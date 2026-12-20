@@ -1,4 +1,4 @@
-# עיר החסד — City of Kindness v2.2
+# עיר החסד — City of Kindness v2.3
 
 עולם פתוח חי בסגנון דמויות ילדים ואנשים ממשיות יותר זזות: הולכים בעיר צבעונית, מצלמה עוקבת,
 תושבים מסתובבים ומדברים, אוטובוס נוסע, מזרקה, פרפרים ופרחים.
@@ -27,6 +27,12 @@
 
 גרסה 1.0: תוויות שמות וסימן המשימה הורחקו מהראש והשיער, סמן השחקן לא מכסה את התווית, נוספו נפח פנים ותפרי בגד לדמויות, אבני פינה מעוגלות ואור מרפסת ואדנית מעוקלת לבתים, וצללית צמרת טבעית לא סימטרית וקשר גזע לעצים. עדיין קנבס 2.5D מסוגנן — לא תלת־ממד פוטוריאליסטי.
 
+
+## v2.3 minor polish
+- Name labels hide/fade when an NPC is behind scenery (houses, trees, lamps, fountain, heart gate, market stalls, bus) or at the screen edge — no floating המורה/המוכר labels over the fountain/pillars and no clipped אבא/סבא labels at the bottom. Player label stays visible.
+- Tight-cluster labels use a wider horizontal search plus one staggered row with a thin stem to their own head; unavoidable severe overlap fades instead of stacking.
+- Accessory caps (atlas + procedural) sit lower on the head, overlapping hair instead of hovering.
+- Mission card moved clear of the top-right עיר החסד logo pill (topbar z-index above quest card).
 
 ## v2.2 defect fixes
 - Start + החלפת דמות panels fully fit 1920×809 and short mobile screens (dvh sizing, flex column, no scroll): green נכנסים לעיר / חזרה לעיר button fully visible, compact preview/cards/age ladder.
