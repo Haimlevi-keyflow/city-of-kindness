@@ -1245,3 +1245,16 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
  assert(game.includes("aria-selected")&&game.includes("'✓ '"),
   "current language marked");
  console.log("city-of-kindness language-tab dropdown tests OK");}
+
+// Guidance arrow must not cover the walking character: it lives above
+// the joystick at the screen side, not bottom-center over the body.
+{const fs=require("fs"),idx=fs.readFileSync(__dirname+"/index.html","utf8");
+ assert(idx.includes("Guidance arrow sits above the joystick, never over the character"),
+  "arrow placement comment");
+ assert(idx.includes("#arrow{bottom:162px;inset-inline-start:38px"),
+  "arrow above joystick desktop");
+ assert(idx.includes("#arrow{bottom:134px;inset-inline-start:28px;width:44px;height:44px}"),
+  "arrow above joystick mobile");
+ assert(!/#arrow\{bottom:\d+px;left:50%/.test(idx),
+  "arrow not bottom-center over character");
+ console.log("city-of-kindness guidance-arrow placement tests OK");}
