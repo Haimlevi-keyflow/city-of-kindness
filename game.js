@@ -1,4 +1,4 @@
-// אור הלב™ v9.1 game module — loaded ONLY after the Enter click
+// אור הלב™ v9.2 game module — loaded ONLY after the Enter click
 // (חיים: זה עושה רינדור לפני הכניסה). The entrance in index.html is
 // static HTML + thumbs; no Three.js download, no WebGL renderer, no
 // city build and no model preload happen before Enter is pressed.
@@ -235,13 +235,15 @@ if(window.visualViewport)visualViewport.addEventListener('resize',updateLandscap
 // on every Android browser: poll the gate while it is armed.
 setInterval(()=>{if(landscapeGateArmed||pendingEnter)updateLandscapeGate()},500);
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd3f7);scene.fog=new THREE.Fog(0xcfeaff,95,245);
 const camera=new THREE.PerspectiveCamera(55,1,.1,520);
-scene.add(new THREE.HemisphereLight(0xd8f2ff,0x86d65e,1.35));
+scene.add(new THREE.HemisphereLight(0xeaf7ff,0x7ed957,1.5));
+const rim=new THREE.DirectionalLight(0xffe0b2,1.1);rim.position.set(-40,35,-55);scene.add(rim);
+const fill=new THREE.DirectionalLight(0xbfe3ff,.55);fill.position.set(-30,25,60);scene.add(fill);
 const sun=new THREE.DirectionalLight(0xfff0c2,2.7);sun.position.set(45,65,30);sun.castShadow=true;
-sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-70;sun.shadow.camera.right=70;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;scene.add(sun);
+sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;sun.shadow.normalBias=.03;sun.shadow.camera.left=-70;sun.shadow.camera.right=70;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;scene.add(sun);
 const M=(c,r=.75)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function box(w,h,d,c,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
 function cyl(rt,rb,h,c,x=0,y=0,z=0,parent=scene,seg=18){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
@@ -635,7 +637,14 @@ function hueShiftTexture(tex,deg){
   x.putImageData(data,0,0);
   const t=new THREE.CanvasTexture(cv);
   t.colorSpace=tex.colorSpace;t.flipY=tex.flipY;t.wrapS=tex.wrapS;t.wrapT=tex.wrapT;
-  t.anisotropy=4;return t}
+  t.anisotropy=8;return t}
+
+function fabricTexture(base,dot){const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');
+x.fillStyle='#'+new THREE.Color(base).getHexString();x.fillRect(0,0,256,256);
+for(let i=0;i<90;i++){const px=(i*47)%256,py=(i*83)%256;x.fillStyle=i%3?'rgba(255,255,255,.55)':'#'+new THREE.Color(dot).getHexString();
+for(let p=0;p<5;p++){const a=p/5*Math.PI*2;x.beginPath();x.arc(px+Math.cos(a)*5,py+Math.sin(a)*5,4.2,0,7);x.fill()}
+x.fillStyle='#ffd54f';x.beginPath();x.arc(px,py,3,0,7);x.fill()}
+const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);t.anisotropy=8;return t}
 function attachToBone(model,bone,build){
   model.updateMatrixWorld(true);
   const g=new THREE.Group();bone.add(g);
@@ -709,7 +718,7 @@ function addCharProps(model,cfg){
       // skirt below the knee over leggings
       const skirt=new THREE.Mesh(new THREE.CylinderGeometry(
         .165*mScale,.245*mScale,.52*mScale,28,1,true),
-        new THREE.MeshStandardMaterial({color:pantsC,roughness:.78,side:THREE.DoubleSide}));
+        new THREE.MeshStandardMaterial({map:fabricTexture(pantsC,0xff8fab),roughness:.82,side:THREE.DoubleSide}));
       skirt.name='modestSkirtBelowKnee';skirt.position.y=-.30*mScale;
       skirt.castShadow=true;g.add(skirt);}});
   // v7.8 elegant modest head covering for EVERY girl/woman
@@ -750,8 +759,14 @@ function addCharProps(model,cfg){
     brim.name='boyCapBrim';brim.rotation.x=.10;
     const btn=ball(.019*hs,0xffd54f,0,.200*hs,-.014,g);
     btn.name='boyCap';
+    [0xff5252,0xffca28,0x35c759,0x2196f3].forEach((pc,i)=>{const panel=ball(.045*hs,pc,(i-1.5)*.045*hs,.178*hs,.028*hs,g,.72,.42,1.15);panel.name='colorfulCapPanel'});
     const badge=ball(.023*hs,0xffd54f,0,.128*hs,.092*hs,g,1,1,.45);
     badge.name='boyCapBadge'});
+
+  if(head)attachToBone(model,head,g=>{const hs=modestAdult?1.07:1;
+    [-1,1].forEach(sd=>{const ch=ball(.026*hs,0xff9e9e,sd*.062*hs,.028*hs,.092*hs,g,1,.72,.35);ch.name='rosyCheek';ch.material.transparent=true;ch.material.opacity=.75;
+      const shine=ball(.008*hs,0xffffff,sd*.034*hs,.072*hs,.108*hs,g);shine.name='eyeShine';shine.material=new THREE.MeshBasicMaterial({color:0xffffff})});
+    const smile=tor(.028*hs,.0045*hs,0x8d4a3a,0,.012*hs,.104*hs,g,Math.PI);smile.name='smile';smile.rotation.z=Math.PI;smile.scale.set(1,.72,1)});
   if(head&&(acc==='glasses'||cfg.glasses))attachToBone(model,head,g=>{
     [-1,1].forEach(s=>{const gl=tor(.03,.0035,0x37474f,s*.036,.062,.1,g);
       gl.scale.set(1.3,1,1);
@@ -1560,7 +1575,7 @@ function switchAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
  toast(T[lang].ageDone.replace('{age}',m.age)
   .replace('{mission}',pick(m)));sfx('success')}
 function refresh(){const t=T[lang];document.documentElement.lang=lang==='zh'?'zh-Hans':lang==='tw'?'zh-Hant':lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=mottoText(mottoIdx)+' 💛 v9.1';
+document.title=mottoText(mottoIdx)+' 💛 v9.2';
 updateEntranceMotto(false);$('brandLine').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
 $('logo').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');if($('mottoBanner').classList.contains('show')){$('mottoBanner').dir=lang==='he'?'rtl':'ltr';$('mottoBanner').querySelector('.mottoText').textContent=mottoText(mottoIdx-1)}$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent='🌐 '+LANG_NAMES[lang]+' ▾';$('credits').textContent=t.credits;$('rightsLine').textContent=t.rights;$('rightsHud').textContent=t.rights;$('termsBtn').textContent=t.termsBtn;$('privacyBtn').textContent=t.privacyBtn;$('legalClose').textContent=t.legalClose;if($('legalPanel').classList.contains('show'))openLegal(legalKind);document.querySelectorAll('#langPanel button').forEach(b=>{b.classList.toggle('current',b.dataset.lang===lang);b.setAttribute('aria-selected',b.dataset.lang===lang?'true':'false');b.textContent=(b.dataset.lang===lang?'✓ ':'')+LANG_NAMES[b.dataset.lang]});
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent=T[lang].ageBtn.replace('{age}',S.age);$('agePickLabel').textContent=T[lang].agePick;$('ageTitle').textContent=T[lang].ageTitle;$('ageSub').textContent=T[lang].ageSub;$('ageYes').textContent=T[lang].ageYes;$('ageNo').textContent=T[lang].ageNo;$('ageClose').textContent=T[lang].ageClose;renderAgeSelectors();
@@ -2332,7 +2347,7 @@ if(F){F.setHooks({
  $('startSibling').onclick=()=>{const f=F.get();f.sibling=!f.sibling;
   localStorage.setItem('or-halev-family-v1',JSON.stringify(f));
   buildSibling();refresh()}}
-window.__cityDebug={version:'9.1',family:()=>F,sibling:()=>sibling,
+window.__cityDebug={version:'9.2',family:()=>F,sibling:()=>sibling,
  storyStages:()=>storyStages,refreshStoryWorld,buildSibling,parentsCheer,
  speakMission,familyPaused:()=>familyPaused,TR,ZH,T,LANGS,pick,trEn,setLang,openLangPanel,lang:()=>lang,DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
 player:()=>player,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,essentialReady:()=>essentialReady,canEnter,backgroundProgress:()=>({done:loadedFileKeys.size,total:MODEL_FILES.length+CLIP_FILES.length,backgroundDone,essentialBytesDone,essentialBytesTotal}),loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2)),

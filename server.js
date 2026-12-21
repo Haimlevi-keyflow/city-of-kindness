@@ -23,7 +23,7 @@ function send(req,res,body,bodyGz,type,cache){
  res.writeHead(200,head);res.end(buf)}
 http.createServer((req,res)=>{
  const url=req.url.split("?")[0];
- if(url==="/healthz"){res.writeHead(200,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});return res.end(JSON.stringify({ok:true,game:"city-of-kindness",version:"9.1"}))}
+ if(url==="/healthz"){res.writeHead(200,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});return res.end(JSON.stringify({ok:true,game:"city-of-kindness",version:"9.2"}))}
  if(url==="/family.js")return send(req,res,family,familyGz,"text/javascript; charset=utf-8","no-cache");
  if(url==="/game.js")return send(req,res,game,gameGz,"text/javascript; charset=utf-8","no-cache");
  if(url==="/sw.js")return send(req,res,sw,swGz,"text/javascript; charset=utf-8","no-cache");

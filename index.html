@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
-<title>כל מעשה טוב משנה עולם 💛 v9.1</title>
+<title>כל מעשה טוב משנה עולם 💛 v9.2</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -208,7 +208,7 @@ body.start-open #familyBtns{display:none!important}
 <div id="langPanel" role="dialog" aria-modal="true" aria-label="Language"><div class="langCard"><div style="font-size:40px">🌐</div><div class="langGrid" role="listbox" aria-label="Language"><button type="button" role="option" aria-selected="false" data-lang="he">עברית</button><button type="button" role="option" aria-selected="false" data-lang="en">English</button><button type="button" role="option" aria-selected="false" data-lang="fr">Français</button><button type="button" role="option" aria-selected="false" data-lang="es">Español</button><button type="button" role="option" aria-selected="false" data-lang="zh">中文简体</button><button type="button" role="option" aria-selected="false" data-lang="tw">繁體中文</button></div></div></div>
 <div id="legalPanel" role="dialog" aria-modal="true" aria-labelledby="legalTitle"><div class="legalCard"><h2 id="legalTitle"></h2><div id="legalBody"></div><div style="text-align:center"><button id="legalClose" type="button"></button></div></div></div>
 <div id="agePanel" role="dialog" aria-modal="true" aria-labelledby="ageTitle"><div class="ageCard"><h2 id="ageTitle"></h2><p id="ageSub"></p><div class="ageGrid" id="ageGrid" role="group" aria-label="Age"></div><div id="ageConfirm"><div id="ageConfirmText"></div><div class="ageConfirmBtns"><button id="ageYes" type="button"></button><button id="ageNo" type="button"></button></div></div><button id="ageClose" type="button"></button></div></div>
-<script src="family.js?v=9.1"></script>
+<script src="family.js?v=9.2"></script>
 <script>
 /* v9.0 static entrance (חיים: זה עושה רינדור לפני הכניסה): this page
    paints instantly from HTML + thumbs. NO Three.js, NO WebGL, NO city
@@ -230,7 +230,7 @@ function render(){
  var t=D.t[lang];
  document.documentElement.lang=lang==='zh'?'zh-Hans':lang==='tw'?'zh-Hant':lang;
  document.documentElement.dir=lang==='he'?'rtl':'ltr';
- document.title=D.mottoes[lang][mottoIdx]+' 💛 v9.1';
+ document.title=D.mottoes[lang][mottoIdx]+' 💛 v9.2';
  $('title').textContent=D.mottoes[lang][mottoIdx];
  $('brandLine').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');
  $('subtitle').textContent=t.sub;$('choose').textContent=t.choose;
@@ -333,7 +333,7 @@ window.__entranceMottoTimer=setInterval(function(){
  mottoIdx=(mottoIdx+1)%D.mottoes[lang].length;
  var el=$('title');el.classList.add('mottoFade');
  setTimeout(function(){el.textContent=D.mottoes[lang][mottoIdx];
-  document.title=D.mottoes[lang][mottoIdx]+' 💛 v9.1';
+  document.title=D.mottoes[lang][mottoIdx]+' 💛 v9.2';
   el.classList.remove('mottoFade')},450)},4200);
 $('enter').onclick=function(){
  if(gameStarted)return;gameStarted=true;
@@ -360,7 +360,7 @@ $('enter').onclick=function(){
   if(window.__orHalevGameLoaded){clearInterval(tick);return}
   floor=Math.min(12,floor+1);window.__loadPctFloor=floor;
   $('loadFill').style.width=floor+'%';$('loadPct').textContent=floor+'%'},400);
- import('./game.js?v=9.1').catch(function(){
+ import('./game.js?v=9.2').catch(function(){
   clearInterval(tick);gameStarted=false;window.__orHalevWantEnter=false;
   $('loadTitle').textContent=t.loadError;
   $('loadSub').textContent=t.loadErrorSub;
