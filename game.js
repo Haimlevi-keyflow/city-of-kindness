@@ -1,4 +1,4 @@
-// אור הלב™ v9.7 game module — loaded ONLY after the Enter click
+// אור הלב™ v9.8 game module — loaded ONLY after the Enter click
 // (חיים: זה עושה רינדור לפני הכניסה). The entrance in index.html is
 // static HTML + thumbs; no Three.js download, no WebGL renderer, no
 // city build and no model preload happen before Enter is pressed.
@@ -168,6 +168,32 @@ let familyPaused=false,familyWarned=false,familySecond=0;
 function speakMission(){if(!F)return;const m=MISSIONS[S.mission],st=currentStep();
  if(m&&st)F.speak(pick(m)+'. '+pick(st))}
 function speakText(txt){if(F)F.speak(txt)}
+// v9.8 character voice (חיים: הילדה מדברת, המוזיקה יורדת וחוזרת):
+// short spoken line per mission in all 6 languages, child pitch by
+// girl/boy and age, music ducks while speaking. TTS voice depends on
+// the device; the 🔊 mute button silences voice too.
+const CHAR_VOICE={
+he:{greet:"היי! באתי לעשות מעשה טוב!",done:"יופי! עשית מעשה טוב!",lines:["היי סבתא, באתי לעזור לך לחצות את הכביש, בואי נעזור לך","אמא, הבאתי לך זר פרחים יפה!","היי שכן, הבאתי לך סל אוכל טעים","בואו ננקה את הגינה ושתיל פרחים","הארוחה החמה מוכנה, בתיאבון!","מורה, סידרתי את הספרים בסדר הנכון","בואו נמצא את החתול האבוד ונאכיל אותו","בואו נחלק ספרים לכולם בספרייה","בואו נבשל יחד במטבח הקהילתי","בואו נטפח את הפארק שיהיה יפה לכולם","בואו נכין את פסטיבל החסד!","בואו ניצור פינה יפה להורים ולקהילה"]},
+en:{greet:"Hi! I came to do a good deed!",done:"Yay! You did a good deed!",lines:["Hi Grandma, I came to help you cross the street, let me help you","Mom, I brought you a beautiful bouquet!","Hi neighbor, I brought you a basket of yummy food","Let's clean the garden and plant flowers","The warm meal is ready, enjoy!","Teacher, I put the books in the right order","Let's find the lost cat and feed it","Let's share books with everyone at the library","Let's cook together in the community kitchen","Let's make the park beautiful for everyone","Let's get the kindness festival ready!","Let's make a lovely corner for parents and community"]},
+fr:{greet:"Salut ! Je suis venu faire une bonne action !",done:"Bravo ! Tu as fait une bonne action !",lines:["Salut Mamie, je suis venu t'aider à traverser la rue, laisse-moi t'aider","Maman, je t'ai apporté un beau bouquet !","Salut voisin, je t'ai apporté un panier de bonne nourriture","Nettoyons le jardin et plantons des fleurs","Le repas chaud est prêt, bon appétit !","Maîtresse, j'ai rangé les livres dans le bon ordre","Trouvons le chat perdu et donnons-lui à manger","Partageons des livres avec tout le monde à la bibliothèque","Cuisinons ensemble dans la cuisine communautaire","Rendons le parc beau pour tout le monde","Préparons le festival de la bonté !","Créons un joli coin pour les parents et la communauté"]},
+es:{greet:"¡Hola! ¡Vine a hacer una buena acción!",done:"¡Bien! ¡Hiciste una buena acción!",lines:["Hola abuela, vine a ayudarte a cruzar la calle, déjame ayudarte","¡Mamá, te traje un ramo de flores hermoso!","Hola vecino, te traje una cesta de comida rica","Limpiemos el jardín y plantemos flores","¡La comida caliente está lista, buen provecho!","Maestra, puse los libros en el orden correcto","Busquemos al gato perdido y démosle de comer","Compartamos libros con todos en la biblioteca","Cocinemos juntos en la cocina comunitaria","Hagamos el parque hermoso para todos","¡Preparemos el festival de la bondad!","Hagamos un rincón bonito para los padres y la comunidad"]},
+zh:{greet:"你好！我来做好事啦！",done:"太好了！你做了一件好事！",lines:["奶奶你好，我来帮你过马路，让我来帮你","妈妈，我给你带来了一束漂亮的花！","邻居你好，我给你带来了一篮好吃的","我们来打扫花园，种上花吧","热饭准备好了，请慢用！","老师，我把书按正确的顺序放好了","我们来找到走失的猫，喂它吃东西","我们去图书馆把书分给大家","我们在社区厨房一起做饭吧","我们把公园变得漂漂亮亮的","我们来准备善意节日吧！","我们为父母和社区做一个温馨的角落吧"]},
+tw:{greet:"你好！我來做好事啦！",done:"太好了！你做了一件好事！",lines:["奶奶你好，我來幫你過馬路，讓我來幫你","媽媽，我給你帶來了一束漂亮的花！","鄰居你好，我給你帶來了一籃好吃的","我們來打掃花園，種上花吧","熱飯準備好了，請慢用！","老師，我把書按正確的順序放好了","我們來找到走失的貓，餵牠吃東西","我們去圖書館把書分給大家","我們在社區廚房一起做飯吧","我們把公園變得漂漂亮亮的","我們來準備善意節日吧！","我們為父母和社區做一個溫馨的角落吧"]}};
+let duckTimer=null;
+function duckMusic(on){if(!audioCtx||!musicGain)return;const t=audioCtx.currentTime;
+ musicGain.gain.cancelScheduledValues(t);
+ musicGain.gain.linearRampToValueAtTime(on?.03:.16,t+.25)}
+function speakAsChar(text){if(!text||soundMuted||!F||!F.get().voice)return false;
+ const c=CHARS[sel],young=S.age<=10;
+ const pitch=c&&c.girl?(young?1.7:1.35):(young?1.45:1.1);
+ duckMusic(true);clearTimeout(duckTimer);
+ const restore=()=>{clearTimeout(duckTimer);duckMusic(false)};
+ duckTimer=setTimeout(restore,Math.max(2500,text.length*180));
+ const ok=F.speak(text,{pitch,rate:1.02,onend:restore});
+ if(!ok)restore();return ok}
+function speakMissionLine(idx){const v=CHAR_VOICE[lang]||CHAR_VOICE.en;
+ speakAsChar(v.lines[Math.min(idx,v.lines.length-1)])}
+
 function familyStoryLine(){if(!F)return'';
  return `<br>📖 ${F.t().chapter} ${F.chapterFor(S.mission)+1}: ${F.chapterName(S.mission)} · 🏡 ${F.homeName(S.mission)}`+
  (F.get().sibling?`<br>👧👦 ${F.t().together} · ${F.t().shared} 💎+5`:'')}
@@ -381,7 +407,7 @@ function house(x,z,rot,wall,roof,he,en,shop=0){const g=new THREE.Group();g.posit
 const wallMesh=box(9,6,8,wall,0,3,0,g);wallMesh.material.map=wallTexture(wall);wallMesh.material.needsUpdate=true;
 box(9.5,.85,8.5,0xbcaaa4,0,.42,0,g); // stone plinth
 [-4.42,4.42].forEach(cx=>box(.55,6,.55,0xffffff,cx,3,3.9,g)); // corner trim
-box(9.7,.42,8.7,0xffffff,0,6.05,0,g); // eaves trim under roof
+box(9.8,.42,8.7,0xffffff,0,6.05,0,g); // eaves trim under roof
 box(2.5,.28,1.15,0xd7ccc8,0,.14,4.55,g); // door stepconst r=cone(7.2,4.2,roof,0,8.1,0,g);r.scale.z=.82;r.rotation.y=Math.PI/4;
 box(1.8,3.2,.25,0x6d4c41,0,1.6,4.08,g);sph(.14,0xffd54f,.65,1.65,4.25,g);
 [-2.7,2.7].forEach(wx=>{box(1.9,1.9,.18,0xb3e5fc,wx,3.9,4.06,g);box(.14,1.9,.1,0xffffff,wx,3.9,4.18,g);box(1.9,.14,.1,0xffffff,wx,3.9,4.18,g);box(2.2,.28,.5,0xffffff,wx,2.85,4.2,g);
@@ -1035,18 +1061,18 @@ function playerCfgForAge(char,age){
   return Object.assign({},char,{
     model:ageModelFor(char,age),
     ageLook:1,ageYears:age,headScale:L.head,full:L.full,cheek:L.cheek,
-    shirt:L.shirt,pants:L.pants,hat:L.hat,cover:L.cover,hatScale:L.hatScale||1,
-    acc:L.acc||char.acc,pack:L.pack,packScale:L.packScale||1,hue:L.hue||char.hue||0})}
+    shirt:char.shirt,pants:char.pants,hat:char.hat||L.hat,cover:char.cover||L.cover,hatScale:L.hatScale||1,
+    acc:char.acc||L.acc,pack:L.pack?char.pack:0,packScale:L.packScale||1,hue:char.hue||0})}
 function surfaceHeightAt(x,z){if(Math.hypot(x,z)<=17)return .22;
 if(Math.abs(x)<=5.5&&z>=6&&z<=31)return .14;
 if(Math.abs(x)<=4.5||Math.abs(z)<=4.5||Math.abs(Math.abs(x)-34)<=4||Math.abs(Math.abs(z)-34)<=4)return .13;
 return 0}
 function characterBaseY(x,z){return surfaceHeightAt(x,z)} // realistic model feet sit at y=0
 
-// v9.7 concept face bubble: the concept portrait floats above the
+// v9.8 concept face bubble: the concept portrait floats above the
 // player (always facing the camera, visible from behind too), so the
 // character reads as the concept art, not a grey Rocketbox face.
-function conceptFaceFor(char,age){return 'assets/concept/char-'+(char.idx||0)+'-face.webp?v=9.7'}
+function conceptFaceFor(char,age){return 'assets/concept/char-'+(char.idx||0)+'-face.webp?v=9.8'}
 function addConceptBubble(g,char,age,height){
  const cv=document.createElement('canvas');cv.width=cv.height=256;
  const x=cv.getContext('2d');
@@ -1421,9 +1447,13 @@ if(guideRoute.length)guideRoute[0]=[player.position.x,player.position.z];
 return guideRoute}
 // UI
 const charThumbs={};
-function renderChars(){const L=ageLookFor(S.age),sc=(L.h/3.28).toFixed(2);
+function renderAgePreview(){const el=$('agePreview');if(!el)return;const L=ageLookFor(S.age);
+ el.style.background='linear-gradient(180deg,#bdeaff,#fff7d6)';
+ el.innerHTML=`<img alt="" src="assets/concept/char-${sel}.webp?v=9.8"><span class="ageBadge">🎂 ${S.age}</span><span class="ageAcc">${L.emoji}</span><div class="ageName">${pick(CHARS[sel])} · ${L.emoji} ${S.age}</div>`}
+function renderChars(){const L=ageLookFor(S.age);
 $('chars').innerHTML=CHARS.map((c,i)=>
-`<div class="char ${i===sel?'sel':''}" data-i="${i}"><img class="thumb" alt="" src="assets/concept/char-${i}.webp?v=9.7" style="transform:scale(${sc});transform-origin:bottom center"><b>${pick(c)} ${L.emoji} 🎂${S.age}</b></div>`).join('');
+`<div class="char ${i===sel?'sel':''}" data-i="${i}"><div class="stage"><img class="thumb" alt="" src="assets/concept/char-${i}.webp?v=9.8"></div><b>${pick(c)} ${L.emoji} 🎂${S.age}</b></div>`).join('');
+renderAgePreview();
 document.querySelectorAll('.char').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;
 localStorage.setItem('city-kindness-char',sel);rebuildPlayer();renderChars()})}
 // Render each selectable real child large for the character screen.
@@ -1577,7 +1607,7 @@ window.__citySfx=sfx;
 function toggleSound(){soundMuted=!soundMuted;
 localStorage.setItem('city-kindness-muted',soundMuted?'1':'0');updateSoundBtn();
 if(!soundMuted&&ensureAudio()){if(masterGain)masterGain.gain.linearRampToValueAtTime(1,audioCtx.currentTime+.25);sfx('click')}
-else if(masterGain&&audioCtx)masterGain.gain.linearRampToValueAtTime(0,audioCtx.currentTime+.15)}
+else{if(F)F.stopSpeak();duckMusic(false);if(masterGain&&audioCtx)masterGain.gain.linearRampToValueAtTime(0,audioCtx.currentTime+.15)}}
 ['pointerdown','keydown','touchstart'].forEach(ev=>
 addEventListener(ev,()=>{if(!soundMuted)ensureAudio()},{once:false,passive:true}));
 function toast(msg){$('toast').dir=lang==='he'?'rtl':'ltr';$('toast').textContent=msg;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2600)}
@@ -1695,7 +1725,7 @@ function switchAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
  toast(T[lang].ageDone.replace('{age}',age)
   .replace('{mission}',pick(m)));sfx('success')}
 function refresh(){const t=T[lang];document.documentElement.lang=lang==='zh'?'zh-Hans':lang==='tw'?'zh-Hant':lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=mottoText(mottoIdx)+' 💛 v9.7';
+document.title=mottoText(mottoIdx)+' 💛 v9.8';
 updateEntranceMotto(false);$('brandLine').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
 $('logo').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');if($('mottoBanner').classList.contains('show')){$('mottoBanner').dir=lang==='he'?'rtl':'ltr';$('mottoBanner').querySelector('.mottoText').textContent=mottoText(mottoIdx-1)}$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent='🌐 '+LANG_NAMES[lang]+' ▾';$('credits').textContent=t.credits;$('rightsLine').textContent=t.rights;$('rightsHud').textContent=t.rights;$('termsBtn').textContent=t.termsBtn;$('privacyBtn').textContent=t.privacyBtn;$('legalClose').textContent=t.legalClose;if($('legalPanel').classList.contains('show'))openLegal(legalKind);document.querySelectorAll('#langPanel button').forEach(b=>{b.classList.toggle('current',b.dataset.lang===lang);b.setAttribute('aria-selected',b.dataset.lang===lang?'true':'false');b.textContent=(b.dataset.lang===lang?'✓ ':'')+LANG_NAMES[b.dataset.lang]});
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent=T[lang].ageBtn.replace('{age}',S.age);$('agePickLabel').textContent=T[lang].agePick;$('ageTitle').textContent=T[lang].ageTitle;$('ageSub').textContent=T[lang].ageSub;$('ageYes').textContent=T[lang].ageYes;$('ageNo').textContent=T[lang].ageNo;$('ageClose').textContent=T[lang].ageClose;renderAgeSelectors();
@@ -1861,7 +1891,7 @@ function completeEnter(){if(!canEnter())return false;
  if(!soundMuted)ensureAudio();sfx('step');clearMovement();
  $('start').style.display='none';document.body.classList.remove('start-open');
  mottoIdx=(mottoIdx+1)%MOTTOES.length;mottoNextAt=Date.now()+25000;
- updateLandscapeGate();setTimeout(speakMission,700);return true}
+ updateLandscapeGate();setTimeout(()=>{const v=CHAR_VOICE[lang]||CHAR_VOICE.en;speakAsChar(v.greet)},700);return true}
 async function enterGame(){if(!canEnter())return;
  if(landscapeRequiredDevice()){landscapeGateArmed=true;pendingEnter=true;
   if(isPortraitViewport())updateLandscapeGate();
@@ -1912,7 +1942,7 @@ save();buildStepMarkers();questSig=''; // grows taller with age; teen model from
 $('diam').textContent='💎 '+S.diamonds;
 sfx('success');if(window.__cheer)__cheer();
 showDeed(DEEDS[deedIdx]?pick(DEEDS[deedIdx]):pick(m),reward,S.diamonds,false);
-speakText((DEEDS[deedIdx]?pick(DEEDS[deedIdx]):pick(m)));
+speakAsChar((CHAR_VOICE[lang]||CHAR_VOICE.en).done);
 if(F&&F.chapterFor(S.mission)>chapterBefore)
  setTimeout(()=>{toast('📖 '+F.t().chapter+' '+(F.chapterFor(S.mission)+1)+': '+F.chapterName(S.mission)+' · 🏡 '+F.homeName(S.mission));
   speakText(F.chapterName(S.mission))},3900);
@@ -1936,8 +1966,8 @@ if(mountBike())advanceStep();return 'clear'}
 if(bikeState&&bikeState.riding&&personStep&&d<=helpRange()){
 lastHelpAt=now;toast(T[lang].bikeDismount);return 'clear'}
 if(personStep&&d<=helpRange()){lastHelpAt=now;
-if(st.type==='escort'){startEscort(m);return 'clear'}
-if(st.type==='goto'){advanceStep();return 'clear'}
+if(st.type==='escort'){speakMissionLine(S.mission);startEscort(m);return 'clear'}
+if(st.type==='goto'){speakMissionLine(S.mission);advanceStep();return 'clear'}
 toast(T[lang].answer);questSig='';updateQuest();return 'clear'}
 if(st.points&&d<=pointRadius(st)){lastHelpAt=now;
 toast(st.type==='collect'?T[lang].collecting:T[lang].checkpoint);return 'clear'}
@@ -2467,9 +2497,9 @@ if(F){F.setHooks({
  $('startSibling').onclick=()=>{const f=F.get();f.sibling=!f.sibling;
   localStorage.setItem('or-halev-family-v1',JSON.stringify(f));
   buildSibling();refresh()}}
-window.__cityDebug={version:'9.7',setCam:(y,pitch)=>{camYaw=y;if(pitch!==undefined)camPitch=pitch},setChar:i=>{sel=i;rebuildPlayer()},family:()=>F,sibling:()=>sibling,
+window.__cityDebug={version:'9.8',setCam:(y,pitch)=>{camYaw=y;if(pitch!==undefined)camPitch=pitch},setChar:i=>{sel=i;rebuildPlayer()},family:()=>F,sibling:()=>sibling,
  storyStages:()=>storyStages,refreshStoryWorld,buildSibling,parentsCheer,
- speakMission,familyPaused:()=>familyPaused,TR,ZH,T,LANGS,pick,trEn,setLang,openLangPanel,lang:()=>lang,DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
+ speakMission,speakAsChar,speakMissionLine,CHAR_VOICE,renderAgePreview,familyPaused:()=>familyPaused,TR,ZH,T,LANGS,pick,trEn,setLang,openLangPanel,lang:()=>lang,DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
 player:()=>player,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,essentialReady:()=>essentialReady,canEnter,backgroundProgress:()=>({done:loadedFileKeys.size,total:MODEL_FILES.length+CLIP_FILES.length,backgroundDone,essentialBytesDone,essentialBytesTotal}),loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2)),
 bike:()=>bikeState?{riding:bikeState.riding,ageOk:bikeAgeOk(),dist:+bikeDist().toFixed(2),
  pos:[+bikeState.g.position.x.toFixed(1),+bikeState.g.position.z.toFixed(1)],

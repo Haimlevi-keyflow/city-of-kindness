@@ -1,4 +1,4 @@
-/* אור הלב™ v9.7 family layer — parent report, real home deed,
+/* אור הלב™ v9.8 family layer — parent report, real home deed,
    continuing story, clear safety, parent controls, voice narration
    setting, tangible home upgrades and sibling together mode.
    Small static script: NO Three.js, NO WebGL, NO rendering before
@@ -272,13 +272,13 @@ window.OrHaLevFamily={
   return S.timeLimit*60-todaySeconds()},
  resetFamilyProgress:function(){
   S.report=[];S.realPending=-1;S.realDone=[];S.sharedMissions=0;save()},
- speak:function(text){
+ speak:function(text,opts){opts=opts||{};
   if(!S.voice||!('speechSynthesis' in window)||!text)return false;
   try{speechSynthesis.cancel();
    var u=new SpeechSynthesisUtterance(text);
    var codes={he:'he-IL',en:'en-US',fr:'fr-FR',es:'es-ES',
     zh:'zh-CN',tw:'zh-TW'};
-   u.lang=codes[lang()]||'he-IL';u.rate=.92;u.pitch=1.05;
+   u.lang=codes[lang()]||'he-IL';u.rate=opts.rate||.92;u.pitch=opts.pitch||1.05;if(opts.onend){u.onend=opts.onend;u.onerror=opts.onend}
    var voices=speechSynthesis.getVoices()||[];
    var v=voices.find(function(v){return v.lang&&
     v.lang.toLowerCase().startsWith(u.lang.slice(0,2))});

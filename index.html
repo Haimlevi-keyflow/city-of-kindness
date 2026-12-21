@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
-<title>כל מעשה טוב משנה עולם 💛 v9.7</title>
+<title>כל מעשה טוב משנה עולם 💛 v9.8</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#7ec8f7}
 #c{position:fixed;inset:0;display:block;touch-action:none}.hud{position:fixed;z-index:5;color:#fff}
@@ -194,13 +194,13 @@ body.start-open #familyBtns{display:none!important}
 @media(max-height:860px){.char img.thumb{height:108px}.char{padding-top:8px}.char b{margin-top:4px}#chars{margin:8px 0}h1{font-size:38px}}
 #quest{max-height:56dvh}
 @media(max-height:720px){.langCard{padding:12px 16px}.langCard>div:first-child{font-size:26px!important;line-height:1}.langGrid{gap:7px;margin-top:8px;max-height:none}.langGrid button{min-height:42px;font-size:19px;padding:6px 14px}#safetyBadge{padding:6px 12px;font-size:14px}.familyRow{margin-top:6px}.familyRow button{padding:7px 14px;font-size:15px}}
-#agePreview{position:relative;height:380px;margin:10px auto 2px;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,#bdeaff,#fff7d6);border:4px solid #ffd54f;display:flex;align-items:flex-end;justify-content:center}
-#agePreview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+#agePreview{position:relative;height:min(54dvh,440px);min-height:300px;margin:10px auto 2px;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,#bdeaff,#fff7d6);border:4px solid #ffd54f}
+#agePreview img{position:absolute;top:10px;left:14px;width:calc(100% - 28px);height:calc(100% - 76px);object-fit:contain;object-position:center bottom}
 #agePreview .ageBadge{position:absolute;top:12px;inset-inline-start:14px;background:#0d2a52;color:#ffe9a8;font-size:30px;font-weight:1000;border-radius:999px;padding:8px 20px}
 #agePreview .ageAcc{position:absolute;top:8px;inset-inline-end:16px;font-size:64px}
-#agePreview .ageName{position:absolute;bottom:10px;inset-inline:0;text-align:center;font-size:26px;font-weight:1000;color:#0d2a52;text-shadow:0 2px 0 #fff}
-.char .stage{height:210px;display:block;overflow:hidden;border-radius:18px}.char .stage img.thumb{width:100%;height:100%!important;object-fit:contain;object-position:center}
-@media(max-height:860px){#agePreview{height:270px}.char .stage{height:150px}}
+#agePreview .ageName{position:absolute;bottom:0;inset-inline:0;height:56px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:1000;color:#0d2a52;background:rgba(255,255,255,.82)}
+.char .stage{height:210px;display:block;overflow:hidden;border-radius:18px}.char .stage img.thumb{width:100%;height:100%!important;object-fit:contain;object-position:center bottom;padding:6px;box-sizing:border-box}
+@media(max-height:860px){#agePreview{height:min(48dvh,340px);min-height:260px}.char .stage{height:150px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 </head><body class="start-open"><canvas id="c"></canvas>
@@ -208,14 +208,14 @@ body.start-open #familyBtns{display:none!important}
 <div class="hud" id="quest"></div><div class="hud" id="arrow"><span id="arrowGlyph">⬆</span></div><div class="hud" id="edgeMarker"><span id="edgeArrow">➤</span><b id="edgeIcon">!</b><span id="edgeDist"></span></div><div class="hud" id="toast"></div><div id="deedBanner" role="status" aria-live="polite"><div class="confetti"></div><div class="deedTitle"></div><div class="deedWhat"></div><div class="deedGems"></div></div><div id="mottoBanner" role="status" aria-live="polite"><span class="mottoHeart">💛</span><div class="mottoText"></div></div>
 <div class="hud" id="rightsHud"></div><div class="hud" id="joy"><div id="stick"></div></div><button class="hud" id="act">💛 עזרה</button><button class="hud" id="bikeBtn" type="button">🚲 עלו לאופניים</button><div id="familyBtns"><button id="parentBtn" type="button" title="Parents">👨‍👩‍👧</button><button id="voiceBtn" type="button" title="Narration">🎙️</button></div>
 <div id="start"><div class="card"><button id="startLang" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langPanel">🌐 English ▾</button><div style="font-size:34px">🌈🏡💛</div><h1 id="title">כל מעשה טוב משנה עולם</h1><div class="brandLine" id="brandLine">💛 אור הלב™</div>
-<div class="sub" id="subtitle">עולם פתוח של מעשים טובים 💛</div><div class="chips"><span>✨ 3D</span><span>💛 Kindness</span><span dir="ltr">🎂 5→18</span></div><div id="safetyBadge">🛡️ בטוח לילדים · בלי צ׳אט · בלי פרסומות · בלי קניות</div><div id="agePickLabel">🎂 בחרו גיל — אפשר לעבור לגיל אחר</div><div class="ageRow" id="startAges" role="group" aria-label="Age"><button type="button" data-age="5" class="current"><bdi>5</bdi><small>⭐</small><small>עכשיו</small></button><button type="button" data-age="7" class=""><bdi>7</bdi><small>⭐⭐</small></button><button type="button" data-age="9" class=""><bdi>9</bdi><small>⭐⭐⭐</small></button><button type="button" data-age="11" class=""><bdi>11</bdi><small>⭐⭐⭐⭐</small></button><button type="button" data-age="12" class=""><bdi>12</bdi><small>⭐⭐⭐⭐ 🚲</small></button><button type="button" data-age="13" class=""><bdi>13</bdi><small>⭐⭐⭐⭐⭐</small></button><button type="button" data-age="15" class=""><bdi>15</bdi><small>⭐⭐⭐⭐⭐⭐</small></button><button type="button" data-age="18" class=""><bdi>18</bdi><small>⭐⭐⭐⭐⭐⭐⭐</small></button></div><div id="agePreview" aria-live="polite"></div><div id="choose" style="font-weight:900">בחרו דמות</div><div id="chars"><div class="char sel" data-i="0"><img class="thumb" alt="" src="assets/concept/char-0.webp?v=9.7"><b>נועם</b></div><div class="char " data-i="1"><img class="thumb" alt="" src="assets/concept/char-1.webp?v=9.7"><b>איתי</b></div><div class="char " data-i="2"><img class="thumb" alt="" src="assets/concept/char-2.webp?v=9.7"><b>יונתן</b></div><div class="char " data-i="3"><img class="thumb" alt="" src="assets/concept/char-3.webp?v=9.7"><b>עומר</b></div><div class="char " data-i="4"><img class="thumb" alt="" src="assets/concept/char-4.webp?v=9.7"><b>מיה</b></div><div class="char " data-i="5"><img class="thumb" alt="" src="assets/concept/char-5.webp?v=9.7"><b>נועה</b></div><div class="char " data-i="6"><img class="thumb" alt="" src="assets/concept/char-6.webp?v=9.7"><b>תמר</b></div><div class="char " data-i="7"><img class="thumb" alt="" src="assets/concept/char-7.webp?v=9.7"><b>ליאן</b></div></div>
+<div class="sub" id="subtitle">עולם פתוח של מעשים טובים 💛</div><div class="chips"><span>✨ 3D</span><span>💛 Kindness</span><span dir="ltr">🎂 5→18</span></div><div id="safetyBadge">🛡️ בטוח לילדים · בלי צ׳אט · בלי פרסומות · בלי קניות</div><div id="agePickLabel">🎂 בחרו גיל — אפשר לעבור לגיל אחר</div><div class="ageRow" id="startAges" role="group" aria-label="Age"><button type="button" data-age="5" class="current"><bdi>5</bdi><small>⭐</small><small>עכשיו</small></button><button type="button" data-age="7" class=""><bdi>7</bdi><small>⭐⭐</small></button><button type="button" data-age="9" class=""><bdi>9</bdi><small>⭐⭐⭐</small></button><button type="button" data-age="11" class=""><bdi>11</bdi><small>⭐⭐⭐⭐</small></button><button type="button" data-age="12" class=""><bdi>12</bdi><small>⭐⭐⭐⭐ 🚲</small></button><button type="button" data-age="13" class=""><bdi>13</bdi><small>⭐⭐⭐⭐⭐</small></button><button type="button" data-age="15" class=""><bdi>15</bdi><small>⭐⭐⭐⭐⭐⭐</small></button><button type="button" data-age="18" class=""><bdi>18</bdi><small>⭐⭐⭐⭐⭐⭐⭐</small></button></div><div id="agePreview" aria-live="polite"></div><div id="choose" style="font-weight:900">בחרו דמות</div><div id="chars"><div class="char sel" data-i="0"><img class="thumb" alt="" src="assets/concept/char-0.webp?v=9.8"><b>נועם</b></div><div class="char " data-i="1"><img class="thumb" alt="" src="assets/concept/char-1.webp?v=9.8"><b>איתי</b></div><div class="char " data-i="2"><img class="thumb" alt="" src="assets/concept/char-2.webp?v=9.8"><b>יונתן</b></div><div class="char " data-i="3"><img class="thumb" alt="" src="assets/concept/char-3.webp?v=9.8"><b>עומר</b></div><div class="char " data-i="4"><img class="thumb" alt="" src="assets/concept/char-4.webp?v=9.8"><b>מיה</b></div><div class="char " data-i="5"><img class="thumb" alt="" src="assets/concept/char-5.webp?v=9.8"><b>נועה</b></div><div class="char " data-i="6"><img class="thumb" alt="" src="assets/concept/char-6.webp?v=9.8"><b>תמר</b></div><div class="char " data-i="7"><img class="thumb" alt="" src="assets/concept/char-7.webp?v=9.8"><b>ליאן</b></div></div>
 <div id="loadBox" role="status" aria-live="polite" style="display:none"><div id="loadTitle"></div><div id="loadSub"></div><div id="loadBar"><div id="loadFill"></div></div><div id="loadPct" dir="ltr">0%</div><button id="loadRetry"></button></div>
 <button id="enter">נכנסים לעיר! ▶</button><br><button id="resetStart">🔄 התחילו מחדש</button><div class="familyRow"><button id="startParents" type="button">👨‍👩‍👧 הורים</button><button id="startSibling" type="button">👧👦 משחק אחים יחד</button></div><div id="hint" style="margin-top:12px;color:#456;font-weight:700">WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה · 🎥 לאיפוס מצלמה</div><div id="credits" style="margin-top:8px;color:#789;font-size:12px;font-weight:700">דמויות ריאליסטיות: Microsoft Rocketbox · MIT</div><div id="rightsLine">© 2026 חיים לוי · אור הלב™ · כל מעשה טוב משנה עולם™ · כל הזכויות שמורות</div><div class="legalBtns"><button type="button" id="termsBtn">📜 תנאי שימוש</button><button type="button" id="privacyBtn">🔒 פרטיות</button></div></div></div>
 <div id="rotateOverlay" role="dialog" aria-modal="true" aria-labelledby="rotateTitle" aria-describedby="rotateSub"><div class="rotateCard"><div class="rotatePhone" aria-hidden="true"><span>💛</span></div><h2 id="rotateTitle">סובבו את הטלפון לרוחב</h2><p id="rotateSub">כדי לשחק באור הלב™, המשחק עובד רק במסך רחב 💛</p><p id="rotateAlt" dir="ltr">Turn your phone sideways</p></div></div>
 <div id="langPanel" role="dialog" aria-modal="true" aria-label="Language"><div class="langCard"><div style="font-size:40px">🌐</div><div class="langGrid" role="listbox" aria-label="Language"><button type="button" role="option" aria-selected="false" data-lang="he">עברית</button><button type="button" role="option" aria-selected="false" data-lang="en">English</button><button type="button" role="option" aria-selected="false" data-lang="fr">Français</button><button type="button" role="option" aria-selected="false" data-lang="es">Español</button><button type="button" role="option" aria-selected="false" data-lang="zh">中文简体</button><button type="button" role="option" aria-selected="false" data-lang="tw">繁體中文</button></div></div></div>
 <div id="legalPanel" role="dialog" aria-modal="true" aria-labelledby="legalTitle"><div class="legalCard"><h2 id="legalTitle"></h2><div id="legalBody"></div><div style="text-align:center"><button id="legalClose" type="button"></button></div></div></div>
 <div id="agePanel" role="dialog" aria-modal="true" aria-labelledby="ageTitle"><div class="ageCard"><h2 id="ageTitle"></h2><p id="ageSub"></p><div class="ageGrid" id="ageGrid" role="group" aria-label="Age"></div><div id="ageConfirm"><div id="ageConfirmText"></div><div class="ageConfirmBtns"><button id="ageYes" type="button"></button><button id="ageNo" type="button"></button></div></div><button id="ageClose" type="button"></button></div></div>
-<script src="family.js?v=9.7"></script>
+<script src="family.js?v=9.8"></script>
 <script>
 /* v9.0 static entrance (חיים: זה עושה רינדור לפני הכניסה): this page
    paints instantly from HTML + thumbs. NO Three.js, NO WebGL, NO city
@@ -235,14 +235,14 @@ var AGE_EMOJI={5:'🧸',7:'🌈',9:'⚽',10:'🎒',11:'📚',12:'🚲',13:'🎧'
 var AGE_H={5:1.58,7:1.98,9:2.32,10:2.52,11:2.68,12:2.88,13:3.02,15:3.26,16:3.40,18:3.62};
 var AGE_BG={5:'#ffe0ec',7:'#e0f7fa',9:'#e8f5e9',10:'#e3f2fd',11:'#f3e5f5',12:'#ffebee',13:'#e8eaf6',15:'#e3f2fd',16:'#ede7f6',18:'#fff3e0'};
 var AGE_ACC={5:'🧸',7:'🌈',9:'⚽',10:'🎒',11:'📚',12:'🪖',13:'🎧',15:'🎧',16:'🎸',18:'💛'};
-function conceptImg(i,age){return 'assets/concept/char-'+i+'.webp?v=9.7'}
+function conceptImg(i,age){return 'assets/concept/char-'+i+'.webp?v=9.8'}
 function curAge(){var s=save();var a=s.age||5;var b=5;
  D.ages.forEach(function(x){if(a>=x)b=x});return b}
 function render(){
  var t=D.t[lang];
  document.documentElement.lang=lang==='zh'?'zh-Hans':lang==='tw'?'zh-Hant':lang;
  document.documentElement.dir=lang==='he'?'rtl':'ltr';
- document.title=D.mottoes[lang][mottoIdx]+' 💛 v9.7';
+ document.title=D.mottoes[lang][mottoIdx]+' 💛 v9.8';
  $('title').textContent=D.mottoes[lang][mottoIdx];
  $('brandLine').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');
  $('subtitle').textContent=t.sub;$('choose').textContent=t.choose;
@@ -264,7 +264,7 @@ function render(){
  var ch=Math.round(92+(AGE_H[ca]-1.58)/(3.62-1.58)*80);
  $('chars').innerHTML=D.chars[lang].map(function(n,i){
   return '<div class="char '+(i===sel?'sel':'')+'" data-i="'+i+'" style="background:linear-gradient(180deg,'+AGE_BG[ca]+',#ffffff)">'+
-  '<div class="stage"><img class="thumb" alt="" src="assets/concept/char-'+i+'.webp?v=9.7"></div><b>'+n+' '+AGE_EMOJI[ca]+' 🎂'+ca+'</b></div>'}).join('');
+  '<div class="stage"><img class="thumb" alt="" src="assets/concept/char-'+i+'.webp?v=9.8"></div><b>'+n+' '+AGE_EMOJI[ca]+' 🎂'+ca+'</b></div>'}).join('');
  document.querySelectorAll('#chars .char').forEach(function(el){
   el.onclick=function(){sel=+el.dataset.i;
    localStorage.setItem('city-kindness-char',sel);render()}});
@@ -353,7 +353,7 @@ window.__entranceMottoTimer=setInterval(function(){
  mottoIdx=(mottoIdx+1)%D.mottoes[lang].length;
  var el=$('title');el.classList.add('mottoFade');
  setTimeout(function(){el.textContent=D.mottoes[lang][mottoIdx];
-  document.title=D.mottoes[lang][mottoIdx]+' 💛 v9.7';
+  document.title=D.mottoes[lang][mottoIdx]+' 💛 v9.8';
   el.classList.remove('mottoFade')},450)},4200);
 $('enter').onclick=function(){
  if(gameStarted)return;gameStarted=true;
@@ -380,7 +380,7 @@ $('enter').onclick=function(){
   if(window.__orHalevGameLoaded){clearInterval(tick);return}
   floor=Math.min(12,floor+1);window.__loadPctFloor=floor;
   $('loadFill').style.width=floor+'%';$('loadPct').textContent=floor+'%'},400);
- import('./game.js?v=9.7').catch(function(){
+ import('./game.js?v=9.8').catch(function(){
   clearInterval(tick);gameStarted=false;window.__orHalevWantEnter=false;
   $('loadTitle').textContent=t.loadError;
   $('loadSub').textContent=t.loadErrorSub;
