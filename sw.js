@@ -1,4 +1,4 @@
-// אור הלב™ service worker (v9.0 static entrance, game after Enter).
+// אור הלב™ service worker (v9.1 static entrance, game after Enter).
 // Character models/clips are immutable: cache-first, so the second
 // open is near-instant. The page itself is network-first so a new
 // version is never stuck behind an old cache. Three.js (unpkg) is
