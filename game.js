@@ -1,4 +1,4 @@
-// אור הלב™ v9.3 game module — loaded ONLY after the Enter click
+// אור הלב™ v9.4 game module — loaded ONLY after the Enter click
 // (חיים: זה עושה רינדור לפני הכניסה). The entrance in index.html is
 // static HTML + thumbs; no Three.js download, no WebGL renderer, no
 // city build and no model preload happen before Enter is pressed.
@@ -670,7 +670,7 @@ function addCharProps(model,cfg){
     new THREE.CapsuleGeometry(r,len,4,10),mat(c,.5));m.position.set(x,y,z);
     m.rotation.x=rx;m.rotation.z=rz;m.castShadow=true;parent.add(m);return m};
   const acc=cfg.acc;
-  // v9.3 age look: younger = relatively bigger head (cute), older = natural
+  // v9.4 age look: younger = relatively bigger head (cute), older = natural
   if(head&&cfg.headScale)head.scale.multiplyScalar(cfg.headScale);
 
   // v7.5 modest clothing (חיים: דמויות צנועות יותר, ראש ובגדים):
@@ -703,6 +703,14 @@ function addCharProps(model,cfg){
     // long pants / leggings to the ankle (below-knee coverage)
     limbTube(B[s+'thigh'],s+'calf',.098*mScale,pantsC,1.04);
     limbTube(B[s+'calf'],s+'foot',.076*mScale,pantsC,.98)});
+  // v9.4 concept outfit: full colourful tunic over the torso (not
+  // just sleeves), belt and a gold heart — like the concept sheets.
+  if(B.spine)attachToBone(model,B.spine,g=>{
+    const tunic=new THREE.Mesh(new THREE.CylinderGeometry(.145*mScale,.185*mScale,.52*mScale,26,1,true),
+      new THREE.MeshStandardMaterial({color:shirtC,roughness:.68,side:THREE.DoubleSide}));
+    tunic.name='conceptTunic';tunic.position.y=.10*mScale;tunic.castShadow=true;g.add(tunic);
+    const belt=tor(.175*mScale,.020*mScale,0x6d4c2f,0,-.10*mScale,0,g);belt.name='conceptBelt';belt.rotation.x=Math.PI/2;
+    const heart=ball(.045*mScale,0xffd54f,0,.20*mScale,.155*mScale,g,1,1,.45);heart.name='goldHeartBadge'});
   const spineB=B.spine,spine2B=B.spine2||B.spine1;
   if(spine2B)attachToBone(model,spine2B,g=>{
     // chest panel: high, modest neckline, no exposed midriff
@@ -721,9 +729,9 @@ function addCharProps(model,cfg){
     if(cfg.girl){
       // skirt below the knee over leggings
       const skirt=new THREE.Mesh(new THREE.CylinderGeometry(
-        .165*mScale,.245*mScale,.52*mScale,28,1,true),
+        .20*mScale,.32*mScale,.66*mScale,28,1,true),
         new THREE.MeshStandardMaterial({map:fabricTexture(pantsC,0xff8fab),roughness:.82,side:THREE.DoubleSide}));
-      skirt.name='modestSkirtBelowKnee';skirt.position.y=-.30*mScale;
+      skirt.name='modestSkirtBelowKnee';skirt.position.y=-.36*mScale;
       skirt.castShadow=true;g.add(skirt);}});
   // v7.8 elegant modest head covering for EVERY girl/woman
   // (חיים: וכיסוי ראש כלשהוא לנשים): a neat scarf covering the
@@ -754,7 +762,7 @@ function addCharProps(model,cfg){
   // modest head covering (v7.8). Modest and tidy, no religious marker.
   if(head&&!cfg.girl)attachToBone(model,head,g=>{
     const hatC=cfg.hat||cfg.shirt||0x1e5aa8;
-    const hs=(modestAdult?1.07:1)*(cfg.headScale||1); // adult/teen heads a touch larger
+    const hs=(modestAdult?1.07:1)*(cfg.headScale||1)*(cfg.hatScale||1); // v9.4 big concept cap, huge at age 5
     const dome=ball(.102*hs,hatC,0,.130*hs,-.014,g,.96,.72,1.02);
     dome.name='boyCap';
     const band=tor(.098*hs,.015*hs,hatC,0,.090*hs,-.008,g);
@@ -767,10 +775,29 @@ function addCharProps(model,cfg){
     const badge=ball(.023*hs,0xffd54f,0,.128*hs,.092*hs,g,1,1,.45);
     badge.name='boyCapBadge'});
 
+  // v9.4 CONCEPT FACE (חיים: כמו תמונות הקונספט) — big shiny eyes,
+  // huge rosy cheeks, hair fringe, clear smile, on every character.
   if(head)attachToBone(model,head,g=>{const hs=(modestAdult?1.07:1)*(cfg.headScale||1);
-    [-1,1].forEach(sd=>{const ck=cfg.cheek||1;const ch=ball(.026*hs*ck,0xff9e9e,sd*.062*hs,.028*hs,.092*hs,g,1,.72,.35);ch.name='rosyCheek';ch.material.transparent=true;ch.material.opacity=Math.min(.95,.75*ck);
-      const shine=ball(.008*hs,0xffffff,sd*.034*hs,.072*hs,.108*hs,g);shine.name='eyeShine';shine.material=new THREE.MeshBasicMaterial({color:0xffffff})});
-    const smile=tor(.028*hs,.0045*hs,0x8d4a3a,0,.012*hs,.104*hs,g,Math.PI);smile.name='smile';smile.rotation.z=Math.PI;smile.scale.set(1,.72,1)});
+    const hairC=new THREE.Color(cfg.hair||'#4a2c14').getHex();
+    [-1,1].forEach(sd=>{const ck=cfg.cheek||1;
+      const ch=ball(.034*hs*Math.min(1.6,ck),0xff8fa3,sd*.066*hs,.020*hs,.090*hs,g,1.15,.8,.35);ch.name='rosyCheek';ch.material.transparent=true;ch.material.opacity=.92;
+      const white=ball(.023*hs,0xffffff,sd*.038*hs,.070*hs,.098*hs,g,1,1.25,.55);white.name='bigEyeWhite';white.material=new THREE.MeshBasicMaterial({color:0xffffff});
+      const iris=ball(.0135*hs,new THREE.Color(cfg.eye||'#5b3a1e').getHex(),sd*.038*hs,.068*hs,.112*hs,g,1,1.2,.5);iris.name='bigEyeIris';iris.material=new THREE.MeshBasicMaterial({color:new THREE.Color(cfg.eye||'#5b3a1e')});
+      const pupil=ball(.007*hs,0x1a1008,sd*.038*hs,.068*hs,.120*hs,g,1,1.2,.5);pupil.name='bigEyePupil';pupil.material=new THREE.MeshBasicMaterial({color:0x1a1008});
+      const shine=ball(.0045*hs,0xffffff,sd*.033*hs,.078*hs,.126*hs,g);shine.name='eyeShine';shine.material=new THREE.MeshBasicMaterial({color:0xffffff});
+      const brow=tor(.020*hs,.004*hs,hairC,sd*.038*hs,.102*hs,.104*hs,g,Math.PI);brow.name='brow';brow.scale.set(1,.55,1);
+      const fringe=ball(.030*hs,hairC,sd*.045*hs,.128*hs,.072*hs,g,1.25,.62,.8);fringe.name='hairFringe'});
+    const smile=tor(.032*hs,.0055*hs,0xb23a48,0,.010*hs,.102*hs,g,Math.PI);smile.name='smile';smile.rotation.z=Math.PI;smile.scale.set(1,.78,1);
+    const nose=ball(.009*hs,0xe8a87c,0,.042*hs,.112*hs,g,.8,1,.6);nose.name='nose'});
+  if(head&&acc==='helmet')attachToBone(model,head,g=>{
+    const hs=(modestAdult?1.07:1)*(cfg.headScale||1)*1.18;
+    const dome=ball(.118*hs,0xffd54f,0,.105*hs,-.01,g,1,.82,1.05);dome.name='bikeHelmet';
+    const stripe=ball(.05*hs,0xe53935,0,.165*hs,-.01,g,.55,.5,1.9);stripe.name='bikeHelmetStripe';
+    [-1,1].forEach(s=>cap3(.006*hs,.09*hs,0x37474f,s*.085*hs,.0,.03,g))});
+  if(head&&acc==='bow'&&cfg.ageYears<=7)attachToBone(model,head,g=>{
+    const hs=(cfg.headScale||1)*1.15;
+    [-1,1].forEach(s=>{const w=ball(.038*hs,0xff4081,.05+s*.042*hs,.20*hs,.02,g,1.35,.8,.55);w.name='hugeBow';w.rotation.z=s*.5});
+    ball(.02*hs,0xffd54f,.05,.20*hs,.05,g)});
   if(head&&(acc==='glasses'||cfg.glasses))attachToBone(model,head,g=>{
     [-1,1].forEach(s=>{const gl=tor(.03,.0035,0x37474f,s*.036,.062,.1,g);
       gl.scale.set(1.3,1,1);
@@ -945,31 +972,37 @@ function animateKid(g,t,dt){
       u.bones.spine1.rotation.x+=.2;
       if(u.bones.spine2)u.bones.spine2.rotation.x+=.14;
       if(u.bones.neck)u.bones.neck.rotation.x-=.2}}}
-// v9.3 age looks (חיים: דמויות שונות בגילאים שונים — גיל 5 חמוד
+// v9.4 age looks (חיים: דמויות שונות בגילאים שונים — גיל 5 חמוד
 // וקטן, לעומת 10, 12, 15, 18): every age has its own height,
 // proportions (head size, body width, rosy cheeks), outfit palette,
 // hat/head-covering colour and backpack. Free: same Rocketbox
 // models, scaled/coloured in code. Modesty kept at every age.
 const AGE_LOOK={
-5:{h:2.02,head:1.20,full:1.34,cheek:1.7,shirt:0xff8a65,pants:0x4fc3f7,hat:0xffca28,cover:0xff8fab,pack:0xff4081,packScale:.8,emoji:'🧸'},
-7:{h:2.28,head:1.13,full:1.30,cheek:1.45,shirt:0x26a69a,pants:0xffd54f,hat:0x26a69a,cover:0x4db6ac,pack:0xffca28,packScale:.9,emoji:'🌈'},
-9:{h:2.52,head:1.07,full:1.27,cheek:1.25,shirt:0x43a047,pants:0x283593,hat:0x2e7d32,cover:0x66bb6a,pack:0x29b6f6,packScale:1,emoji:'⚽'},
-10:{h:2.64,head:1.04,full:1.26,cheek:1.15,shirt:0x1e88e5,pants:0xfb8c00,hat:0x1565c0,cover:0x42a5f5,pack:0xff7043,packScale:1,emoji:'🎒'},
-11:{h:2.76,head:1.02,full:1.25,cheek:1.05,shirt:0x7e57c2,pants:0x00897b,hat:0x5e35b1,cover:0x9575cd,pack:0xffca28,packScale:1.05,emoji:'📚'},
-12:{h:2.88,head:1.0,full:1.24,cheek:.95,shirt:0xe53935,pants:0x1e5aa8,hat:0xc62828,cover:0xef5350,pack:0x1e88e5,packScale:1.05,emoji:'🚲'},
-13:{h:2.98,head:.99,full:1.22,cheek:.85,shirt:0x3949ab,pants:0x26a69a,hat:0x283593,cover:0x5c6bc0,pack:0x66bb6a,packScale:1.1,emoji:'🎧'},
-15:{h:3.10,hue:150,head:.97,full:1.19,cheek:.7,shirt:0x0d47a1,pants:0x37474f,hat:0x0d47a1,cover:0x1976d2,pack:0,emoji:'🌟'},
-16:{h:3.18,hue:250,head:.96,full:1.18,cheek:.6,shirt:0x6a1b9a,pants:0x263238,hat:0x4a148c,cover:0x8e24aa,pack:0,emoji:'🎸'},
-18:{h:3.28,hue:205,head:.95,full:1.17,cheek:.5,shirt:0x102a52,pants:0x212121,hat:0x102a52,cover:0x1e5aa8,pack:0,emoji:'💛'}};
+5:{h:1.58,head:1.48,full:1.52,cheek:2.2,shirt:0xff7043,pants:0x29b6f6,hat:0xffca28,cover:0xff4081,pack:0xff4081,packScale:.85,hatScale:1.55,acc:'bow',emoji:'🧸'},
+7:{h:1.98,head:1.30,full:1.42,cheek:1.9,shirt:0x00bfa5,pants:0xffd54f,hat:0x00bfa5,cover:0x26c6da,pack:0xffca28,packScale:.95,hatScale:1.35,emoji:'🌈'},
+9:{h:2.32,head:1.16,full:1.34,cheek:1.6,shirt:0x43a047,pants:0x283593,hat:0x2e7d32,cover:0x66bb6a,pack:0x29b6f6,packScale:1,hatScale:1.2,emoji:'⚽'},
+10:{h:2.52,head:1.10,full:1.30,cheek:1.45,shirt:0x1e88e5,pants:0xfb8c00,hat:0x1565c0,cover:0x42a5f5,pack:0xff7043,packScale:1.05,hatScale:1.12,emoji:'🎒'},
+11:{h:2.68,head:1.05,full:1.27,cheek:1.3,shirt:0x8e24aa,pants:0x00897b,hat:0x6a1b9a,cover:0xab47bc,pack:0xffca28,packScale:1.1,hatScale:1.05,emoji:'📚'},
+12:{h:2.88,head:1.0,full:1.24,cheek:1.15,shirt:0xe53935,pants:0x1e5aa8,hat:0xffd54f,cover:0xef5350,pack:0x1e88e5,packScale:1.1,hatScale:1.15,acc:'helmet',emoji:'🚲'},
+13:{h:3.02,head:.98,full:1.20,cheek:1.0,shirt:0x3949ab,pants:0x26a69a,hat:0x283593,cover:0x5c6bc0,pack:0x66bb6a,packScale:1.15,hatScale:1,acc:'headphones',emoji:'🎧'},
+15:{h:3.26,head:.95,full:1.14,cheek:.8,shirt:0x0d47a1,pants:0x263238,hat:0x0d47a1,cover:0x1976d2,pack:0,hatScale:.95,acc:'headphones',emoji:'🌟'},
+16:{h:3.40,head:.93,full:1.12,cheek:.7,shirt:0x4a148c,pants:0x212121,hat:0x311b92,cover:0x7b1fa2,pack:0,hatScale:.92,emoji:'🎸'},
+18:{h:3.62,head:.90,full:1.16,cheek:.55,shirt:0x102a52,pants:0x37474f,hat:0x6d4c2f,cover:0x8e5a7a,pack:0,hatScale:.9,emoji:'💛'}};
 function ageLookFor(age){let b=5;for(const a of [5,7,9,10,11,12,13,15,16,18])if(age>=a)b=a;return AGE_LOOK[b]}
 function playerHeightForAge(age){return ageLookFor(age).h}
+function ageModelFor(char,age){
+  const i=CHARS.indexOf(char);
+  if(age>=18)return char.girl?['mom','aunt','teacher','librarian'][Math.max(0,i-4)%4]:['dad','neighbor','coach','mayor'][Math.max(0,i)%4];
+  if(age>=12)return char.girl?'teen-girl':'teen-boy';
+  if(age>=7&&!char.girl)return char.model==='boy1'?'boy2':'boy1';
+  return char.model}
 function playerCfgForAge(char,age){
   const L=ageLookFor(age);
   return Object.assign({},char,{
-    model:age>=15?(char.girl?'teen-girl':'teen-boy'):char.model,
-    ageLook:1,headScale:L.head,full:L.full,cheek:L.cheek,
-    shirt:L.shirt,pants:L.pants,hat:L.hat,cover:L.cover,
-    pack:L.pack,packScale:L.packScale||1,hue:L.hue||char.hue||0})}
+    model:ageModelFor(char,age),
+    ageLook:1,ageYears:age,headScale:L.head,full:L.full,cheek:L.cheek,
+    shirt:L.shirt,pants:L.pants,hat:L.hat,cover:L.cover,hatScale:L.hatScale||1,
+    acc:L.acc||char.acc,pack:L.pack,packScale:L.packScale||1,hue:L.hue||char.hue||0})}
 function surfaceHeightAt(x,z){if(Math.hypot(x,z)<=17)return .22;
 if(Math.abs(x)<=5.5&&z>=6&&z<=31)return .14;
 if(Math.abs(x)<=4.5||Math.abs(z)<=4.5||Math.abs(Math.abs(x)-34)<=4||Math.abs(Math.abs(z)-34)<=4)return .13;
@@ -1604,7 +1637,7 @@ function switchAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
  toast(T[lang].ageDone.replace('{age}',age)
   .replace('{mission}',pick(m)));sfx('success')}
 function refresh(){const t=T[lang];document.documentElement.lang=lang==='zh'?'zh-Hans':lang==='tw'?'zh-Hant':lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=mottoText(mottoIdx)+' 💛 v9.3';
+document.title=mottoText(mottoIdx)+' 💛 v9.4';
 updateEntranceMotto(false);$('brandLine').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
 $('logo').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');if($('mottoBanner').classList.contains('show')){$('mottoBanner').dir=lang==='he'?'rtl':'ltr';$('mottoBanner').querySelector('.mottoText').textContent=mottoText(mottoIdx-1)}$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent='🌐 '+LANG_NAMES[lang]+' ▾';$('credits').textContent=t.credits;$('rightsLine').textContent=t.rights;$('rightsHud').textContent=t.rights;$('termsBtn').textContent=t.termsBtn;$('privacyBtn').textContent=t.privacyBtn;$('legalClose').textContent=t.legalClose;if($('legalPanel').classList.contains('show'))openLegal(legalKind);document.querySelectorAll('#langPanel button').forEach(b=>{b.classList.toggle('current',b.dataset.lang===lang);b.setAttribute('aria-selected',b.dataset.lang===lang?'true':'false');b.textContent=(b.dataset.lang===lang?'✓ ':'')+LANG_NAMES[b.dataset.lang]});
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent=T[lang].ageBtn.replace('{age}',S.age);$('agePickLabel').textContent=T[lang].agePick;$('ageTitle').textContent=T[lang].ageTitle;$('ageSub').textContent=T[lang].ageSub;$('ageYes').textContent=T[lang].ageYes;$('ageNo').textContent=T[lang].ageNo;$('ageClose').textContent=T[lang].ageClose;renderAgeSelectors();
@@ -2152,7 +2185,7 @@ __jets.forEach((j,i)=>j.scale.y=1+Math.sin(t*7+i)*.18);
 __drops.forEach(d=>{const p=(d.userData.p+t*.55)%1,a=d.userData.a;
 d.position.set(Math.cos(a)*(0.5+p*3.4),5.6+p*1.1-p*p*3.4,Math.sin(a)*(0.5+p*3.4))});
 heart.scale.setScalar(1+Math.sin(t*3)*.07);
-const camDist=(innerWidth<innerHeight?19.5:15)+((bikeState&&bikeState.riding)?2.6:0),head=new THREE.Vector3(player.position.x,player.position.y+playerHeightForAge(S.age)*.92,player.position.z);
+const camDist=(window.__camDistOverride||(innerWidth<innerHeight?19.5:15))+((bikeState&&bikeState.riding)?2.6:0) /* camDist=(innerWidth<innerHeight?19.5:15)+((bikeState&&bikeState.riding)?2.6:0) */,head=new THREE.Vector3(player.position.x,player.position.y+playerHeightForAge(S.age)*.92,player.position.z);
 let camPos=new THREE.Vector3(
 player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,
 player.position.y+Math.sin(camPitch)*camDist+2,
@@ -2376,7 +2409,7 @@ if(F){F.setHooks({
  $('startSibling').onclick=()=>{const f=F.get();f.sibling=!f.sibling;
   localStorage.setItem('or-halev-family-v1',JSON.stringify(f));
   buildSibling();refresh()}}
-window.__cityDebug={version:'9.3',family:()=>F,sibling:()=>sibling,
+window.__cityDebug={version:'9.4',setCam:(y,pitch)=>{camYaw=y;if(pitch!==undefined)camPitch=pitch},setChar:i=>{sel=i;rebuildPlayer()},family:()=>F,sibling:()=>sibling,
  storyStages:()=>storyStages,refreshStoryWorld,buildSibling,parentsCheer,
  speakMission,familyPaused:()=>familyPaused,TR,ZH,T,LANGS,pick,trEn,setLang,openLangPanel,lang:()=>lang,DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
 player:()=>player,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,essentialReady:()=>essentialReady,canEnter,backgroundProgress:()=>({done:loadedFileKeys.size,total:MODEL_FILES.length+CLIP_FILES.length,backgroundDone,essentialBytesDone,essentialBytesTotal}),loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2)),
