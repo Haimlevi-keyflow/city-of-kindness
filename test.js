@@ -830,7 +830,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
   "Tourne ton téléphone à l'horizontale","Gira tu teléfono a horizontal",
   "Défi des champions","Desafío de campeones","langPanel","openLangPanel",
   "function setLang(l)","localStorage.setItem('city-kindness-lang',lang)",
-  "עברית · English · Français · Español"]
+  "langGrid"]
  .forEach(x=>assert(h.includes(x),"missing v7.2 "+x));
  // T dictionary: identical key sets in all 4 languages
  let s=h.slice(h.indexOf("const T={"),h.indexOf("// v7.2: French"));
@@ -1226,3 +1226,22 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
  new vm.Script(fam);
  new vm.Script(game.replace(/^import[^;]+;$/gm,""));
  console.log("city-of-kindness v9.0 all-8-family-features tests OK");}
+
+
+// Language tab: one button showing current language opens a vertical
+// list; all languages are not written in a row on the entrance.
+{const fs=require("fs"),idx=fs.readFileSync(__dirname+"/index.html","utf8"),
+ game=fs.readFileSync(__dirname+"/game.js","utf8");
+ assert(!idx.includes("עברית · English · Français · Español · 中文简体 · 繁體中文"),
+  "all languages not written in a row");
+ for(const x of ['id="startLang"','id="langBtn"','aria-haspopup="listbox"',
+  'aria-expanded="false"','role="listbox"','role="option"',
+  "LANG_NAMES[lang]+' ▾'","function openLang()","function closeLang()",
+  ".langGrid{display:flex;flex-direction:column"])
+  assert(idx.includes(x),"language tab "+x);
+ assert((idx.match(/role="option"/g)||[]).length===6,"6 language options");
+ assert(game.includes("function closeLangPanel()")&&
+  game.includes("closeLangPanel();refresh()"),"select closes language list");
+ assert(game.includes("aria-selected")&&game.includes("'✓ '"),
+  "current language marked");
+ console.log("city-of-kindness language-tab dropdown tests OK");}

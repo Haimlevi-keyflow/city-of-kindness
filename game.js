@@ -1316,7 +1316,7 @@ function switchAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
 function refresh(){const t=T[lang];document.documentElement.lang=lang==='zh'?'zh-Hans':lang==='tw'?'zh-Hant':lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
 document.title=mottoText(mottoIdx)+' 💛 v9.0';
 updateEntranceMotto(false);$('brandLine').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
-$('logo').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');if($('mottoBanner').classList.contains('show')){$('mottoBanner').dir=lang==='he'?'rtl':'ltr';$('mottoBanner').querySelector('.mottoText').textContent=mottoText(mottoIdx-1)}$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent='🌐 '+LANG_NAMES[lang];$('credits').textContent=t.credits;$('rightsLine').textContent=t.rights;$('rightsHud').textContent=t.rights;$('termsBtn').textContent=t.termsBtn;$('privacyBtn').textContent=t.privacyBtn;$('legalClose').textContent=t.legalClose;if($('legalPanel').classList.contains('show'))openLegal(legalKind);document.querySelectorAll('#langPanel button').forEach(b=>b.classList.toggle('current',b.dataset.lang===lang));
+$('logo').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');if($('mottoBanner').classList.contains('show')){$('mottoBanner').dir=lang==='he'?'rtl':'ltr';$('mottoBanner').querySelector('.mottoText').textContent=mottoText(mottoIdx-1)}$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent='🌐 '+LANG_NAMES[lang]+' ▾';$('credits').textContent=t.credits;$('rightsLine').textContent=t.rights;$('rightsHud').textContent=t.rights;$('termsBtn').textContent=t.termsBtn;$('privacyBtn').textContent=t.privacyBtn;$('legalClose').textContent=t.legalClose;if($('legalPanel').classList.contains('show'))openLegal(legalKind);document.querySelectorAll('#langPanel button').forEach(b=>{b.classList.toggle('current',b.dataset.lang===lang);b.setAttribute('aria-selected',b.dataset.lang===lang?'true':'false');b.textContent=(b.dataset.lang===lang?'✓ ':'')+LANG_NAMES[b.dataset.lang]});
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent=T[lang].ageBtn.replace('{age}',S.age);$('agePickLabel').textContent=T[lang].agePick;$('ageTitle').textContent=T[lang].ageTitle;$('ageSub').textContent=T[lang].ageSub;$('ageYes').textContent=T[lang].ageYes;$('ageNo').textContent=T[lang].ageNo;$('ageClose').textContent=T[lang].ageClose;renderAgeSelectors();
 $('resetBtn').title=t.reset;updateSoundBtn();$('resetStart').textContent=t.reset;
 if(F){$('parentBtn').title=F.t().parents;$('voiceBtn').textContent=F.get().voice?'🎙️':'🔇';$('voiceBtn').title=F.t().voice;$('safetyBadge').textContent=F.safety();$('startParents').textContent=F.t().parents;$('startSibling').textContent=F.t().sibling+': '+(F.get().sibling?F.t().on:F.t().off)}
@@ -1444,14 +1444,17 @@ if(st){st.style.transition='transform .14s ease-out';st.style.transform='transla
 function clearMovement(){target=null;pathQueue=[];tapMarker.visible=false;vel.set(0,0,0);resetJoystick()}
 function setLang(l){if(!LANGS.includes(l))return;clearMovement();lang=l;
  localStorage.setItem('city-kindness-lang',lang);
- $('langPanel').classList.remove('show');refresh()}
+ closeLangPanel();refresh()}
+function setLangExpanded(open){$('startLang').setAttribute('aria-expanded',open?'true':'false');$('langBtn').setAttribute('aria-expanded',open?'true':'false')}
+function closeLangPanel(){$('langPanel').classList.remove('show');setLangExpanded(false)}
 function openLangPanel(){clearMovement();
  if(F&&F.get().langLock&&F.get().pin){F.openPanel();return}
- document.querySelectorAll('#langPanel button').forEach(b=>b.classList.toggle('current',b.dataset.lang===lang));
+ document.querySelectorAll('#langPanel button').forEach(b=>{b.classList.toggle('current',b.dataset.lang===lang);b.setAttribute('aria-selected',b.dataset.lang===lang?'true':'false');b.textContent=(b.dataset.lang===lang?'✓ ':'')+LANG_NAMES[b.dataset.lang]});
  $('langPanel').classList.add('show')}
 $('langBtn').onclick=openLangPanel;$('startLang').onclick=openLangPanel;
 document.querySelectorAll('#langPanel button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
-$('langPanel').addEventListener('click',e=>{if(e.target.id==='langPanel')$('langPanel').classList.remove('show')});
+$('langPanel').addEventListener('click',e=>{if(e.target.id==='langPanel')closeLangPanel()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLangPanel()});
 // v7.4 rights: internal terms/privacy pages in all 6 languages
 let legalKind='terms';
 function openLegal(kind){legalKind=kind;const t=T[lang];$('legalPanel').dir=lang==='he'?'rtl':'ltr';$('legalTitle').textContent=kind==='terms'?t.termsTitle:t.privacyTitle;$('legalBody').textContent=kind==='terms'?t.termsBody:t.privacyBody;$('legalClose').textContent=t.legalClose;$('legalPanel').classList.add('show')}
