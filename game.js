@@ -1,4 +1,4 @@
-// אור הלב™ v9.4 game module — loaded ONLY after the Enter click
+// אור הלב™ v9.6 game module — loaded ONLY after the Enter click
 // (חיים: זה עושה רינדור לפני הכניסה). The entrance in index.html is
 // static HTML + thumbs; no Three.js download, no WebGL renderer, no
 // city build and no model preload happen before Enter is pressed.
@@ -706,11 +706,18 @@ function addCharProps(model,cfg){
   // v9.4 concept outfit: full colourful tunic over the torso (not
   // just sleeves), belt and a gold heart — like the concept sheets.
   if(B.spine)attachToBone(model,B.spine,g=>{
-    const tunic=new THREE.Mesh(new THREE.CylinderGeometry(.145*mScale,.185*mScale,.52*mScale,26,1,true),
-      new THREE.MeshStandardMaterial({color:shirtC,roughness:.68,side:THREE.DoubleSide}));
+    const tunic=new THREE.Mesh(new THREE.CylinderGeometry(.150*mScale,.195*mScale,.54*mScale,30,1,true),
+      new THREE.MeshStandardMaterial({map:fabricTexture(shirtC,0xffffff),roughness:.66,side:THREE.DoubleSide}));
     tunic.name='conceptTunic';tunic.position.y=.10*mScale;tunic.castShadow=true;g.add(tunic);
-    const belt=tor(.175*mScale,.020*mScale,0x6d4c2f,0,-.10*mScale,0,g);belt.name='conceptBelt';belt.rotation.x=Math.PI/2;
-    const heart=ball(.045*mScale,0xffd54f,0,.20*mScale,.155*mScale,g,1,1,.45);heart.name='goldHeartBadge'});
+    const belt=tor(.182*mScale,.024*mScale,0x6d4c2f,0,-.10*mScale,0,g);belt.name='conceptBelt';belt.rotation.x=Math.PI/2;
+    const buckle=ball(.030*mScale,0xffd54f,0,-.10*mScale,.182*mScale,g,1.25,.85,.4);buckle.name='beltBuckle';
+    const heart=ball(.052*mScale,0xffd54f,-.075*mScale,.22*mScale,.150*mScale,g,1,1.12,.45);heart.name='goldHeartBadge';
+    // white collar, button row and pocket — storybook outfit detail
+    const col=tor(.085*mScale,.026*mScale,0xffffff,0,.365*mScale,.01*mScale,g);col.name='whiteCollar';col.rotation.x=Math.PI/2.1;
+    for(let i=0;i<4;i++){const btn=ball(.014*mScale,0xffffff,0,(.30-i*.11)*mScale,.168*mScale,g,1,1,.5);btn.name='tunicButton'}
+    const pocket=ball(.045*mScale,0xffffff,.085*mScale,.05*mScale,.165*mScale,g,1.15,.9,.35);pocket.name='tunicPocket';
+    const scarf=tor(.095*mScale,.030*mScale,cfg.girl?(cfg.cover||0xff8fab):0xffca28,0,.335*mScale,.02*mScale,g);scarf.name='colourScarf';scarf.rotation.x=Math.PI/2.15;
+    const scarfTail=ball(.040*mScale,cfg.girl?(cfg.cover||0xff8fab):0xffca28,.085*mScale,.16*mScale,.150*mScale,g,.75,1.9,.42);scarfTail.name='colourScarfTail';scarfTail.rotation.z=-.15});
   const spineB=B.spine,spine2B=B.spine2||B.spine1;
   if(spine2B)attachToBone(model,spine2B,g=>{
     // chest panel: high, modest neckline, no exposed midriff
@@ -729,10 +736,15 @@ function addCharProps(model,cfg){
     if(cfg.girl){
       // skirt below the knee over leggings
       const skirt=new THREE.Mesh(new THREE.CylinderGeometry(
-        .20*mScale,.32*mScale,.66*mScale,28,1,true),
+        .20*mScale,.40*mScale,.70*mScale,36,1,true),
         new THREE.MeshStandardMaterial({map:fabricTexture(pantsC,0xff8fab),roughness:.82,side:THREE.DoubleSide}));
-      skirt.name='modestSkirtBelowKnee';skirt.position.y=-.36*mScale;
-      skirt.castShadow=true;g.add(skirt);}});
+      skirt.name='modestSkirtBelowKnee';skirt.position.y=-.38*mScale;
+      skirt.castShadow=true;g.add(skirt);
+      const skirt2=new THREE.Mesh(new THREE.CylinderGeometry(
+        .17*mScale,.31*mScale,.42*mScale,36,1,true),
+        new THREE.MeshStandardMaterial({map:fabricTexture(0xffffff,pantsC),roughness:.85,side:THREE.DoubleSide,transparent:true,opacity:.92}));
+      skirt2.name='floralSkirtLayer';skirt2.position.y=-.28*mScale;skirt2.castShadow=true;g.add(skirt2);
+      const hem2=tor(.395*mScale,.018*mScale,0xffffff,0,-.72*mScale,0,g);hem2.name='skirtHem';hem2.rotation.x=Math.PI/2;}});
   // v7.8 elegant modest head covering for EVERY girl/woman
   // (חיים: וכיסוי ראש כלשהוא לנשים): a neat scarf covering the
   // hair on top, sides and back, face fully open, with a soft
@@ -742,8 +754,8 @@ function addCharProps(model,cfg){
   if(head&&cfg.girl)attachToBone(model,head,g=>{
     const coverC=cfg.cover||shirtC;
     const hs=(modestAdult?1.07:1)*(cfg.headScale||1);
-    const dome=ball(.112*hs,coverC,0,.118*hs,-.030*hs,g,.98,.92,1.04);
-    dome.name='modestHeadCovering';
+    const dome=ball(.116*hs,coverC,0,.118*hs,-.030*hs,g,.98,.92,1.04);
+    dome.name='modestHeadCovering';dome.material=new THREE.MeshStandardMaterial({map:fabricTexture(coverC,0xffffff),roughness:.8});
     const band=tor(.104*hs,.018*hs,coverC,0,.112*hs,.018*hs,g);
     band.name='modestHeadCovering';band.rotation.x=Math.PI/2.25;band.scale.set(1,1.05,1);
     [-1,1].forEach(s=>{
@@ -753,8 +765,9 @@ function addCharProps(model,cfg){
     back.name='modestHeadCoveringDrape';
     const tail=ball(.058*hs,coverC,.082*hs,-.105*hs,-.055*hs,g,.72,1.55,.42);
     tail.name='modestHeadCoveringDrape';tail.rotation.z=-.18;
-    const brooch=ball(.020*hs,0xffd54f,.098*hs,.082*hs,.062*hs,g,1,1,.5);
-    brooch.name='modestHeadCoveringBrooch'});
+    const brooch=ball(.024*hs,0xffd54f,.098*hs,.082*hs,.062*hs,g,1,1,.5);
+    brooch.name='modestHeadCoveringBrooch';
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const petal=ball(.018*hs,0xff8fb3,.098*hs+Math.cos(a)*.026*hs,.082*hs+Math.sin(a)*.026*hs,.070*hs,g,1,1,.5);petal.name='coverFlower'}});
   // v7.6 boys' hat (חיים: תשים איזה כובע לבנים): a nice neat cap
   // for EVERY boy/man — selectable boys, teen boy, player and all
   // male NPCs. Attached to the head bone, so it fits the head and
@@ -771,24 +784,35 @@ function addCharProps(model,cfg){
     brim.name='boyCapBrim';brim.rotation.x=.10;
     const btn=ball(.019*hs,0xffd54f,0,.200*hs,-.014,g);
     btn.name='boyCap';
-    [0xff5252,0xffca28,0x35c759,0x2196f3].forEach((pc,i)=>{const panel=ball(.045*hs,pc,(i-1.5)*.045*hs,.178*hs,.028*hs,g,.72,.42,1.15);panel.name='colorfulCapPanel'});
+    [0xff5252,0xffca28,0x35c759,0x2196f3,0xab47bc].forEach((pc,i)=>{const panel=ball(.052*hs,pc,(i-2)*.042*hs,.182*hs,.030*hs,g,.78,.46,1.25);panel.name='colorfulCapPanel'});
     const badge=ball(.023*hs,0xffd54f,0,.128*hs,.092*hs,g,1,1,.45);
     badge.name='boyCapBadge'});
 
-  // v9.4 CONCEPT FACE (חיים: כמו תמונות הקונספט) — big shiny eyes,
-  // huge rosy cheeks, hair fringe, clear smile, on every character.
+  // v9.5 CONCEPT FACE (חיים: תנסה עוד לשפר את הדמויות, כמו
+  // תמונות הקונספט) — much bigger shiny eyes with lashes, thick
+  // brows, small nose, wide lips smile, huge rosy cheeks, ears and
+  // puffy curly hair fringe on every character.
   if(head)attachToBone(model,head,g=>{const hs=(modestAdult?1.07:1)*(cfg.headScale||1);
     const hairC=new THREE.Color(cfg.hair||'#4a2c14').getHex();
+    const skinC=new THREE.Color(cfg.skin||'#f2c79b').getHex();
     [-1,1].forEach(sd=>{const ck=cfg.cheek||1;
-      const ch=ball(.034*hs*Math.min(1.6,ck),0xff8fa3,sd*.066*hs,.020*hs,.090*hs,g,1.15,.8,.35);ch.name='rosyCheek';ch.material.transparent=true;ch.material.opacity=.92;
-      const white=ball(.023*hs,0xffffff,sd*.038*hs,.070*hs,.098*hs,g,1,1.25,.55);white.name='bigEyeWhite';white.material=new THREE.MeshBasicMaterial({color:0xffffff});
-      const iris=ball(.0135*hs,new THREE.Color(cfg.eye||'#5b3a1e').getHex(),sd*.038*hs,.068*hs,.112*hs,g,1,1.2,.5);iris.name='bigEyeIris';iris.material=new THREE.MeshBasicMaterial({color:new THREE.Color(cfg.eye||'#5b3a1e')});
-      const pupil=ball(.007*hs,0x1a1008,sd*.038*hs,.068*hs,.120*hs,g,1,1.2,.5);pupil.name='bigEyePupil';pupil.material=new THREE.MeshBasicMaterial({color:0x1a1008});
-      const shine=ball(.0045*hs,0xffffff,sd*.033*hs,.078*hs,.126*hs,g);shine.name='eyeShine';shine.material=new THREE.MeshBasicMaterial({color:0xffffff});
-      const brow=tor(.020*hs,.004*hs,hairC,sd*.038*hs,.102*hs,.104*hs,g,Math.PI);brow.name='brow';brow.scale.set(1,.55,1);
-      const fringe=ball(.030*hs,hairC,sd*.045*hs,.128*hs,.072*hs,g,1.25,.62,.8);fringe.name='hairFringe'});
-    const smile=tor(.032*hs,.0055*hs,0xb23a48,0,.010*hs,.102*hs,g,Math.PI);smile.name='smile';smile.rotation.z=Math.PI;smile.scale.set(1,.78,1);
-    const nose=ball(.009*hs,0xe8a87c,0,.042*hs,.112*hs,g,.8,1,.6);nose.name='nose'});
+      const ear=ball(.026*hs,skinC,sd*.104*hs,.045*hs,.005*hs,g,.45,1,.75);ear.name='ear';
+      const ch=ball(.042*hs*Math.min(1.7,ck),0xff7d9c,sd*.070*hs,.012*hs,.092*hs,g,1.2,.85,.35);ch.name='rosyCheek';ch.material.transparent=true;ch.material.opacity=.95;
+      const white=ball(.031*hs,0xffffff,sd*.040*hs,.072*hs,.096*hs,g,1,1.3,.55);white.name='bigEyeWhite';white.material=new THREE.MeshBasicMaterial({color:0xffffff});
+      const iris=ball(.019*hs,new THREE.Color(cfg.eye||'#5b3a1e').getHex(),sd*.040*hs,.070*hs,.112*hs,g,1,1.25,.5);iris.name='bigEyeIris';iris.material=new THREE.MeshBasicMaterial({color:new THREE.Color(cfg.eye||'#5b3a1e')});
+      const pupil=ball(.010*hs,0x1a1008,sd*.040*hs,.070*hs,.122*hs,g,1,1.25,.5);pupil.name='bigEyePupil';pupil.material=new THREE.MeshBasicMaterial({color:0x1a1008});
+      const shine=ball(.006*hs,0xffffff,sd*.034*hs,.082*hs,.128*hs,g);shine.name='eyeShine';shine.material=new THREE.MeshBasicMaterial({color:0xffffff});
+      const shine2=ball(.0035*hs,0xffffff,sd*.047*hs,.058*hs,.128*hs,g);shine2.name='eyeShine2';shine2.material=new THREE.MeshBasicMaterial({color:0xffffff});
+      // eyelashes: three little strokes over each eye
+      for(let i=-1;i<=1;i++){const lash=cap3(.0032*hs,.016*hs,0x2a1a10,sd*.040*hs+i*.020*hs,.108*hs,.108*hs,g,.5,(sd*i)*.55);lash.name='eyelash'}
+      const brow=tor(.026*hs,.006*hs,hairC,sd*.040*hs,.112*hs,.104*hs,g,Math.PI);brow.name='brow';brow.scale.set(1.15,.6,1);
+      // puffy curly fringe + side curls (girls: soft curls under the covering)
+      for(let i=0;i<3;i++){const curl=ball((.034-i*.004)*hs,hairC,sd*(.018+i*.034)*hs,(.140-i*.012)*hs,(.078-i*.016)*hs,g,1.1,.9,.9);curl.name='curlyHair'}
+      const side=ball(.032*hs,hairC,sd*.096*hs,.085*hs,.030*hs,g,.7,1.25,.85);side.name='sideCurl'});
+    const smile=tor(.040*hs,.008*hs,0xc2185b,0,.004*hs,.100*hs,g,Math.PI);smile.name='smileLips';smile.rotation.z=Math.PI;smile.scale.set(1.15,.85,1);
+    const lipTop=ball(.020*hs,0xe85d84,0,.012*hs,.104*hs,g,1.5,.45,.4);lipTop.name='upperLip';
+    const teeth=ball(.018*hs,0xffffff,0,-.002*hs,.102*hs,g,1.35,.5,.35);teeth.name='smileTeeth';teeth.material=new THREE.MeshBasicMaterial({color:0xffffff});
+    const nose=ball(.011*hs,0xe8a87c,0,.040*hs,.114*hs,g,.85,1.1,.65);nose.name='nose'});
   if(head&&acc==='helmet')attachToBone(model,head,g=>{
     const hs=(modestAdult?1.07:1)*(cfg.headScale||1)*1.18;
     const dome=ball(.118*hs,0xffd54f,0,.105*hs,-.01,g,1,.82,1.05);dome.name='bikeHelmet';
@@ -826,6 +850,16 @@ function addCharProps(model,cfg){
     ball(.082,0xffffff,0,-.15,-.28,g,.95,.85,.38);
     [-1,1].forEach(s=>{const st=tor(.115,.016,cfg.pack,s*.1,.02,-.09,g,Math.PI);
       st.rotation.set(.3,s*.4,s*2.2)})});
+  // v9.5 colourful shoes with white soles + side satchel with heart
+  ['l','r'].forEach(sd=>{if(B[sd+'foot'])attachToBone(model,B[sd+'foot'],g=>{
+    const shoe=ball(.055*mScale,cfg.shoe||0xff5252,0,-.035*mScale,.055*mScale,g,.95,.62,1.85);shoe.name='colourShoe';
+    const sole=ball(.056*mScale,0xffffff,0,-.062*mScale,.055*mScale,g,1,.30,1.9);sole.name='shoeSole';
+    const toe=ball(.034*mScale,0xffffff,0,-.038*mScale,.145*mScale,g,.95,.6,.7);toe.name='shoeToe'})});
+  if(spine)attachToBone(model,spine,g=>{
+    const bag=ball(.085*mScale,cfg.pack||0xff8fab,.205*mScale,-.16*mScale,.02*mScale,g,.55,1.05,1.25);bag.name='sideSatchel';
+    const flap=ball(.060*mScale,0xffffff,.225*mScale,-.10*mScale,.02*mScale,g,.4,.7,1.1);flap.name='satchelFlap';
+    const bh=ball(.028*mScale,0xff4081,.245*mScale,-.17*mScale,.02*mScale,g,.4,1,1);bh.name='satchelHeart';
+    const strap=tor(.20*mScale,.014*mScale,0x8d6e63,.02*mScale,.10*mScale,0,g,Math.PI);strap.name='satchelStrap';strap.rotation.z=-.7});
   if(neck&&cfg.scarf)attachToBone(model,neck,g=>{
     const sc=tor(.078,.03,cfg.scarf,0,0,0,g);sc.rotation.x=Math.PI/2.15;
     ball(.045,cfg.scarf,.065,-.18,.11,g,.8,1.7,.5)});
@@ -1008,7 +1042,32 @@ if(Math.abs(x)<=5.5&&z>=6&&z<=31)return .14;
 if(Math.abs(x)<=4.5||Math.abs(z)<=4.5||Math.abs(Math.abs(x)-34)<=4||Math.abs(Math.abs(z)-34)<=4)return .13;
 return 0}
 function characterBaseY(x,z){return surfaceHeightAt(x,z)} // realistic model feet sit at y=0
+
+// v9.6 concept face bubble: the concept portrait floats above the
+// player (always facing the camera, visible from behind too), so the
+// character reads as the concept art, not a grey Rocketbox face.
+function conceptFaceFor(char,age){const girl=char.girl;
+ const sheet=age<=7?'anim':age<=12?'story':'real';
+ const who=age>=15?(girl?'mom':'dad'):(girl?'girl':'boy');
+ return 'assets/concept/'+sheet+'-'+who+'-face.webp?v=9.6'}
+function addConceptBubble(g,char,age,height){
+ const cv=document.createElement('canvas');cv.width=cv.height=256;
+ const x=cv.getContext('2d');
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+ spr.name='conceptFaceBubble';spr.scale.set(1.55,1.55,1);
+ spr.position.y=height+1.25;spr.renderOrder=30;g.add(spr);
+ const img=new Image();
+ img.onload=()=>{x.clearRect(0,0,256,256);x.save();
+  x.beginPath();x.arc(128,128,118,0,7);x.clip();
+  x.drawImage(img,0,0,256,256);x.restore();
+  x.beginPath();x.arc(128,128,118,0,7);x.lineWidth=13;x.strokeStyle='#ffd54f';x.stroke();
+  x.beginPath();x.arc(128,128,108,0,7);x.lineWidth=5;x.strokeStyle='#ffffff';x.stroke();
+  tex.needsUpdate=true};
+ img.src=conceptFaceFor(char,age);
+ return spr}
 let player=makeKid(playerCfgForAge(CHARS[sel],S.age),playerHeightForAge(S.age));
+addConceptBubble(player,CHARS[sel],S.age,playerHeightForAge(S.age));
 player.position.set(0,characterBaseY(0,13),13);scene.add(player);
 let playerBaseY=player.position.y;
 let playerLabel=labelSprite(lang==='he'?'אני':trEn('Me'));
@@ -1016,6 +1075,7 @@ playerLabel.position.y=playerHeightForAge(S.age)+.55;player.add(playerLabel);
 function rebuildPlayer(){const pos=player.position.clone(),rot=player.rotation.y;
 scene.remove(player);
 player=makeKid(playerCfgForAge(CHARS[sel],S.age),playerHeightForAge(S.age));
+addConceptBubble(player,CHARS[sel],S.age,playerHeightForAge(S.age));
 player.position.copy(pos);player.rotation.y=rot;scene.add(player);
 playerLabel=labelSprite(lang==='he'?'אני':trEn('Me'));
 playerLabel.position.y=playerHeightForAge(S.age)+.55;player.add(playerLabel);
@@ -1366,7 +1426,7 @@ return guideRoute}
 const charThumbs={};
 function renderChars(){const L=ageLookFor(S.age),sc=(L.h/3.28).toFixed(2);
 $('chars').innerHTML=CHARS.map((c,i)=>
-`<div class="char ${i===sel?'sel':''}" data-i="${i}"><img class="thumb" alt="" src="assets/thumbs/${i}.webp" style="transform:scale(${sc});transform-origin:bottom center"><b>${pick(c)} ${L.emoji} 🎂${S.age}</b></div>`).join('');
+`<div class="char ${i===sel?'sel':''}" data-i="${i}"><img class="thumb" alt="" src="assets/concept/char-${i}.webp?v=9.6" style="transform:scale(${sc});transform-origin:bottom center"><b>${pick(c)} ${L.emoji} 🎂${S.age}</b></div>`).join('');
 document.querySelectorAll('.char').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;
 localStorage.setItem('city-kindness-char',sel);rebuildPlayer();renderChars()})}
 // Render each selectable real child large for the character screen.
@@ -1376,17 +1436,17 @@ function buildCharThumbs(only){
   // longer block Enter; a heart shows until each real preview is in).
   const tr=new THREE.WebGLRenderer({antialias:true,alpha:true,
     preserveDrawingBuffer:true});
-  tr.setSize(240,320);tr.outputColorSpace=THREE.SRGBColorSpace;
+  tr.setSize(360,480);tr.outputColorSpace=THREE.SRGBColorSpace;
   tr.toneMapping=THREE.ACESFilmicToneMapping;tr.toneMappingExposure=1.15;
   const ts=new THREE.Scene();
   ts.add(new THREE.HemisphereLight(0xd8f2ff,0x86d65e,1.6));
   const sun2=new THREE.DirectionalLight(0xfff0c2,2.4);
   sun2.position.set(2,3,4);ts.add(sun2);
-  const tc=new THREE.PerspectiveCamera(34,240/320,.1,50);
+  const tc=new THREE.PerspectiveCamera(32,360/480,.1,50);
   tc.position.set(0,.8,2.45);tc.lookAt(0,.72,0);
   let made=0;
   CHARS.forEach((c,i)=>{if(only&&!only.includes(i))return;
-    const holder=makeKid(c,1.43);
+    const holder=makeKid(playerCfgForAge(c,S.age),1.43);
     if(!holder.userData.loaded)return;
     setCharMode(holder,'idle',1);
     if(holder.userData.mixer)holder.userData.mixer.update(.6);
@@ -1397,7 +1457,7 @@ function buildCharThumbs(only){
     holder.traverse(o=>{if(o.isBone&&normBone(o.name)==='head')
       headY=o.getWorldPosition(new THREE.Vector3()).y});
     const top=headY+.22,centerY=top/2;
-    tc.position.set(0,centerY,Math.max(2.4,top*1.85));
+    tc.position.set(0,centerY,Math.max(2.15,top*1.62));
     tc.lookAt(0,centerY,0);
     tr.render(ts,tc);
     charThumbs[i]=tr.domElement.toDataURL('image/png');
@@ -1470,6 +1530,7 @@ async function backgroundLoad(){
   pendingKids.forEach(e=>{
     if(!e.activated&&!e.g.userData.loaded)activateKid(e)});
   backgroundDone=true;loadDone=loadTotal;
+  try{buildCharThumbs()}catch(e){}
   updateLoadingUI();renderChars()}
 preloadCharacters();
 
@@ -1637,7 +1698,7 @@ function switchAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
  toast(T[lang].ageDone.replace('{age}',age)
   .replace('{mission}',pick(m)));sfx('success')}
 function refresh(){const t=T[lang];document.documentElement.lang=lang==='zh'?'zh-Hans':lang==='tw'?'zh-Hant':lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=mottoText(mottoIdx)+' 💛 v9.4';
+document.title=mottoText(mottoIdx)+' 💛 v9.6';
 updateEntranceMotto(false);$('brandLine').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
 $('logo').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');if($('mottoBanner').classList.contains('show')){$('mottoBanner').dir=lang==='he'?'rtl':'ltr';$('mottoBanner').querySelector('.mottoText').textContent=mottoText(mottoIdx-1)}$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent='🌐 '+LANG_NAMES[lang]+' ▾';$('credits').textContent=t.credits;$('rightsLine').textContent=t.rights;$('rightsHud').textContent=t.rights;$('termsBtn').textContent=t.termsBtn;$('privacyBtn').textContent=t.privacyBtn;$('legalClose').textContent=t.legalClose;if($('legalPanel').classList.contains('show'))openLegal(legalKind);document.querySelectorAll('#langPanel button').forEach(b=>{b.classList.toggle('current',b.dataset.lang===lang);b.setAttribute('aria-selected',b.dataset.lang===lang?'true':'false');b.textContent=(b.dataset.lang===lang?'✓ ':'')+LANG_NAMES[b.dataset.lang]});
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent=T[lang].ageBtn.replace('{age}',S.age);$('agePickLabel').textContent=T[lang].agePick;$('ageTitle').textContent=T[lang].ageTitle;$('ageSub').textContent=T[lang].ageSub;$('ageYes').textContent=T[lang].ageYes;$('ageNo').textContent=T[lang].ageNo;$('ageClose').textContent=T[lang].ageClose;renderAgeSelectors();
@@ -2185,7 +2246,7 @@ __jets.forEach((j,i)=>j.scale.y=1+Math.sin(t*7+i)*.18);
 __drops.forEach(d=>{const p=(d.userData.p+t*.55)%1,a=d.userData.a;
 d.position.set(Math.cos(a)*(0.5+p*3.4),5.6+p*1.1-p*p*3.4,Math.sin(a)*(0.5+p*3.4))});
 heart.scale.setScalar(1+Math.sin(t*3)*.07);
-const camDist=(window.__camDistOverride||(innerWidth<innerHeight?19.5:15))+((bikeState&&bikeState.riding)?2.6:0) /* camDist=(innerWidth<innerHeight?19.5:15)+((bikeState&&bikeState.riding)?2.6:0) */,head=new THREE.Vector3(player.position.x,player.position.y+playerHeightForAge(S.age)*.92,player.position.z);
+const camDist=(window.__camDistOverride||(innerWidth<innerHeight?15:11.5))+((bikeState&&bikeState.riding)?2.6:0) /* v9.5 closer camera so faces are seen: camDist=(innerWidth<innerHeight?15:11.5)+bike 2.6 */,head=new THREE.Vector3(player.position.x,player.position.y+playerHeightForAge(S.age)*.92,player.position.z);
 let camPos=new THREE.Vector3(
 player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,
 player.position.y+Math.sin(camPitch)*camDist+2,
@@ -2409,14 +2470,14 @@ if(F){F.setHooks({
  $('startSibling').onclick=()=>{const f=F.get();f.sibling=!f.sibling;
   localStorage.setItem('or-halev-family-v1',JSON.stringify(f));
   buildSibling();refresh()}}
-window.__cityDebug={version:'9.4',setCam:(y,pitch)=>{camYaw=y;if(pitch!==undefined)camPitch=pitch},setChar:i=>{sel=i;rebuildPlayer()},family:()=>F,sibling:()=>sibling,
+window.__cityDebug={version:'9.6',setCam:(y,pitch)=>{camYaw=y;if(pitch!==undefined)camPitch=pitch},setChar:i=>{sel=i;rebuildPlayer()},family:()=>F,sibling:()=>sibling,
  storyStages:()=>storyStages,refreshStoryWorld,buildSibling,parentsCheer,
  speakMission,familyPaused:()=>familyPaused,TR,ZH,T,LANGS,pick,trEn,setLang,openLangPanel,lang:()=>lang,DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
 player:()=>player,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,essentialReady:()=>essentialReady,canEnter,backgroundProgress:()=>({done:loadedFileKeys.size,total:MODEL_FILES.length+CLIP_FILES.length,backgroundDone,essentialBytesDone,essentialBytesTotal}),loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2)),
 bike:()=>bikeState?{riding:bikeState.riding,ageOk:bikeAgeOk(),dist:+bikeDist().toFixed(2),
  pos:[+bikeState.g.position.x.toFixed(1),+bikeState.g.position.z.toFixed(1)],
  helmet:!!bikeState.headHelmet,speed:+vel.length().toFixed(1)}:null,
-mountBike,dismountBike,toggleBike,BIKE_AGE,AGE_LOOK,ageLookFor,playerHeightForAge,playerCfgForAge};
+mountBike,dismountBike,toggleBike,BIKE_AGE,AGE_LOOK,ageLookFor,playerHeightForAge,playerCfgForAge,buildCharThumbs,thumbs:()=>charThumbs,renderChars};
 // Final collect: groups registered before all meshes were added
 // (bench, fountain jets/drops) must fade/raycast as a whole.
 faders.forEach(collectFader);buildStepMarkers();

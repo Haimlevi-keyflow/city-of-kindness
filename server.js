@@ -23,7 +23,7 @@ function send(req,res,body,bodyGz,type,cache){
  res.writeHead(200,head);res.end(buf)}
 http.createServer((req,res)=>{
  const url=req.url.split("?")[0];
- if(url==="/healthz"){res.writeHead(200,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});return res.end(JSON.stringify({ok:true,game:"city-of-kindness",version:"9.4"}))}
+ if(url==="/healthz"){res.writeHead(200,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});return res.end(JSON.stringify({ok:true,game:"city-of-kindness",version:"9.6"}))}
  if(url==="/family.js")return send(req,res,family,familyGz,"text/javascript; charset=utf-8","no-cache");
  if(url==="/game.js")return send(req,res,game,gameGz,"text/javascript; charset=utf-8","no-cache");
  if(url==="/sw.js")return send(req,res,sw,swGz,"text/javascript; charset=utf-8","no-cache");
@@ -31,6 +31,11 @@ http.createServer((req,res)=>{
  if(url==="/manifest.webmanifest")return send(req,res,manifest,manifestGz,"application/manifest+json; charset=utf-8","no-cache");
  if(url==="/icon-192.png"){res.writeHead(200,{"Content-Type":"image/png","Cache-Control":"public, max-age=604800, immutable","Content-Length":icon192.length});return res.end(icon192)}
  if(url==="/icon-512.png"){res.writeHead(200,{"Content-Type":"image/png","Cache-Control":"public, max-age=604800, immutable","Content-Length":icon512.length});return res.end(icon512)}
+ const concept=url.match(/^\/assets\/concept\/([a-z0-9-]+)\.webp$/);
+ if(concept){const file=path.join(__dirname,"assets","concept",concept[1]+".webp");
+  if(fs.existsSync(file)){res.writeHead(200,{"Content-Type":"image/webp","Cache-Control":"public, max-age=604800, immutable","Content-Length":fs.statSync(file).size});
+   return fs.createReadStream(file).pipe(res)}
+  res.writeHead(404,{"Content-Type":"text/plain"});return res.end("not found")}
  const thumb=url.match(/^\/assets\/thumbs\/([0-7])\.webp$/);
  if(thumb){const file=path.join(__dirname,"assets","thumbs",thumb[1]+".webp");
   if(fs.existsSync(file)){res.writeHead(200,{"Content-Type":"image/webp","Cache-Control":"public, max-age=604800, immutable","Content-Length":fs.statSync(file).size});
