@@ -1,4 +1,4 @@
-/* אור הלב™ v9.2 family layer — parent report, real home deed,
+/* אור הלב™ v9.3 family layer — parent report, real home deed,
    continuing story, clear safety, parent controls, voice narration
    setting, tangible home upgrades and sibling together mode.
    Small static script: NO Three.js, NO WebGL, NO rendering before
@@ -150,7 +150,7 @@ function openPanel(){
  ensureUI();askPin(function(){
   panelOpen=true;if(hooks.onPause)hooks.onPause(true);
   var x=t(),c=ctx(),p=document.getElementById('familyPanel');
-  var ages=[5,7,9,11,12,13,15,18].map(function(a){
+  var ages=[5,7,9,10,11,12,13,15,16,18].map(function(a){
    return '<option value="'+a+'"'+(a===c.age?' selected':'')+'>'+a+'</option>'}).join('');
   var langs=LANGS.map(function(l){var names={he:'עברית',en:'English',
    fr:'Français',es:'Español',zh:'中文简体',tw:'繁體中文'};
