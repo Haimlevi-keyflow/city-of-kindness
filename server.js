@@ -9,11 +9,12 @@ const icon192=fs.readFileSync(path.join(__dirname,"icon-192.png"));
 const icon512=fs.readFileSync(path.join(__dirname,"icon-512.png"));
 const sw=fs.readFileSync(path.join(__dirname,"sw.js"));
 const game=fs.readFileSync(path.join(__dirname,"game.js"));
-// v8.0: static entrance (no render before Enter); game.js loads only
+const family=fs.readFileSync(path.join(__dirname,"family.js"));
+// v9.0: static entrance (no render before Enter); game.js loads only
 // after the Enter click. gzip page+game and serve immutable
 // character files with Content-Length; sw.js caches them on device.
 const gz=b=>zlib.gzipSync(b,{level:9});
-const htmlGz=gz(html),fallbackGz=gz(fallback),manifestGz=gz(manifest),swGz=gz(sw),gameGz=gz(game);
+const htmlGz=gz(html),fallbackGz=gz(fallback),manifestGz=gz(manifest),swGz=gz(sw),gameGz=gz(game),familyGz=gz(family);
 function send(req,res,body,bodyGz,type,cache){
  const useGz=bodyGz&&/\bgzip\b/.test(req.headers["accept-encoding"]||"");
  const buf=useGz?bodyGz:body;
@@ -22,7 +23,8 @@ function send(req,res,body,bodyGz,type,cache){
  res.writeHead(200,head);res.end(buf)}
 http.createServer((req,res)=>{
  const url=req.url.split("?")[0];
- if(url==="/healthz"){res.writeHead(200,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});return res.end(JSON.stringify({ok:true,game:"city-of-kindness",version:"8.0"}))}
+ if(url==="/healthz"){res.writeHead(200,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});return res.end(JSON.stringify({ok:true,game:"city-of-kindness",version:"9.0"}))}
+ if(url==="/family.js")return send(req,res,family,familyGz,"text/javascript; charset=utf-8","no-cache");
  if(url==="/game.js")return send(req,res,game,gameGz,"text/javascript; charset=utf-8","no-cache");
  if(url==="/sw.js")return send(req,res,sw,swGz,"text/javascript; charset=utf-8","no-cache");
  if(url==="/assets/city-atlas.webp"){res.writeHead(200,{"Content-Type":"image/webp","Cache-Control":"public, max-age=86400","Content-Length":atlas.length});return res.end(atlas)}
