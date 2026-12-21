@@ -1,10 +1,10 @@
-// אור הלב™ service worker (v9.8 static entrance, game after Enter).
+// אור הלב™ service worker (v9.9 static entrance, game after Enter).
 // Character models/clips are immutable: cache-first, so the second
 // open is near-instant. The page itself is network-first so a new
 // version is never stuck behind an old cache. Three.js (unpkg) is
 // left to the browser HTTP cache: caching cross-origin module
 // responses here can break module loading on the next open.
-const CACHE = 'or-halev-v9.8';
+const CACHE = 'or-halev-v9.9';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()

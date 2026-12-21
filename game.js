@@ -1,4 +1,4 @@
-// אור הלב™ v9.8 game module — loaded ONLY after the Enter click
+// אור הלב™ v9.9 game module — loaded ONLY after the Enter click
 // (חיים: זה עושה רינדור לפני הכניסה). The entrance in index.html is
 // static HTML + thumbs; no Three.js download, no WebGL renderer, no
 // city build and no model preload happen before Enter is pressed.
@@ -168,7 +168,7 @@ let familyPaused=false,familyWarned=false,familySecond=0;
 function speakMission(){if(!F)return;const m=MISSIONS[S.mission],st=currentStep();
  if(m&&st)F.speak(pick(m)+'. '+pick(st))}
 function speakText(txt){if(F)F.speak(txt)}
-// v9.8 character voice (חיים: הילדה מדברת, המוזיקה יורדת וחוזרת):
+// v9.9 character voice (חיים: הילדה מדברת, המוזיקה יורדת וחוזרת):
 // short spoken line per mission in all 6 languages, child pitch by
 // girl/boy and age, music ducks while speaking. TTS voice depends on
 // the device; the 🔊 mute button silences voice too.
@@ -193,6 +193,146 @@ function speakAsChar(text){if(!text||soundMuted||!F||!F.get().voice)return false
  if(!ok)restore();return ok}
 function speakMissionLine(idx){const v=CHAR_VOICE[lang]||CHAR_VOICE.en;
  speakAsChar(v.lines[Math.min(idx,v.lines.length-1)])}
+// v9.9 short dialogues (חיים: הילדים מדברים עם האנשים — "שלום אדוני,
+// אפשר לעזור לך?" "כן, תודה רבה"): every mission has an opening
+// dialogue (child greets + offers help, the person answers, child
+// replies) and a closing dialogue (person thanks, child answers
+// happily). Two TTS voices: child high pitch, adult/grandma low and
+// slower. Music stays ducked for the whole dialogue and returns after.
+// Speech bubble with name + text; tap bubble = next line, ✖ = skip all.
+// Never blocks play, plays once per mission encounter / completion.
+const NPC_PITCH=[.7,.95,.8,.95,.95,.95,1.4,.9,.85,.8,.75,.75];
+const DIALOGS={
+he:[
+["שלום סבתא! אפשר לעזור לך לחצות את הכביש?\nכן, תודה רבה! איזה ילד טוב.\nבואי, נחצה יחד לאט ובבטחה.","תודה רבה, חצינו בבטחה!\nבשמחה, סבתא! יום נפלא 💛"],
+["שלום אמא! הכנתי לך משהו יפה.\nבאמת? מה זה?\nזר פרחים, בשבילך!","איזה זר מקסים, תודה רבה!\nבשמחה, אמא! אני אוהב אותך 💛"],
+["שלום אדוני השכן, אפשר לעזור לך?\nכן, תודה רבה. הסל כבד לי.\nהבאתי לך סל אוכל טעים!","תודה רבה, זה ממש עוזר!\nבשמחה! בתיאבון 💛"],
+["שלום גננת, אפשר לעזור בגינה?\nכן, תודה רבה! יש הרבה עבודה.\nאני אאסוף בקבוקים ונשתול פרחים.","הגינה נקייה ופורחת, תודה רבה!\nבשמחה! איזה כיף לעזור 💛"],
+["שלום דודה, אפשר לעזור עם הארוחה?\nכן, תודה רבה! האוכל צריך להגיע חם.\nאני אביא את המנות מהר ובזהירות.","הארוחה הגיעה חמה, תודה רבה!\nבשמחה! בתיאבון לכולם 💛"],
+["שלום מורה, אפשר לעזור עם הספרים?\nכן, תודה רבה! הם התבלבלו.\nאני אסדר אותם בסדר הנכון.","כל הספרים מסודרים, תודה רבה!\nבשמחה, מורה! 💛"],
+["שלום! אפשר לעזור לך למצוא את החתול?\nכן, תודה רבה! הוא הלך לאיבוד.\nבואו נחפש יחד ונאכיל אותו.","מצאנו את החתול! תודה רבה!\nבשמחה! הוא שמח ורגוע 💛"],
+["שלום ספרנית, אפשר לעזור בספרייה?\nכן, תודה רבה! יש ספרים לחלק.\nאני אחלק ספרים לכולם באופניים.","כולם קיבלו ספר, תודה רבה!\nבשמחה! קריאה נעימה 💛"],
+["שלום אופה, אפשר לעזור במטבח?\nכן, תודה רבה! נבשל לכולם.\nאני אביא מצרכים ונבשל יחד.","האוכל מוכן וטעים, תודה רבה!\nבשמחה! בתיאבון 💛"],
+["שלום מאמן, אפשר לעזור בפארק?\nכן, תודה רבה! הפארק צריך טיפוח.\nאני אעבור בכל הפינות ואסדר.","הפארק יפה ונקי, תודה רבה!\nבשמחה! כיף לשחק כאן 💛"],
+["שלום ראש העיר, אפשר לעזור בפסטיבל?\nכן, תודה רבה! הפסטיבל של כולם.\nאני אביא ציוד מכל התחנות.","פסטיבל החסד מוכן, תודה רבה!\nבשמחה! חג שמח לכולם 💛"],
+["שלום אבא, אפשר לעזור להורים ולקהילה?\nכן, תודה רבה! רעיון נפלא.\nניצור יחד פינה יפה לכולם.","איזו פינה יפה, תודה רבה!\nבשמחה, אבא! כל מעשה טוב משנה עולם 💛"],
+],
+en:[
+["Hello Grandma! Can I help you cross the street?\nYes, thank you so much! What a kind child.\nCome, we'll cross together, slow and safe.","Thank you, we crossed safely!\nYou're welcome, Grandma! Have a lovely day 💛"],
+["Hi Mom! I made something beautiful for you.\nReally? What is it?\nA bouquet of flowers, just for you!","What a lovely bouquet, thank you so much!\nYou're welcome, Mom! I love you 💛"],
+["Hello sir, can I help you?\nYes, thank you so much. The basket is heavy.\nI brought you a basket of yummy food!","Thank you, this really helps!\nYou're welcome! Enjoy your meal 💛"],
+["Hello gardener, can I help in the garden?\nYes, thank you so much! There's lots to do.\nI'll collect bottles and we'll plant flowers.","The garden is clean and blooming, thank you!\nYou're welcome! Helping is fun 💛"],
+["Hello Auntie, can I help with the meal?\nYes, thank you so much! It must arrive warm.\nI'll bring the dishes quickly and carefully.","The meal arrived warm, thank you so much!\nYou're welcome! Enjoy, everyone 💛"],
+["Hello teacher, can I help with the books?\nYes, thank you so much! They got mixed up.\nI'll put them in the right order.","All the books are in order, thank you!\nYou're welcome, teacher! 💛"],
+["Hello! Can I help you find the cat?\nYes, thank you so much! He's lost.\nLet's look together and feed him.","We found the cat! Thank you so much!\nYou're welcome! He's happy and calm 💛"],
+["Hello librarian, can I help at the library?\nYes, thank you so much! Books to share.\nI'll deliver books to everyone by bike.","Everyone got a book, thank you so much!\nYou're welcome! Happy reading 💛"],
+["Hello baker, can I help in the kitchen?\nYes, thank you so much! We'll cook for all.\nI'll bring ingredients and we'll cook together.","The food is ready and tasty, thank you!\nYou're welcome! Enjoy your meal 💛"],
+["Hello coach, can I help in the park?\nYes, thank you so much! The park needs care.\nI'll visit every corner and tidy up.","The park is beautiful and clean, thank you!\nYou're welcome! It's fun to play here 💛"],
+["Hello Mayor, can I help with the festival?\nYes, thank you so much! It's everyone's festival.\nI'll bring equipment from all the stations.","The kindness festival is ready, thank you!\nYou're welcome! Happy festival, everyone 💛"],
+["Hi Dad, can I help parents and the community?\nYes, thank you so much! A wonderful idea.\nWe'll make a lovely corner for everyone.","What a beautiful corner, thank you so much!\nYou're welcome, Dad! Every good deed changes the world 💛"],
+],
+fr:[
+["Bonjour Mamie ! Je peux t'aider à traverser la rue ?\nOui, merci beaucoup ! Quel enfant gentil.\nViens, on traverse ensemble, doucement et en sécurité.","Merci, on a traversé en sécurité !\nAvec plaisir, Mamie ! Belle journée 💛"],
+["Salut Maman ! Je t'ai préparé quelque chose de beau.\nVraiment ? Qu'est-ce que c'est ?\nUn bouquet de fleurs, pour toi !","Quel beau bouquet, merci beaucoup !\nAvec plaisir, Maman ! Je t'aime 💛"],
+["Bonjour monsieur, je peux vous aider ?\nOui, merci beaucoup. Le panier est lourd.\nJe vous ai apporté un panier de bonne nourriture !","Merci, ça aide vraiment !\nAvec plaisir ! Bon appétit 💛"],
+["Bonjour jardinière, je peux aider au jardin ?\nOui, merci beaucoup ! Il y a beaucoup à faire.\nJe ramasserai les bouteilles et on plantera des fleurs.","Le jardin est propre et fleuri, merci !\nAvec plaisir ! Aider, c'est joyeux 💛"],
+["Bonjour Tante, je peux aider pour le repas ?\nOui, merci beaucoup ! Il doit arriver chaud.\nJ'apporterai les plats vite et avec soin.","Le repas est arrivé chaud, merci beaucoup !\nAvec plaisir ! Bon appétit à tous 💛"],
+["Bonjour maîtresse, je peux aider avec les livres ?\nOui, merci beaucoup ! Ils sont mélangés.\nJe vais les ranger dans le bon ordre.","Tous les livres sont rangés, merci !\nAvec plaisir, maîtresse ! 💛"],
+["Salut ! Je peux t'aider à trouver le chat ?\nOui, merci beaucoup ! Il est perdu.\nCherchons ensemble et donnons-lui à manger.","On a trouvé le chat ! Merci beaucoup !\nAvec plaisir ! Il est content et calme 💛"],
+["Bonjour bibliothécaire, je peux aider ?\nOui, merci beaucoup ! Des livres à partager.\nJe livrerai des livres à tout le monde à vélo.","Tout le monde a un livre, merci beaucoup !\nAvec plaisir ! Bonne lecture 💛"],
+["Bonjour boulangère, je peux aider en cuisine ?\nOui, merci beaucoup ! On cuisine pour tous.\nJ'apporterai les ingrédients et on cuisinera ensemble.","Le repas est prêt et délicieux, merci !\nAvec plaisir ! Bon appétit 💛"],
+["Bonjour coach, je peux aider dans le parc ?\nOui, merci beaucoup ! Le parc a besoin de soin.\nJe passerai dans chaque coin et je rangerai.","Le parc est beau et propre, merci !\nAvec plaisir ! C'est joyeux de jouer ici 💛"],
+["Bonjour Madame la Maire, je peux aider pour la fête ?\nOui, merci beaucoup ! C'est la fête de tous.\nJ'apporterai le matériel de toutes les stations.","La fête de la bonté est prête, merci !\nAvec plaisir ! Bonne fête à tous 💛"],
+["Salut Papa, je peux aider les parents et le quartier ?\nOui, merci beaucoup ! Quelle belle idée.\nOn créera un joli coin pour tout le monde.","Quel joli coin, merci beaucoup !\nAvec plaisir, Papa ! Chaque bonne action change le monde 💛"],
+],
+es:[
+["¡Hola abuela! ¿Puedo ayudarte a cruzar la calle?\n¡Sí, muchas gracias! Qué niño tan bueno.\nVen, cruzamos juntos, despacio y seguros.","¡Gracias, cruzamos seguros!\n¡De nada, abuela! Que tengas un día hermoso 💛"],
+["¡Hola mamá! Te preparé algo hermoso.\n¿De verdad? ¿Qué es?\n¡Un ramo de flores, para ti!","¡Qué ramo tan bonito, muchas gracias!\n¡De nada, mamá! Te quiero 💛"],
+["Hola señor, ¿puedo ayudarle?\nSí, muchas gracias. La cesta pesa mucho.\n¡Le traje una cesta de comida rica!","¡Gracias, esto ayuda mucho!\n¡De nada! Buen provecho 💛"],
+["Hola jardinera, ¿puedo ayudar en el jardín?\n¡Sí, muchas gracias! Hay mucho que hacer.\nRecogeré botellas y plantaremos flores.","El jardín está limpio y florecido, ¡gracias!\n¡De nada! Ayudar es divertido 💛"],
+["Hola tía, ¿puedo ayudar con la comida?\n¡Sí, muchas gracias! Debe llegar caliente.\nTraeré los platos rápido y con cuidado.","La comida llegó caliente, ¡muchas gracias!\n¡De nada! Buen provecho a todos 💛"],
+["Hola maestra, ¿puedo ayudar con los libros?\n¡Sí, muchas gracias! Están desordenados.\nLos pondré en el orden correcto.","Todos los libros están en orden, ¡gracias!\n¡De nada, maestra! 💛"],
+["¡Hola! ¿Puedo ayudarte a encontrar al gato?\n¡Sí, muchas gracias! Está perdido.\nBusquémoslo juntos y démosle de comer.","¡Encontramos al gato! ¡Muchas gracias!\n¡De nada! Está feliz y tranquilo 💛"],
+["Hola bibliotecaria, ¿puedo ayudar?\n¡Sí, muchas gracias! Hay libros para compartir.\nRepartiré libros a todos en bicicleta.","Todos recibieron un libro, ¡muchas gracias!\n¡De nada! Feliz lectura 💛"],
+["Hola panadera, ¿puedo ayudar en la cocina?\n¡Sí, muchas gracias! Cocinaremos para todos.\nTraeré ingredientes y cocinaremos juntos.","La comida está lista y rica, ¡gracias!\n¡De nada! Buen provecho 💛"],
+["Hola entrenador, ¿puedo ayudar en el parque?\n¡Sí, muchas gracias! El parque necesita cuidado.\nPasaré por cada rincón y lo ordenaré.","El parque está hermoso y limpio, ¡gracias!\n¡De nada! Es divertido jugar aquí 💛"],
+["Hola alcaldesa, ¿puedo ayudar con el festival?\n¡Sí, muchas gracias! Es el festival de todos.\nTraeré equipo de todas las estaciones.","El festival de la bondad está listo, ¡gracias!\n¡De nada! ¡Feliz festival a todos! 💛"],
+["Hola papá, ¿puedo ayudar a los padres y la comunidad?\n¡Sí, muchas gracias! Qué idea tan bonita.\nCrearemos un rincón hermoso para todos.","¡Qué rincón tan bonito, muchas gracias!\n¡De nada, papá! Cada buena acción cambia el mundo 💛"],
+],
+zh:[
+["奶奶好！我可以帮您过马路吗？\n好，太谢谢你了！真是个好孩子。\n来，我们一起慢慢地、安全地过马路。","谢谢你，我们安全地过来了！\n不用谢，奶奶！祝您一天愉快 💛"],
+["妈妈好！我为你准备了一件漂亮的东西。\n真的吗？是什么呀？\n一束鲜花，送给你的！","多么漂亮的花束，太谢谢你了！\n不用谢，妈妈！我爱你 💛"],
+["先生您好，我可以帮您吗？\n好，太谢谢你了。篮子太重了。\n我给您带来了一篮好吃的食物！","谢谢你，这真的帮了大忙！\n不用谢！请慢用 💛"],
+["园丁阿姨好，我可以在花园帮忙吗？\n好，太谢谢你了！有很多活要做。\n我来捡瓶子，我们一起种花。","花园干净又开花了，谢谢你！\n不用谢！帮忙真开心 💛"],
+["阿姨好，我可以帮忙送饭吗？\n好，太谢谢你了！饭要趁热送到。\n我会小心又快速地把饭菜送来。","饭菜热乎乎地送到了，太谢谢你了！\n不用谢！祝大家吃得开心 💛"],
+["老师好，我可以帮忙整理书吗？\n好，太谢谢你了！书都乱了。\n我来把它们按正确的顺序排好。","所有的书都排好了，谢谢你！\n不用谢，老师！💛"],
+["你好！我可以帮你找猫吗？\n好，太谢谢你了！它走丢了。\n我们一起找，再喂它吃东西。","我们找到猫了！太谢谢你了！\n不用谢！它开心又安静 💛"],
+["图书管理员好，我可以帮忙吗？\n好，太谢谢你了！有书要分给大家。\n我骑自行车把书送给每个人。","每个人都拿到书了，太谢谢你了！\n不用谢！祝阅读愉快 💛"],
+["面包师好，我可以在厨房帮忙吗？\n好，太谢谢你了！我们为大家做饭。\n我带来食材，我们一起做饭。","饭菜做好了，真好吃，谢谢你！\n不用谢！请慢用 💛"],
+["教练好，我可以在公园帮忙吗？\n好，太谢谢你了！公园需要打理。\n我会走遍每个角落，把它整理好。","公园漂亮又干净，谢谢你！\n不用谢！在这里玩真开心 💛"],
+["市长好，我可以帮忙准备节日吗？\n好，太谢谢你了！这是大家的节日。\n我从每个站点把设备带来。","善良节准备好了，谢谢你！\n不用谢！祝大家节日快乐 💛"],
+["爸爸好，我可以帮爸爸妈妈和社区吗？\n好，太谢谢你了！多好的想法。\n我们一起为大家建一个漂亮的角落。","多么漂亮的角落，太谢谢你了！\n不用谢，爸爸！每一个善举都能改变世界 💛"],
+],
+tw:[
+["奶奶好！我可以幫您過馬路嗎？\n好，太謝謝你了！真是個好孩子。\n來，我們一起慢慢地、安全地過馬路。","謝謝你，我們安全地過來了！\n不用謝，奶奶！祝您一天愉快 💛"],
+["媽媽好！我為你準備了一件漂亮的東西。\n真的嗎？是什麼呀？\n一束鮮花，送給你的！","多麼漂亮的花束，太謝謝你了！\n不用謝，媽媽！我愛你 💛"],
+["先生您好，我可以幫您嗎？\n好，太謝謝你了。籃子太重了。\n我給您帶來了一籃好吃的食物！","謝謝你，這真的幫了大忙！\n不用謝！請慢用 💛"],
+["園丁阿姨好，我可以在花園幫忙嗎？\n好，太謝謝你了！有很多活要做。\n我來撿瓶子，我們一起種花。","花園乾淨又開花了，謝謝你！\n不用謝！幫忙真開心 💛"],
+["阿姨好，我可以幫忙送飯嗎？\n好，太謝謝你了！飯要趁熱送到。\n我會小心又快速地把飯菜送來。","飯菜熱乎乎地送到了，太謝謝你了！\n不用謝！祝大家吃得開心 💛"],
+["老師好，我可以幫忙整理書嗎？\n好，太謝謝你了！書都亂了。\n我來把它們按正確的順序排好。","所有的書都排好了，謝謝你！\n不用謝，老師！💛"],
+["你好！我可以幫你找貓嗎？\n好，太謝謝你了！它走丟了。\n我們一起找，再餵它吃東西。","我們找到貓了！太謝謝你了！\n不用謝！它開心又安靜 💛"],
+["圖書管理員好，我可以幫忙嗎？\n好，太謝謝你了！有書要分給大家。\n我騎自行車把書送給每個人。","每個人都拿到書了，太謝謝你了！\n不用謝！祝閱讀愉快 💛"],
+["麵包師好，我可以在廚房幫忙嗎？\n好，太謝謝你了！我們為大家做飯。\n我帶來食材，我們一起做飯。","飯菜做好了，真好吃，謝謝你！\n不用謝！請慢用 💛"],
+["教練好，我可以在公園幫忙嗎？\n好，太謝謝你了！公園需要打理。\n我會走遍每個角落，把它整理好。","公園漂亮又乾淨，謝謝你！\n不用謝！在這裡玩真開心 💛"],
+["市長好，我可以幫忙準備節日嗎？\n好，太謝謝你了！這是大家的節日。\n我從每個站點把設備帶來。","善良節準備好了，謝謝你！\n不用謝！祝大家節日快樂 💛"],
+["爸爸好，我可以幫爸爸媽媽和社區嗎？\n好，太謝謝你了！多好的想法。\n我們一起為大家建一個漂亮的角落。","多麼漂亮的角落，太謝謝你了！\n不用謝，爸爸！每一個善舉都能改變世界 💛"],
+],
+};
+const DIALOG_SKIP={he:'לחצו להמשך ⏭',en:'Tap to continue ⏭',fr:'Touchez pour continuer ⏭',es:'Toca para seguir ⏭',zh:'点按继续 ⏭',tw:'點按繼續 ⏭'};
+let dialogState=null,dialogTimer=null;const dialogOpenDone=new Set(),dialogCloseDone=new Set();
+function dialogLines(idx,part){const d=(DIALOGS[lang]||DIALOGS.en)[Math.min(idx,11)];if(!d)return[];
+ const open=d[0].split('\n'),close=d[1].split('\n');
+ return part==='close'?[{who:'n',text:close[0]},{who:'c',text:close[1]}]
+  :[{who:'c',text:open[0]},{who:'n',text:open[1]},{who:'c',text:open[2]}]}
+function childPitch(){const c=CHARS[sel],young=S.age<=10;
+ return c&&c.girl?(young?1.7:1.35):(young?1.45:1.1)}
+function showDialogBubble(line,idx){const b=$('dialogBubble');if(!b)return;
+ b.dir=lang==='he'?'rtl':'ltr';
+ const name=line.who==='c'?pick(CHARS[sel]):npcName(idx);
+ b.querySelector('.dlgName').textContent=(line.who==='c'?'💛 ':'🌸 ')+name;
+ b.querySelector('.dlgText').textContent=line.text;
+ b.querySelector('.dlgSkip').textContent=DIALOG_SKIP[lang]||DIALOG_SKIP.en;
+ const img=b.querySelector('.dlgFace');
+ if(line.who==='c'){img.src='assets/concept/char-'+sel+'-face.webp?v=9.9';img.style.display=''}
+ else img.style.display='none';
+ b.classList.toggle('npc',line.who==='n');
+ if(!b.classList.contains('show')){void b.offsetWidth;b.classList.add('show')}}
+function endDialog(){clearTimeout(dialogTimer);dialogState=null;
+ const b=$('dialogBubble');if(b)b.classList.remove('show');
+ clearTimeout(duckTimer);duckMusic(false)}
+function skipDialogLine(){if(!dialogState)return;
+ if(F)F.stopSpeak();clearTimeout(dialogTimer);nextDialogLine()}
+function nextDialogLine(){const st=dialogState;if(!st)return;
+ st.i++;if(st.i>=st.lines.length){endDialog();return}
+ playDialogLine()}
+function playDialogLine(){const st=dialogState;if(!st)return;
+ const line=st.lines[st.i];showDialogBubble(line,st.idx);
+ const wait=Math.max(2200,line.text.length*150);
+ let advanced=false;const shownAt=Date.now();const advance=()=>{if(advanced||dialogState!==st)return;
+  advanced=true;clearTimeout(dialogTimer);
+  const minWait=Math.max(0,1900-(Date.now()-shownAt)); // bubble readable even if TTS ends/errors instantly
+  dialogTimer=setTimeout(nextDialogLine,350+minWait)};
+ clearTimeout(dialogTimer);dialogTimer=setTimeout(advance,wait+1200);
+ if(!soundMuted&&F&&F.get().voice){
+  const pitch=line.who==='c'?childPitch():(NPC_PITCH[st.idx]||.85);
+  const rate=line.who==='c'?1.02:.85;
+  if(!F.speak(line.text,{pitch,rate,onend:advance}))dialogTimer=setTimeout(advance,wait)}
+ else dialogTimer=setTimeout(advance,wait)}
+function playDialog(idx,part){const lines=dialogLines(idx,part);if(!lines.length)return false;
+ endDialog();const mb=$('mottoBanner');if(mb)mb.classList.remove('show');dialogState={idx,part,lines,i:0};
+ duckMusic(true);playDialogLine();return true}
+function playMissionDialog(idx,part){const done=part==='close'?dialogCloseDone:dialogOpenDone;
+ if(done.has(idx))return false;done.add(idx);return playDialog(idx,part)}
 
 function familyStoryLine(){if(!F)return'';
  return `<br>📖 ${F.t().chapter} ${F.chapterFor(S.mission)+1}: ${F.chapterName(S.mission)} · 🏡 ${F.homeName(S.mission)}`+
@@ -407,7 +547,7 @@ function house(x,z,rot,wall,roof,he,en,shop=0){const g=new THREE.Group();g.posit
 const wallMesh=box(9,6,8,wall,0,3,0,g);wallMesh.material.map=wallTexture(wall);wallMesh.material.needsUpdate=true;
 box(9.5,.85,8.5,0xbcaaa4,0,.42,0,g); // stone plinth
 [-4.42,4.42].forEach(cx=>box(.55,6,.55,0xffffff,cx,3,3.9,g)); // corner trim
-box(9.8,.42,8.7,0xffffff,0,6.05,0,g); // eaves trim under roof
+box(9.9,.42,8.7,0xffffff,0,6.05,0,g); // eaves trim under roof
 box(2.5,.28,1.15,0xd7ccc8,0,.14,4.55,g); // door stepconst r=cone(7.2,4.2,roof,0,8.1,0,g);r.scale.z=.82;r.rotation.y=Math.PI/4;
 box(1.8,3.2,.25,0x6d4c41,0,1.6,4.08,g);sph(.14,0xffd54f,.65,1.65,4.25,g);
 [-2.7,2.7].forEach(wx=>{box(1.9,1.9,.18,0xb3e5fc,wx,3.9,4.06,g);box(.14,1.9,.1,0xffffff,wx,3.9,4.18,g);box(1.9,.14,.1,0xffffff,wx,3.9,4.18,g);box(2.2,.28,.5,0xffffff,wx,2.85,4.2,g);
@@ -1069,10 +1209,10 @@ if(Math.abs(x)<=4.5||Math.abs(z)<=4.5||Math.abs(Math.abs(x)-34)<=4||Math.abs(Mat
 return 0}
 function characterBaseY(x,z){return surfaceHeightAt(x,z)} // realistic model feet sit at y=0
 
-// v9.8 concept face bubble: the concept portrait floats above the
+// v9.9 concept face bubble: the concept portrait floats above the
 // player (always facing the camera, visible from behind too), so the
 // character reads as the concept art, not a grey Rocketbox face.
-function conceptFaceFor(char,age){return 'assets/concept/char-'+(char.idx||0)+'-face.webp?v=9.8'}
+function conceptFaceFor(char,age){return 'assets/concept/char-'+(char.idx||0)+'-face.webp?v=9.9'}
 function addConceptBubble(g,char,age,height){
  const cv=document.createElement('canvas');cv.width=cv.height=256;
  const x=cv.getContext('2d');
@@ -1449,10 +1589,10 @@ return guideRoute}
 const charThumbs={};
 function renderAgePreview(){const el=$('agePreview');if(!el)return;const L=ageLookFor(S.age);
  el.style.background='linear-gradient(180deg,#bdeaff,#fff7d6)';
- el.innerHTML=`<img alt="" src="assets/concept/char-${sel}.webp?v=9.8"><span class="ageBadge">🎂 ${S.age}</span><span class="ageAcc">${L.emoji}</span><div class="ageName">${pick(CHARS[sel])} · ${L.emoji} ${S.age}</div>`}
+ el.innerHTML=`<img alt="" src="assets/concept/char-${sel}.webp?v=9.9"><span class="ageBadge">🎂 ${S.age}</span><span class="ageAcc">${L.emoji}</span><div class="ageName">${pick(CHARS[sel])} · ${L.emoji} ${S.age}</div>`}
 function renderChars(){const L=ageLookFor(S.age);
 $('chars').innerHTML=CHARS.map((c,i)=>
-`<div class="char ${i===sel?'sel':''}" data-i="${i}"><div class="stage"><img class="thumb" alt="" src="assets/concept/char-${i}.webp?v=9.8"></div><b>${pick(c)} ${L.emoji} 🎂${S.age}</b></div>`).join('');
+`<div class="char ${i===sel?'sel':''}" data-i="${i}"><div class="stage"><img class="thumb" alt="" src="assets/concept/char-${i}.webp?v=9.9"></div><b>${pick(c)} ${L.emoji} 🎂${S.age}</b></div>`).join('');
 renderAgePreview();
 document.querySelectorAll('.char').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;
 localStorage.setItem('city-kindness-char',sel);rebuildPlayer();renderChars()})}
@@ -1607,7 +1747,7 @@ window.__citySfx=sfx;
 function toggleSound(){soundMuted=!soundMuted;
 localStorage.setItem('city-kindness-muted',soundMuted?'1':'0');updateSoundBtn();
 if(!soundMuted&&ensureAudio()){if(masterGain)masterGain.gain.linearRampToValueAtTime(1,audioCtx.currentTime+.25);sfx('click')}
-else{if(F)F.stopSpeak();duckMusic(false);if(masterGain&&audioCtx)masterGain.gain.linearRampToValueAtTime(0,audioCtx.currentTime+.15)}}
+else{if(F)F.stopSpeak();endDialog();duckMusic(false);if(masterGain&&audioCtx)masterGain.gain.linearRampToValueAtTime(0,audioCtx.currentTime+.15)}}
 ['pointerdown','keydown','touchstart'].forEach(ev=>
 addEventListener(ev,()=>{if(!soundMuted)ensureAudio()},{once:false,passive:true}));
 function toast(msg){$('toast').dir=lang==='he'?'rtl':'ltr';$('toast').textContent=msg;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2600)}
@@ -1725,7 +1865,7 @@ function switchAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
  toast(T[lang].ageDone.replace('{age}',age)
   .replace('{mission}',pick(m)));sfx('success')}
 function refresh(){const t=T[lang];document.documentElement.lang=lang==='zh'?'zh-Hans':lang==='tw'?'zh-Hant':lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=mottoText(mottoIdx)+' 💛 v9.8';
+document.title=mottoText(mottoIdx)+' 💛 v9.9';
 updateEntranceMotto(false);$('brandLine').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
 $('logo').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');if($('mottoBanner').classList.contains('show')){$('mottoBanner').dir=lang==='he'?'rtl':'ltr';$('mottoBanner').querySelector('.mottoText').textContent=mottoText(mottoIdx-1)}$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent='🌐 '+LANG_NAMES[lang]+' ▾';$('credits').textContent=t.credits;$('rightsLine').textContent=t.rights;$('rightsHud').textContent=t.rights;$('termsBtn').textContent=t.termsBtn;$('privacyBtn').textContent=t.privacyBtn;$('legalClose').textContent=t.legalClose;if($('legalPanel').classList.contains('show'))openLegal(legalKind);document.querySelectorAll('#langPanel button').forEach(b=>{b.classList.toggle('current',b.dataset.lang===lang);b.setAttribute('aria-selected',b.dataset.lang===lang?'true':'false');b.textContent=(b.dataset.lang===lang?'✓ ':'')+LANG_NAMES[b.dataset.lang]});
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent=T[lang].ageBtn.replace('{age}',S.age);$('agePickLabel').textContent=T[lang].agePick;$('ageTitle').textContent=T[lang].ageTitle;$('ageSub').textContent=T[lang].ageSub;$('ageYes').textContent=T[lang].ageYes;$('ageNo').textContent=T[lang].ageNo;$('ageClose').textContent=T[lang].ageClose;renderAgeSelectors();
@@ -1902,9 +2042,10 @@ $('enter').onclick=enterGame;
 function resetCamera(){camResetT=1;toast(T[lang].camReset)}
 $('camBtn').onclick=()=>{sfx('click');resetCamera()};
 $('soundBtn').onclick=()=>toggleSound();updateSoundBtn();
+{const db=$('dialogBubble');if(db){db.onclick=e=>{if(e.target.id==='dlgClose')endDialog();else skipDialogLine()}}}
 let resetArmUntil=0;
 function resetProgress(){if(Date.now()>resetArmUntil){resetArmUntil=Date.now()+4000;toast(T[lang].resetConfirm);return}
-resetArmUntil=0;escort=null;completingMission=false;clearMovement();
+resetArmUntil=0;escort=null;completingMission=false;endDialog();dialogOpenDone.clear();dialogCloseDone.clear();clearMovement();
 if(bikeState)dismountBike(true);
 S={diamonds:0,bonusDiamonds:0,age:5,mission:0,step:0,gotList:[],seq:0};
 if(F)F.resetFamilyProgress();refreshStoryWorld();stepTimeLeft=null;seqOrder=null;seqShowUntil=0;save();
@@ -1942,7 +2083,7 @@ save();buildStepMarkers();questSig=''; // grows taller with age; teen model from
 $('diam').textContent='💎 '+S.diamonds;
 sfx('success');if(window.__cheer)__cheer();
 showDeed(DEEDS[deedIdx]?pick(DEEDS[deedIdx]):pick(m),reward,S.diamonds,false);
-speakAsChar((CHAR_VOICE[lang]||CHAR_VOICE.en).done);
+if(!playMissionDialog(deedIdx,'close'))speakAsChar((CHAR_VOICE[lang]||CHAR_VOICE.en).done);
 if(F&&F.chapterFor(S.mission)>chapterBefore)
  setTimeout(()=>{toast('📖 '+F.t().chapter+' '+(F.chapterFor(S.mission)+1)+': '+F.chapterName(S.mission)+' · 🏡 '+F.homeName(S.mission));
   speakText(F.chapterName(S.mission))},3900);
@@ -1966,9 +2107,9 @@ if(mountBike())advanceStep();return 'clear'}
 if(bikeState&&bikeState.riding&&personStep&&d<=helpRange()){
 lastHelpAt=now;toast(T[lang].bikeDismount);return 'clear'}
 if(personStep&&d<=helpRange()){lastHelpAt=now;
-if(st.type==='escort'){speakMissionLine(S.mission);startEscort(m);return 'clear'}
-if(st.type==='goto'){speakMissionLine(S.mission);advanceStep();return 'clear'}
-toast(T[lang].answer);questSig='';updateQuest();return 'clear'}
+if(st.type==='escort'){playMissionDialog(S.mission,'open');startEscort(m);return 'clear'}
+if(st.type==='goto'){playMissionDialog(S.mission,'open');advanceStep();return 'clear'}
+playMissionDialog(S.mission,'open');toast(T[lang].answer);questSig='';updateQuest();return 'clear'}
 if(st.points&&d<=pointRadius(st)){lastHelpAt=now;
 toast(st.type==='collect'?T[lang].collecting:T[lang].checkpoint);return 'clear'}
 // Far away: the button, quest text and sparkles all say the same thing —
@@ -2497,9 +2638,9 @@ if(F){F.setHooks({
  $('startSibling').onclick=()=>{const f=F.get();f.sibling=!f.sibling;
   localStorage.setItem('or-halev-family-v1',JSON.stringify(f));
   buildSibling();refresh()}}
-window.__cityDebug={version:'9.8',setCam:(y,pitch)=>{camYaw=y;if(pitch!==undefined)camPitch=pitch},setChar:i=>{sel=i;rebuildPlayer()},family:()=>F,sibling:()=>sibling,
+window.__cityDebug={version:'9.9',setCam:(y,pitch)=>{camYaw=y;if(pitch!==undefined)camPitch=pitch},setChar:i=>{sel=i;rebuildPlayer()},family:()=>F,sibling:()=>sibling,
  storyStages:()=>storyStages,refreshStoryWorld,buildSibling,parentsCheer,
- speakMission,speakAsChar,speakMissionLine,CHAR_VOICE,renderAgePreview,familyPaused:()=>familyPaused,TR,ZH,T,LANGS,pick,trEn,setLang,openLangPanel,lang:()=>lang,DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
+ speakMission,speakAsChar,speakMissionLine,CHAR_VOICE,DIALOGS,playDialog,playMissionDialog,skipDialogLine,endDialog,dialogState:()=>dialogState,renderAgePreview,familyPaused:()=>familyPaused,TR,ZH,T,LANGS,pick,trEn,setLang,openLangPanel,lang:()=>lang,DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
 player:()=>player,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,essentialReady:()=>essentialReady,canEnter,backgroundProgress:()=>({done:loadedFileKeys.size,total:MODEL_FILES.length+CLIP_FILES.length,backgroundDone,essentialBytesDone,essentialBytesTotal}),loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2)),
 bike:()=>bikeState?{riding:bikeState.riding,ageOk:bikeAgeOk(),dist:+bikeDist().toFixed(2),
  pos:[+bikeState.g.position.x.toFixed(1),+bikeState.g.position.z.toFixed(1)],
