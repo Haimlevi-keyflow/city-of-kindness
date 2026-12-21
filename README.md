@@ -13,3 +13,5 @@ Graphics: original procedural 3D city geometry/materials in code; realistic char
 © 2026 Haim Levi · Or HaLev™ · Every Good Deed Changes the World™ · All rights reserved.
 
 אור הלב™ / Or HaLev™ and כל מעשה טוב משנה עולם™ / Every Good Deed Changes the World™ are trademarks of Haim Levi (™ = claimed mark, not an officially registered mark). The game, design, texts and content are the property of Haim Levi; see `LICENSE`. Third-party assets remain under their own licenses (Microsoft Rocketbox MIT, Kenney CC0 — see `assets/CREDITS.md`). The dated GitHub repository history documents creation and development.
+
+- v9.1 bicycle (age 12+): find the bike at the station, helmet on, ride fast (13, Shift 15.5) across the city with seated pedaling IK pose, lean-in turns, slow-near-people safety, big mobile mount/dismount button (B on keyboard); locked kindly below 12. Age 12 added to the age picker (🚲). Age-12+ missions are more complex: 45 steps total, far multi-step delivery routes, gentle timers, neighborhood patrol/project steps across the outer city. All 6 languages.

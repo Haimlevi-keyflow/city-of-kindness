@@ -150,7 +150,7 @@ function openPanel(){
  ensureUI();askPin(function(){
   panelOpen=true;if(hooks.onPause)hooks.onPause(true);
   var x=t(),c=ctx(),p=document.getElementById('familyPanel');
-  var ages=[5,7,9,11,13,15,18].map(function(a){
+  var ages=[5,7,9,11,12,13,15,18].map(function(a){
    return '<option value="'+a+'"'+(a===c.age?' selected':'')+'>'+a+'</option>'}).join('');
   var langs=LANGS.map(function(l){var names={he:'עברית',en:'English',
    fr:'Français',es:'Español',zh:'中文简体',tw:'繁體中文'};

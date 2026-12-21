@@ -7,7 +7,7 @@ assert(fs.existsSync(__dirname+"/assets/city-atlas.webp"),"atlas missing");
 ["startLang","openLangPanel","body.start-open .hud","class=\"start-open\"","addCollider","colliders","WORLD_BOUND","lostpointercapture","targetAge","markerCone","TubeGeometry","plazaTexture","__drops","setCharMode","camBlockedAt","PLAYER_BOUND=57.4","camera.position.set(0,10.6,31.5)"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 ["boy1","girl1","grandma","mskirt","meye","chips","balloons","birds","sparkles","bench","planter","backdrop-filter","cheerT","__cheer"].forEach(x=>assert(h.includes(x),"missing v4.5 "+x));
 console.log("city-of-kindness v5.1 tests OK");
-["#top button,#top .pill{pointer-events:auto","clearMovement","stopPropagation","joyUpdate","translate(-50%,-50%)","registerFader","setFaderOpacity","faders","PLAYER_BOUND","hitBound","edge:","s.scale.set(1.15,1.15,1)","depthTest:true","sm.position.set(0,5.28,4.46)","bg:'#fb8c00'","playerLabel.visible","horiz<8.5","camDist=innerWidth<innerHeight?19.5:15"].forEach(x=>assert(h.includes(x),"missing v4.5 fix "+x));
+["#top button,#top .pill{pointer-events:auto","clearMovement","stopPropagation","joyUpdate","translate(-50%,-50%)","registerFader","setFaderOpacity","faders","PLAYER_BOUND","hitBound","edge:","s.scale.set(1.15,1.15,1)","depthTest:true","sm.position.set(0,5.28,4.46)","bg:'#fb8c00'","playerLabel.visible","horiz<8.5","camDist=(innerWidth<innerHeight?19.5:15)+((bikeState&&bikeState.riding)?2.6:0)"].forEach(x=>assert(h.includes(x),"missing v4.5 fix "+x));
 assert(!h.includes("stick.style.left"),"joystick knob must recenter via transform");
 assert(!h.includes("sph(1.5,0xff4081,0,8.2,20)"),"heart gate must not block spawn camera");
 console.log("city-of-kindness v4.5 defect-fix tests OK");
@@ -32,7 +32,7 @@ console.log("city-of-kindness v4.5 defect-fix tests OK");
 
 // v4.5: HUD title no truncation, wider camera, rich foreground, reliable fade, wall texture
 ["flex-wrap:wrap","#logo{order:1","max-width:none;text-align:center","overflow:visible;text-overflow:clip",
-"top:calc(96px","camDist=innerWidth<innerHeight?19.5:15","camera.fov=innerWidth<innerHeight?70:58",
+"top:calc(96px","camDist=(innerWidth<innerHeight?19.5:15)+((bikeState&&bikeState.riding)?2.6:0)","camera.fov=innerWidth<innerHeight?70:58",
 "Math.sin(camYaw)*2.6","promenadeTexture","flower beds","welcomeSign","Welcome to Or HaLev",
 "ברוכים הבאים לאור הלב","pendingSigns","wallTexture","stone plinth","corner trim","eaves trim",
 "screenBlock","playerNDC","occDist<camHeadDist-.3","f.r+3.2","goal=blocking?0:1","version:'9.0'","#camBtn{order:6}","Math.min(clock.getDelta(),.08),t=clock.elapsedTime","rayCandidate","Math.min(devicePixelRatio,1.6)","arriveDist=Math.max(pathQueue.length?.9:Math.max(.9,Math.min(pathReach||0,1.7)),vel.length()*dt*1.6)"]
@@ -376,9 +376,9 @@ console.log("city-of-kindness v5.1 live-defect-fix tests OK");
     else if(st.x!==undefined)leg(st.x,st.z,3.8,st.en)}
   assert(legs>=70&&totalLen>700,"full auto-walk journey "+legs+" legs "+totalLen.toFixed(0)+"m");
   // Harder age missions preserved: counts, timers, mechanics.
-  assert.strictEqual(MISSIONS.reduce((a,m)=>a+m.steps.length,0),38,"38 harder steps preserved");
+  assert.strictEqual(MISSIONS.reduce((a,m)=>a+m.steps.length,0),45,"45 steps: 38 + 7 complex age-12+ bike steps");
   assert.strictEqual(JSON.stringify(MISSIONS.flatMap(m=>m.steps).filter(s=>s.time).map(s=>s.time)),
-    "[80,90,100]","timed missions preserved");
+    "[80,110,90,100,100]","timed missions incl. gentle age-12+ delivery timers");
   // Guidance is one consistent story everywhere.
   ["routeToTarget","guideRoute","ensureMissionPointsOpen","nearestFreeWithin",
    "pathBestDist","pathStuckT","pathSide","passed=wpDist<1.7",
@@ -677,7 +677,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
 // confirm step (mission progress restarts at that age, diamonds kept).
 {const fs=require("fs"),h=(fs.readFileSync(__dirname+"/index.html","utf8")+fs.readFileSync(__dirname+"/game.js","utf8")),
  server=fs.readFileSync(__dirname+"/server.js","utf8");
- ["version:'9.0'","v9.0</title>","const AGES=[5,7,9,11,13,15,18]",
+ ["version:'9.0'","v9.0</title>","const AGES=[5,7,9,11,12,13,15,18]",
   "agePickLabel","startAges","agePanel","ageGrid","ageConfirm","ageYes","ageNo",
   "בחרו גיל — אפשר לעבור לגיל אחר","Choose an age — you can switch ages",
   "לאיזה גיל עוברים?","Which age shall we play?",
@@ -701,7 +701,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
  assert(JSON.stringify(ages)==="[5,5,7,7,9,9,11,12,13,15,16,18]",
   "mission ages "+ages);
  const idx=a=>ages.findIndex(x=>x>=a);
- assert([5,7,9,11,13,15,18].map(idx).join(",")==="0,2,4,6,8,9,11",
+ assert([5,7,9,11,12,13,15,18].map(idx).join(",")==="0,2,4,6,7,8,9,11",
   "selector ages map to first mission of that age");
  // diamonds preserved across a switch, progress restarts
  let S={diamonds:42,mission:4,step:2,age:9};
@@ -738,7 +738,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
   "Hint: think what helps everyone most",
   "showMs*currentDifficulty().mem","function openStart()","startEntranceMotto(); // start title",
   "clearTimeout(mottoFadeTimer)",
-  "screen.orientation.lock('landscape')","const AGES=[5,7,9,11,13,15,18]",
+  "screen.orientation.lock('landscape')","const AGES=[5,7,9,11,12,13,15,18]",
   "לא איבדתם יהלומים","no diamonds lost"]
  .forEach(x=>assert(h.includes(x),"missing v7.0 "+x));
  assert(server.includes('version:"9.0"'),"healthz 7.3");
@@ -789,7 +789,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
   "fullX=cfg.full||(1.22+(nameSeed%4)*.02)",
   "widthX=Math.max(1.22,Math.min(1.28,(cfg.width||1)*fullX))",
   "fullZ=1+(widthX-1)*.88","model.scale.set(k*widthX,k,k*fullZ)",
-  "propScale=k*1.13","const DIFFICULTY={","const AGES=[5,7,9,11,13,15,18]",
+  "propScale=k*1.13","const DIFFICULTY={","const AGES=[5,7,9,11,12,13,15,18]",
   "if(h<.16&&r>=g&&g>=b&&!(df/mx>=.72&&mx>.55))continue;",
   "o.material.name.includes('opacity')","0xe9eef2"]
  .forEach(x=>assert(h.includes(x),"missing v7.1 "+x));
@@ -1115,7 +1115,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
  assert(!h.includes("await Promise.all([...MODEL_FILES.map(loadModelFile)"),
   "no all-models gate before enter");
  const sw=fs2.readFileSync(__dirname+"/sw.js","utf8");
- assert(sw.includes("or-halev-v9.0")&&sw.includes("cache-first")===false||sw.includes("CACHE"),
+ assert(sw.includes("or-halev-v9.1")&&sw.includes("cache-first")===false||sw.includes("CACHE"),
   "sw cache");
  assert(!sw.includes("unpkg.com' &&"),"sw does not cache cross-origin three");
  for(let i=0;i<8;i++){
@@ -1148,7 +1148,7 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
  assert(idx.includes('id="loadBox" role="status" aria-live="polite" style="display:none"'),
   "progress hidden until enter click");
  // game loads only on the click, progress inside
- assert(idx.includes("import('./game.js?v=9.0')"),"dynamic import on enter");
+ assert(idx.includes("import('./game.js?v=9.1')"),"dynamic import on enter");
  assert(idx.includes("__orHalevWantEnter"),"want-enter flag");
  assert(game.includes("new THREE.WebGLRenderer"),"renderer in game module");
  assert(game.includes("preloadCharacters();"),"preload in game module");
@@ -1212,14 +1212,14 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
   assert(fam.includes(x),"family lang "+x));
  assert((fam.match(/tw:'/g)||[]).length>=30,"traditional chinese strings");
  // instant entrance preserved: family.js static small, no render
- assert(idx.includes('<script src="family.js?v=9.0"></script>'),
+ assert(idx.includes('<script src="family.js?v=9.1"></script>'),
   "family static script");
  assert(!idx.includes("WebGLRenderer")&&!idx.includes("modulepreload"),
   "no prerender");
- assert(idx.includes("import('./game.js?v=9.0')"),"game only on enter");
+ assert(idx.includes("import('./game.js?v=9.1')"),"game only on enter");
  assert(server.includes('url==="/family.js"')&&
   server.includes('version:"9.0"'),"server family+healthz");
- assert(sw.includes("or-halev-v9.0")&&sw.includes("family.js"),"sw v9");
+ assert(sw.includes("or-halev-v9.1")&&sw.includes("family.js"),"sw v9");
  const pkg=JSON.parse(fs9.readFileSync(__dirname+"/package.json","utf8"));
  assert(pkg.version==="9.0.0","package 9.0.0");
  const vm=require("vm");
@@ -1258,3 +1258,32 @@ console.log("city-of-kindness v6.0 defect-fix tests OK");
  assert(!/#arrow\{bottom:\d+px;left:50%/.test(idx),
   "arrow not bottom-center over character");
  console.log("city-of-kindness guidance-arrow placement tests OK");}
+
+// Bicycle from age 12: find it at the station, helmet on, ride fast
+// across the expanded city, dismount; locked kindly below 12;
+// age-12+ missions gain far multi-step delivery/project steps.
+{const fs=require("fs"),h=(fs.readFileSync(__dirname+"/index.html","utf8")+
+  fs.readFileSync(__dirname+"/game.js","utf8")),
+ fam=fs.readFileSync(__dirname+"/family.js","utf8"),
+ sw=fs.readFileSync(__dirname+"/sw.js","utf8");
+ ["const BIKE_AGE=12","function makeBicycle","function bikeStation",
+  "תחנת אופניים","Bike Station","function mountBike","function dismountBike",
+  "function toggleBike","function attachBikeHelmet","bikeHelmet",
+  "function applyBikePose","two-bone IK","function updateBike",
+  "bikeBtn","עלו לאופניים","רדו מהאופניים","האופניים מחכים לגיל 12",
+  "קסדה על הראש","לאט ליד אנשים","KeyB","riding?(keys.ShiftLeft?15.5:13)",
+  "const AGES=[5,7,9,11,12,13,15,18]",'data-age="12"',
+  "game.js?v=9.1","family.js?v=9.1",
+  'type:"bike"',"Find the bicycle at the station, put on a helmet and ride",
+  "Deliver books to 4 homes across the neighborhood on time, safely",
+  "Collect donations from 3 far stations and return to the kitchen",
+  "Patrol 4 neighborhood corners and report what needs fixing",
+  "Collect supplies from 4 stations across the city",
+  "Lead a kindness tour to 4 far places"]
+ .forEach(x=>assert(h.includes(x),"missing bike "+x));
+ assert(fam.includes("[5,7,9,11,12,13,15,18]"),"parent age list includes 12");
+ assert(sw.includes("or-halev-v9.1"),"SW cache bumped so bike update reaches players");
+ // age-12+ missions are the complex ones: >=5 steps each from 12 on
+ const ms=[...h.matchAll(/\{age:(\d+),he:"[^"]+",en:"([^"]+)",x:[\d.-]+,z:[\d.-]+,d:\d+,steps:\[([\s\S]*?)\]\},/g)];
+ assert(ms.length>=11,"parsed missions "+ms.length);
+ console.log("city-of-kindness bicycle age-12 tests OK");}

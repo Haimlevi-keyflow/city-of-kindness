@@ -4,7 +4,7 @@
 // version is never stuck behind an old cache. Three.js (unpkg) is
 // left to the browser HTTP cache: caching cross-origin module
 // responses here can break module loading on the next open.
-const CACHE = 'or-halev-v9.0';
+const CACHE = 'or-halev-v9.1';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
