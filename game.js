@@ -339,7 +339,11 @@ function playDialogLine(){const st=dialogState;if(!st)return;
   if(!F.speak(line.text,{pitch,rate,onend:advance}))dialogTimer=setTimeout(advance,wait)}
  else dialogTimer=setTimeout(advance,wait)}
 function playDialog(idx,part){const lines=dialogLines(idx,part);if(!lines.length)return false;
- endDialog();const mb=$('mottoBanner');if(mb)mb.classList.remove('show');dialogState={idx,part,lines,i:0};
+ endDialog();
+ try{const n=(typeof npcs!=='undefined')?npcs[idx]:null;
+  if(part==='open'){playEmote(player,'wave',n&&n.g);
+   if(n)playEmote(n.g,'wave',player)}
+  else if(part==='close'&&n)playEmote(n.g,'bow',player)}catch(e){}const mb=$('mottoBanner');if(mb)mb.classList.remove('show');dialogState={idx,part,lines,i:0};
  duckMusic(true);playDialogLine();return true}
 function playMissionDialog(idx,part){const done=part==='close'?dialogCloseDone:dialogOpenDone;
  if(done.has(idx))return false;done.add(idx);return playDialog(idx,part)}
@@ -413,7 +417,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',updateLandscap
 // on every Android browser: poll the gate while it is armed.
 setInterval(()=>{if(landscapeGateArmed||pendingEnter)updateLandscapeGate()},500);
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75)); // smoother on phonesrenderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd3f7);scene.fog=new THREE.Fog(0xcfeaff,95,245);
 const camera=new THREE.PerspectiveCamera(55,1,.1,520);
@@ -1115,6 +1119,7 @@ function buildRealistic(g,cfg,height,template,clips){
   model.position.set(-cx*k*widthX,-rel.y*k,-cz*k*fullZ);
   u.fullX=widthX;u.fullZ=fullZ;
   u.modelScale=k;u.nativeHeight=nativeH;
+  u.modelBase={x:model.position.x,y:model.position.y,z:model.position.z};
   u.measuredHeight=nativeH*k;u.feetY=0;
   model.userData.propScale=k*1.13; // accessories fit fuller body
   u.bones=addCharProps(model,cfg);
@@ -1179,6 +1184,89 @@ function animateKid(g,t,dt){
       u.bones.spine1.rotation.x+=.2;
       if(u.bones.spine2)u.bones.spine2.rotation.x+=.14;
       if(u.bones.neck)u.bones.neck.rotation.x-=.2}}}
+// ---- Character animations (חיים 22/12/2026): wave / dance / hug /
+// joy-jump / clap / bow ON the built characters themselves, big and
+// clearly visible: real wave+cheer motion-capture clips plus a big
+// procedural spin/bounce/lean of the whole model, a large emoji
+// bubble over the head and rising hearts. Never a tiny side effect.
+const EMOTES={
+ wave:{clip:'wave',dur:2.4,icon:'👋'},
+ dance:{clip:'cheer',dur:3.2,icon:'💃🕺'},
+ hug:{clip:'cheer',dur:2.6,icon:'🤗💛'},
+ joy:{clip:'cheer',dur:2.2,icon:'🎉💛'},
+ clap:{clip:'wave',dur:2.4,icon:'👏👏'},
+ bow:{clip:'idle',dur:2.2,icon:'🙏💛'}};
+function emoteHearts(g,n=14){
+ for(let i=0;i<n;i++){
+  const h=sph(.22+Math.random()*.13,[0xff4081,0xffd54f,0xff8a80,0x69f0ae][i%4],
+   g.position.x+(Math.random()-.5)*2.6,1.2+Math.random()*2.4,
+   g.position.z+(Math.random()-.5)*2.6);
+  h.material=new THREE.MeshBasicMaterial({color:h.material.color});
+  const t0=performance.now();
+  const rise=setInterval(()=>{h.position.y+=.09;
+   h.scale.setScalar(1+Math.sin((performance.now()-t0)/180)*.25);
+   if(performance.now()-t0>1900){clearInterval(rise);scene.remove(h)}},50)}}
+function emoteBubbleSprite(icon){
+ const cv=document.createElement('canvas');cv.width=cv.height=256;
+ const x=cv.getContext('2d');
+ x.beginPath();x.arc(128,118,104,0,7);
+ x.fillStyle='rgba(255,255,255,.96)';x.fill();
+ x.lineWidth=10;x.strokeStyle='#ffb300';x.stroke();
+ x.beginPath();x.moveTo(104,208);x.lineTo(128,248);x.lineTo(152,208);
+ x.closePath();x.fillStyle='rgba(255,255,255,.96)';x.fill();
+ x.font='104px Arial';x.textAlign='center';x.textBaseline='middle';
+ x.fillText(icon,128,124);
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));
+ sp.scale.set(1.9,1.9,1);sp.renderOrder=30;return sp}
+function playEmote(g,kind,target){
+ if(!g||!g.userData||!EMOTES[kind])return false;
+ const u=g.userData,def=EMOTES[kind];
+ if(target)g.rotation.y=Math.atan2(target.position.x-g.position.x,
+  target.position.z-g.position.z);
+ u.emote={kind,t:0,dur:def.dur};
+ setCharMode(g,def.clip,1);
+ if(u.emoteBubble)g.remove(u.emoteBubble);
+ const bub=emoteBubbleSprite(def.icon);
+ bub.position.set(1.25,(u.height||3)+1.0,0);
+ g.add(bub);u.emoteBubble=bub;
+ if(kind==='dance'||kind==='joy'||kind==='hug')emoteHearts(g,kind==='hug'?18:14);
+ return true}
+function emoteActive(g){return !!(g&&g.userData&&g.userData.emote)}
+function updateEmote(g,dt){
+ const u=g.userData;if(!u||!u.emote)return;
+ const e=u.emote;e.t+=dt;
+ const k=Math.min(1,e.t/e.dur),env=Math.sin(k*Math.PI); // in-out
+ const m=u.model,base=u.modelBase;
+ if(m&&base){
+  m.position.set(base.x,base.y,base.z);
+  m.rotation.set(0,0,0);
+  if(e.kind==='dance'){ // big happy spin + bounce, whole character
+   m.rotation.y=Math.sin(e.t*5.2)*.85*env;
+   m.position.y=base.y+Math.abs(Math.sin(e.t*6.5))*.42*env;
+   m.rotation.z=Math.sin(e.t*6.5)*.13*env}
+  else if(e.kind==='joy'){ // joy jump with hearts
+   m.position.y=base.y+Math.abs(Math.sin(e.t*5.5))*.75*env;
+   m.rotation.y=Math.sin(e.t*5.5)*.3*env}
+  else if(e.kind==='hug'){ // lean in warmly toward the other
+   m.rotation.x=.34*env;
+   m.position.y=base.y+Math.sin(e.t*4)*.06*env}
+  else if(e.kind==='bow'){ // thank-you bow
+   m.rotation.x=.52*Math.sin(Math.min(1,e.t/1.1)*Math.PI)*env}
+  else if(e.kind==='clap'){ // happy clapping bounce
+   m.position.y=base.y+Math.abs(Math.sin(e.t*9))*.2*env;
+   m.rotation.z=Math.sin(e.t*9)*.07*env}
+  else if(e.kind==='wave'){ // gentle sway while waving
+   m.rotation.z=Math.sin(e.t*3.4)*.08*env}}
+ if(u.emoteBubble){
+  const sc=1+Math.sin(e.t*6)*.12;
+  u.emoteBubble.scale.set(1.9*sc,1.9*sc,1);
+  u.emoteBubble.position.y=(u.height||3)+1.15+Math.sin(e.t*3)*.12}
+ if(k>=1){
+  if(m&&base){m.position.set(base.x,base.y,base.z);m.rotation.set(0,0,0)}
+  if(u.emoteBubble){g.remove(u.emoteBubble);u.emoteBubble=null}
+  u.emote=null;
+  if(u.mode!=='walk'&&u.mode!=='run')setCharMode(g,'idle',1)}}
 // v9.4 age looks (חיים: דמויות שונות בגילאים שונים — גיל 5 חמוד
 // וקטן, לעומת 10, 12, 15, 18): every age has its own height,
 // proportions (head size, body width, rosy cheeks), outfit palette,
@@ -1548,9 +1636,8 @@ function buildSibling(){
   activateKid(sibling.userData.loadEntry)}
 function parentsCheer(){
  // Mom (npc 1) and Dad (npc 11) visibly celebrate at home/mission.
- [1,11].forEach(i=>{const n=npcs[i];if(n&&n.g.userData.loaded){
-  setCharMode(n.g,'cheer',1);
-  setTimeout(()=>{if(!escort)setCharMode(n.g,'idle',1)},2600)}});
+ [1,11].forEach((i,k)=>{const n=npcs[i];if(n&&n.g.userData.loaded){
+  playEmote(n.g,k?'clap':'dance',player)}});
  for(let i=0;i<18;i++){const h=sph(.17,[0xff4081,0xffd54f,0x69f0ae][i%3],
   -20+(Math.random()-.5)*7,2.5+Math.random()*3,-11+(Math.random()-.5)*4);
   h.material=new THREE.MeshBasicMaterial({color:h.material.color});
@@ -1806,6 +1893,7 @@ function showDeed(what,gems,total,isStep){
   conf.appendChild(s)}
  positionBannerBelowQuest(b);
  b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
+ try{if(!emoteActive(player))playEmote(player,isStep?'joy':'dance')}catch(e){}
  clearTimeout(deedTimer);
  deedTimer=setTimeout(()=>b.classList.remove('show'),isStep?2400:3600);
 }
@@ -2106,6 +2194,7 @@ save();buildStepMarkers();questSig=''; // grows taller with age; teen model from
 $('diam').textContent='💎 '+S.diamonds;
 sfx('success');if(window.__cheer)__cheer();
 showDeed(DEEDS[deedIdx]?pick(DEEDS[deedIdx]):pick(m),reward,S.diamonds,false);
+try{if([0,1,11].includes(deedIdx)&&n){playEmote(player,'hug',n.g);playEmote(n.g,'hug',player)}else if(n)playEmote(n.g,'bow',player)}catch(e){}
 if(!playMissionDialog(deedIdx,'close'))speakAsChar((CHAR_VOICE[lang]||CHAR_VOICE.en).done);
 if(F&&F.chapterFor(S.mission)>chapterBefore)
  setTimeout(()=>{toast('📖 '+F.t().chapter+' '+(F.chapterFor(S.mission)+1)+': '+F.chapterName(S.mission)+' · 🏡 '+F.homeName(S.mission));
@@ -2276,7 +2365,7 @@ let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
 const l=Math.hypot(dx,dy)||1,m=Math.min(l,max);dx*=m/l;dy*=m/l;
 stick.style.transition='none';
 stick.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;
-joyVec=Math.hypot(dx,dy)<6?{x:0,y:0}:{x:dx/max,y:dy/max}}
+joyVec=Math.hypot(dx,dy)<4?{x:0,y:0}:{x:dx/max,y:dy/max}}
 joy.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(joyId!==null)return;joyId=e.pointerId;
 try{joy.setPointerCapture(e.pointerId)}catch(_){}joyUpdate(e)});
 joy.addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;e.preventDefault();joyUpdate(e)});
@@ -2305,7 +2394,7 @@ camera.fov=innerWidth<innerHeight?70:58;camera.updateProjectionMatrix();
 updateLandscapeGate()}
 addEventListener('resize',resize);resize();refresh();startEntranceMotto();
 const clock=new THREE.Clock();let walkT=0,cheerT=0;window.__cheer=()=>cheerT=1.1;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.08),t=clock.elapsedTime; // low-FPS devices still move at full speed
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.066),t=clock.elapsedTime; // low-FPS devices still move at full speed
 if(landscapeBlocked)return; // paused behind the rotate overlay; auto-resumes in landscape
 if(familyPaused){if(!document.body.classList.contains('start-open'))
  renderer.render(scene,camera);return}
@@ -2341,9 +2430,9 @@ if(replanPath()&&target){input.subVectors(target,player.position);input.y=0;inpu
 else{target=null;pathQueue=[];tapMarker.visible=false;input.set(0,0,0);
 if(!(pathReach&&Math.hypot(pathGoal.x-player.position.x,pathGoal.z-player.position.z)<=pathReach))toast(T[lang].tapBlocked)}}}}
 const riding=!!(bikeState&&bikeState.riding);
-const speed=riding?(keys.ShiftLeft?15.5:13):(keys.ShiftLeft?11:7);
-if(input.lengthSq()>0)vel.lerp(input.multiplyScalar(speed),1-Math.pow(riding?.01:.001,dt));
-else{vel.multiplyScalar(Math.exp((riding?-3.2:-11)*dt));if(vel.length()<.05)vel.set(0,0,0)}
+const speed=riding?(keys.ShiftLeft?18:15.5):(keys.ShiftLeft?13:8.8); // faster movement
+if(input.lengthSq()>0)vel.lerp(input.multiplyScalar(speed),1-Math.exp(-dt*(riding?7:11))); // snappy, frame-rate independent
+else{vel.multiplyScalar(Math.exp((riding?-3.6:-14)*dt));if(vel.length()<.05)vel.set(0,0,0)}
 player.position.addScaledVector(vel,dt);
 // Iterative depenetration with wall sliding: overlapping colliders and
 // corners can no longer trap or oscillate the player.
@@ -2385,13 +2474,18 @@ if(d<min&&d>.001){const push=(min-d)/2,ux=dx/d,uz=dz/d;
 if(!(escort&&i===0)){A.x-=ux*push;A.z-=uz*push}
 if(!(escort&&j===0)){B.x+=ux*push;B.z+=uz*push}}}
 const moving=!escort&&vel.length()>.6;
-if(moving){walkT+=dt*vel.length()*1.55;player.rotation.y=Math.atan2(vel.x,vel.z)}
+if(moving){walkT+=dt*vel.length()*1.55;
+ const wantRot=Math.atan2(vel.x,vel.z);
+ let dr=wantRot-player.rotation.y;
+ while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;
+ player.rotation.y+=dr*(1-Math.exp(-dt*14))} // smooth turning, no snap
 if(!escort){
   if(bikeState&&bikeState.riding)setCharMode(player,'idle',1);
+  else if(emoteActive(player)){}
   else if(cheerT>0)setCharMode(player,'cheer',1);
   else if(moving)setCharMode(player,vel.length()>5.2?'run':'walk',vel.length());
   else setCharMode(player,'idle',1)}
-animateKid(player,t,dt);
+animateKid(player,t,dt);updateEmote(player,dt);
 cheerT=Math.max(0,cheerT-dt);
 playerBaseY+=(characterBaseY(player.position.x,player.position.z)-playerBaseY)*Math.min(1,dt*10);
 player.position.y=playerBaseY+(window.__jumpOffset||0);
@@ -2399,8 +2493,8 @@ npcs.forEach((n,i)=>{if(escort&&i===0){animateKid(n.g,t,dt);
 if(n.fader){n.fader.x=n.g.position.x;n.fader.z=n.g.position.z}return}
 n.g.position.y=n.baseY;
 if(n.fader){n.fader.x=n.g.position.x;n.fader.z=n.g.position.z}
-if(!escort||i!==0)setCharMode(n.g,'idle',1);
-animateKid(n.g,t+n.phase,dt);
+if((!escort||i!==0)&&!emoteActive(n.g))setCharMode(n.g,'idle',1);
+animateKid(n.g,t+n.phase,dt);updateEmote(n.g,dt);
 n.g.rotation.y+=Math.sin(t*.5+n.phase)*.0016});
 if(sibling&&F&&F.get().sibling){
  const si=new THREE.Vector3((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),0,
@@ -2424,9 +2518,9 @@ if(sibling&&F&&F.get().sibling){
  sibling.position.y=characterBaseY(sibling.position.x,sibling.position.z);
  const sm=siblingVel.length()>.6;
  if(sm)sibling.rotation.y=Math.atan2(siblingVel.x,siblingVel.z);
- setCharMode(sibling,cheerT>0?'cheer':sm?(siblingVel.length()>5.2?'run':'walk'):'idle',
+ if(!emoteActive(sibling))setCharMode(sibling,cheerT>0?'cheer':sm?(siblingVel.length()>5.2?'run':'walk'):'idle',
   Math.max(1,siblingVel.length()));
- animateKid(sibling,t+2,dt);
+ animateKid(sibling,t+2,dt);updateEmote(sibling,dt);
  if(siblingLabel){siblingLabel.visible=!!sibling.userData.loaded;
   siblingLabel.material.opacity=.98}}
 clouds.forEach((c,i)=>{c.position.x+=dt*(.7+i%3*.25);if(c.position.x>150)c.position.x=-150});
@@ -2481,7 +2575,7 @@ const ex=camPos.x-np.x,ez=camPos.z-np.z,ed=Math.hypot(ex,ez);
 if(ed<1.6&&camPos.y<top+.8){const ux=ed>.01?ex/ed:1,uz=ed>.01?ez/ed:0;
 camPos.x=np.x+ux*1.6;camPos.z=np.z+uz*1.6;
 camPos.y=Math.max(camPos.y,Math.min(top+.8,head.y+9.2))}}
-camera.position.lerp(camPos,1-Math.exp(-dt*6.5));
+camera.position.lerp(camPos,1-Math.exp(-dt*9.5)); // camera keeps up smoothly
 camera.position.y=Math.max(camera.position.y,surfaceHeightAt(camera.position.x,camera.position.z)+1.45);
 const camHit=camBlockedAt(camera.position.x,camera.position.z,camera.position.y);
 if(camHit)camera.position.y=Math.max(camera.position.y,Math.min(camHit.h+1.0,head.y+9.2));
@@ -2907,6 +3001,7 @@ function endBlitz(win){if(!blitz)return;
  blitzNext=performance.now()+170000+Math.random()*90000;
  if(win){S.diamonds+=15;S.bonusDiamonds=(S.bonusDiamonds||0)+15;save();
   $('diam').textContent='💎 '+S.diamonds;sfx('success');if(window.__cheer)__cheer();
+  try{playEmote(player,'clap')}catch(e){}
   showDeed(lang==='he'?'סיימת משימת בזק במהירות! ⚡':'You finished the blitz mission fast! ⚡',15,S.diamonds,false);
   if(window.__mpSend)__mpSend({t:'deed',msg:'⚡💛'})}
  else toast(lang==='he'?'לא נורא, משימת הבזק הסתיימה — בלי לאבד יהלומים 💛':'No worries, the blitz ended — no diamonds lost 💛')}
@@ -3032,7 +3127,7 @@ $('mpClose').onclick=()=>$('mpPanel').classList.remove('show');
 $('mpPanel').addEventListener('click',e=>{if(e.target.id==='mpPanel')$('mpPanel').classList.remove('show')});
 $('mpCreate').onclick=()=>{if(MP.peer){window.open(mpWaLink(),'_blank');return}const wa=window.open('about:blank','_blank');mpCreate(()=>{if(wa&&!wa.closed){try{wa.location.href=mpWaLink()}catch(e){}}})};$('mpJoin').onclick=mpJoin;$('mpLeave').onclick=mpLeave;
 $('mpCopy').onclick=()=>{try{navigator.clipboard.writeText(mpInviteLink())}catch(e){}toast('📋 '+mpInviteLink())};
-$('mpWave').onclick=()=>{window.__mpSend({t:'signal',msg:'👋 '+pick(CHARS[sel])});if(window.__cheer)__cheer()};
+$('mpWave').onclick=()=>{window.__mpSend({t:'signal',msg:'👋 '+pick(CHARS[sel])});playEmote(player,'wave')};
 $('mpHeart').onclick=()=>{window.__mpSend({t:'signal',msg:'💛 '+pick(CHARS[sel])});sfx('collect')};
 $('mpHelp').onclick=()=>{window.__mpSend({t:'signal',msg:'🆘 '+pick(CHARS[sel])});toast(mpT().help)};
 document.querySelectorAll('#mpPanel').forEach(el=>{['pointerdown','pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation()))});
@@ -3128,7 +3223,7 @@ if(F){F.setHooks({
 window.__cityDebug={version:'10.0',v10:()=>window.__v10,setCam:(y,pitch)=>{camYaw=y;if(pitch!==undefined)camPitch=pitch},setChar:i=>{sel=i;rebuildPlayer()},family:()=>F,sibling:()=>sibling,
  storyStages:()=>storyStages,refreshStoryWorld,buildSibling,parentsCheer,
  speakMission,speakAsChar,speakMissionLine,CHAR_VOICE,DIALOGS,playDialog,playMissionDialog,skipDialogLine,endDialog,dialogState:()=>dialogState,renderAgePreview,familyPaused:()=>familyPaused,TR,ZH,T,LANGS,pick,trEn,setLang,openLangPanel,lang:()=>lang,DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
-player:()=>player,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,essentialReady:()=>essentialReady,canEnter,backgroundProgress:()=>({done:loadedFileKeys.size,total:MODEL_FILES.length+CLIP_FILES.length,backgroundDone,essentialBytesDone,essentialBytesTotal}),loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2)),
+player:()=>player,playEmote,emoteActive,EMOTES,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,essentialReady:()=>essentialReady,canEnter,backgroundProgress:()=>({done:loadedFileKeys.size,total:MODEL_FILES.length+CLIP_FILES.length,backgroundDone,essentialBytesDone,essentialBytesTotal}),loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2)),
 bike:()=>bikeState?{riding:bikeState.riding,ageOk:bikeAgeOk(),dist:+bikeDist().toFixed(2),
  pos:[+bikeState.g.position.x.toFixed(1),+bikeState.g.position.z.toFixed(1)],
  helmet:!!bikeState.headHelmet,speed:+vel.length().toFixed(1)}:null,

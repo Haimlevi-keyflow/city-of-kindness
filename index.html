@@ -31,7 +31,7 @@ body.start-open #c{visibility:hidden}
 /* Guidance arrow sits above the joystick, never over the character. */
 #arrow{bottom:162px;inset-inline-start:38px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffe082,#ffb300 60%,#ff8a3d);border:3px solid #fff3cf;box-shadow:0 14px 34px rgba(255,143,0,.5);display:flex;align-items:center;justify-content:center;pointer-events:none}
 #arrow span{display:block;font-size:30px;line-height:1;color:#5b2c00;transition:transform .12s linear}
-#toast{unicode-bidi:plaintext;bottom:122px;left:50%;transform:translateX(-50%);max-width:min(92vw,560px);background:linear-gradient(135deg,#0d2a52,#155e8a);border:1px solid #ffd54f;color:#fff;border-radius:24px;padding:11px 22px;font-weight:900;opacity:0;transition:.3s;pointer-events:none;white-space:normal;text-align:center;line-height:1.35;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+#toast{unicode-bidi:plaintext;bottom:122px;left:50%;transform:translateX(-50%);max-width:min(70vw,280px);background:linear-gradient(135deg,#0d2a52,#155e8a);border:1px solid #ffd54f;color:#fff;border-radius:14px;padding:6px 12px;font-size:13px;font-weight:900;opacity:0;transition:.3s;pointer-events:none;white-space:normal;text-align:center;line-height:1.35;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 #edgeMarker{position:fixed;z-index:6;left:50%;top:96px;transform:translate(-50%,-50%);display:none;align-items:center;gap:7px;background:linear-gradient(145deg,rgba(13,42,82,.94),rgba(21,94,138,.9));border:2px solid #ffd54f;color:#fff;border-radius:999px;padding:7px 13px 7px 9px;font-weight:950;pointer-events:none;box-shadow:0 14px 34px rgba(8,30,60,.42);white-space:nowrap}
 #edgeMarker b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#ff7043;border:3px solid #fff;font-size:20px;line-height:1}
 #edgeArrow{display:inline-block;color:#ffd54f;font-size:19px;line-height:1;transition:transform .12s linear}
@@ -102,42 +102,42 @@ h1{margin:2px 0 0;font-size:clamp(38px,6.5vw,56px);font-weight:950;letter-spacin
    bright sky), positioned below the mission card (JS refines top from the
    quest card's real bottom; fallback clears its max height), emoji rain
    small/faint and BEHIND the text so it never hides the deed line. */
-#deedBanner{position:fixed;z-index:9;left:50%;top:calc(58px + 38dvh + 112px);transform:translate(-50%,-50%) scale(.7);width:min(94vw,620px);pointer-events:none;text-align:center;opacity:0;transition:opacity .35s ease,transform .45s cubic-bezier(.2,1.6,.4,1);background:linear-gradient(160deg,rgba(10,32,64,.88),rgba(18,64,102,.84));backdrop-filter:blur(10px);border:3px solid rgba(255,213,79,.9);border-radius:34px;padding:20px 22px 16px;box-shadow:0 30px 80px rgba(4,20,44,.55),0 0 0 8px rgba(255,213,79,.18);overflow:hidden}
+#deedBanner{position:fixed;z-index:9;left:50%;top:calc(58px + 38dvh + 112px);transform:translate(-50%,-50%) scale(.7);width:min(72vw,310px);pointer-events:none;text-align:center;opacity:0;transition:opacity .35s ease,transform .45s cubic-bezier(.2,1.6,.4,1);background:linear-gradient(160deg,rgba(10,32,64,.88),rgba(18,64,102,.84));backdrop-filter:blur(10px);border:2px solid rgba(255,213,79,.9);border-radius:18px;padding:10px 12px 8px;box-shadow:0 15px 40px rgba(4,20,44,.55),0 0 0 4px rgba(255,213,79,.18);overflow:hidden}
 #deedBanner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#dialogBubble{position:fixed;z-index:9;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));transform:translate(-50%,16px) scale(.92);width:min(92vw,560px);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .35s cubic-bezier(.2,1.6,.4,1);background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(255,243,214,.95));border:3px solid #ffb300;border-radius:26px;padding:12px 16px 10px;box-shadow:0 22px 55px rgba(8,30,60,.45);cursor:pointer;text-align:start}
+#dialogBubble{position:fixed;z-index:9;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));transform:translate(-50%,16px) scale(.92);width:min(72vw,300px);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .35s cubic-bezier(.2,1.6,.4,1);background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(255,243,214,.95));border:2px solid #ffb300;border-radius:15px;padding:7px 10px 6px;box-shadow:0 11px 28px rgba(8,30,60,.45);cursor:pointer;text-align:start}
 #dialogBubble.show{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
 #dialogBubble.npc{border-color:#8e7cc3;background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(238,232,255,.95))}
 #dialogBubble .dlgHead{display:flex;align-items:center;gap:10px}
-#dialogBubble .dlgFace{width:52px;height:52px;border-radius:50%;object-fit:contain;background:#fff3d6;border:3px solid #ffd54f;flex:0 0 auto}
-#dialogBubble .dlgName{font-size:17px;font-weight:1000;color:#0d2a52}
-#dialogBubble .dlgText{margin-top:5px;font-size:clamp(19px,4.6vw,25px);font-weight:950;line-height:1.35;color:#173a5e}
-#dialogBubble .dlgSkip{margin-top:6px;font-size:13px;font-weight:900;color:#b26a00}
+#dialogBubble .dlgFace{width:30px;height:30px;border-radius:50%;object-fit:contain;background:#fff3d6;border:3px solid #ffd54f;flex:0 0 auto}
+#dialogBubble .dlgName{font-size:13px;font-weight:1000;color:#0d2a52}
+#dialogBubble .dlgText{margin-top:3px;font-size:clamp(14px,2.6vw,15px);font-weight:950;line-height:1.35;color:#173a5e}
+#dialogBubble .dlgSkip{margin-top:3px;font-size:11px;font-weight:900;color:#b26a00}
 #dialogBubble #dlgClose{position:absolute;top:8px;inset-inline-end:8px;width:32px;height:32px;padding:0;border-radius:50%;font-size:15px;line-height:1;background:rgba(13,42,82,.12);color:#0d2a52;border:2px solid rgba(13,42,82,.25);box-shadow:none}
 body.start-open #dialogBubble{display:none!important}
 
-#deedBanner .deedTitle{position:relative;z-index:1;font-size:clamp(29px,7.6vw,50px);font-weight:1000;line-height:1.12;color:#fff;text-shadow:0 3px 0 rgba(4,20,44,.65),0 6px 22px rgba(0,0,0,.45)}
+#deedBanner .deedTitle{position:relative;z-index:1;font-size:clamp(17px,4vw,25px);font-weight:1000;line-height:1.12;color:#fff;text-shadow:0 3px 0 rgba(4,20,44,.65),0 6px 22px rgba(0,0,0,.45)}
 #deedBanner .deedTitle .heart{display:inline-block;animation:deedHeart .7s ease-in-out infinite}
-#deedBanner .deedWhat{position:relative;z-index:1;margin-top:8px;font-size:clamp(21px,5.6vw,32px);font-weight:1000;line-height:1.3;color:#ffb3cd;text-shadow:0 2px 0 rgba(4,20,44,.6)}
-#deedBanner .deedGems{position:relative;z-index:1;margin-top:10px;display:inline-block;background:linear-gradient(145deg,#ffd54f,#ffb300);color:#0d2a52;border-radius:999px;padding:7px 20px;font-size:clamp(18px,5vw,26px);font-weight:1000;direction:ltr;unicode-bidi:isolate}
-#deedBanner.step{width:min(92vw,520px);padding:15px 18px 12px}
-#deedBanner.step .deedTitle{font-size:clamp(25px,6.8vw,40px)}
-#deedBanner.step .deedWhat{font-size:clamp(18px,5vw,26px)}
+#deedBanner .deedWhat{position:relative;z-index:1;margin-top:4px;font-size:clamp(14px,3vw,16px);font-weight:1000;line-height:1.3;color:#ffb3cd;text-shadow:0 2px 0 rgba(4,20,44,.6)}
+#deedBanner .deedGems{position:relative;z-index:1;margin-top:5px;display:inline-block;background:linear-gradient(145deg,#ffd54f,#ffb300);color:#0d2a52;border-radius:999px;padding:4px 11px;font-size:clamp(13px,2.6vw,14px);font-weight:1000;direction:ltr;unicode-bidi:isolate}
+#deedBanner.step{width:min(68vw,260px);padding:8px 10px 7px}
+#deedBanner.step .deedTitle{font-size:clamp(15px,3.4vw,20px)}
+#deedBanner.step .deedWhat{font-size:clamp(13px,2.6vw,14px)}
 #deedBanner .confetti{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-#deedBanner .confetti span{position:absolute;top:-14px;font-size:15px;opacity:.45;animation:deedFall 2.6s ease-in forwards}
+#deedBanner .confetti span{position:absolute;top:-14px;font-size:10px;opacity:.45;animation:deedFall 2.6s ease-in forwards}
 @keyframes deedHeart{50%{transform:scale(1.3) rotate(-6deg)}}
 @keyframes deedFall{0%{transform:translateY(0) rotate(0);opacity:.45}85%{opacity:.45}100%{transform:translateY(200px) rotate(320deg);opacity:0}}
 @media(max-width:560px){#deedBanner{top:calc(96px + 38dvh + 104px)}}
 /* v6.5: rotating motto phrases — big, bold, with a heart, non-blocking */
 /* v6.6: dark navy translucent pill behind the motto so the white text has
    strong contrast against the bright sky, below the mission card. */
-#mottoBanner{position:fixed;z-index:8;left:50%;top:calc(58px + 38dvh + 96px);transform:translate(-50%,-50%) scale(.82);width:min(92vw,640px);pointer-events:none;text-align:center;opacity:0;transition:opacity .6s ease,transform .6s cubic-bezier(.2,1.4,.4,1);background:linear-gradient(160deg,rgba(10,32,64,.86),rgba(18,64,102,.82));backdrop-filter:blur(10px);border:3px solid rgba(255,213,79,.85);border-radius:36px;padding:16px 24px 20px;box-shadow:0 26px 70px rgba(4,20,44,.5),0 0 0 8px rgba(255,213,79,.14)}
+#mottoBanner{position:fixed;z-index:8;left:50%;top:calc(58px + 38dvh + 96px);transform:translate(-50%,-50%) scale(.82);width:min(70vw,320px);pointer-events:none;text-align:center;opacity:0;transition:opacity .6s ease,transform .6s cubic-bezier(.2,1.4,.4,1);background:linear-gradient(160deg,rgba(10,32,64,.86),rgba(18,64,102,.82));backdrop-filter:blur(10px);border:2px solid rgba(255,213,79,.85);border-radius:18px;padding:8px 12px 10px;box-shadow:0 13px 35px rgba(4,20,44,.5),0 0 0 4px rgba(255,213,79,.14)}
 #mottoBanner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#mottoBanner .mottoHeart{font-size:clamp(28px,7.5vw,44px);line-height:1;display:block;animation:deedHeart .8s ease-in-out infinite;filter:drop-shadow(0 6px 14px rgba(255,143,0,.55))}
-#mottoBanner .mottoText{margin-top:6px;font-size:clamp(30px,8.4vw,56px);font-weight:1000;line-height:1.15;color:#fff;text-shadow:0 3px 0 rgba(4,20,44,.65),0 6px 22px rgba(0,0,0,.45)}
+#mottoBanner .mottoHeart{font-size:clamp(16px,4vw,22px);line-height:1;display:block;animation:deedHeart .8s ease-in-out infinite;filter:drop-shadow(0 6px 14px rgba(255,143,0,.55))}
+#mottoBanner .mottoText{margin-top:3px;font-size:clamp(17px,4.2vw,28px);font-weight:1000;line-height:1.15;color:#fff;text-shadow:0 3px 0 rgba(4,20,44,.65),0 6px 22px rgba(0,0,0,.45)}
 #title{transition:opacity .45s ease}
 #title.mottoFade{opacity:0}
 .brandLine{font-weight:950;color:#155e8a;font-size:clamp(14px,2.6vw,18px);margin-top:2px}
-@media(max-width:560px){#mottoBanner{top:calc(96px + 38dvh + 88px);padding:13px 16px 16px}}
+@media(max-width:560px){#mottoBanner{top:calc(96px + 38dvh + 88px);padding:7px 9px 8px}}
 /* v6.7: landscape is required to play. Portrait on a phone/tablet shows
    this big friendly rotate overlay (Hebrew + English) and pauses play;
    rotating to landscape hides it and resumes automatically. */
@@ -226,16 +226,16 @@ body.start-open #familyBtns{display:none!important}
 .swRow{display:flex;gap:4px}.sw{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .worldEmoji{font-size:52px;line-height:1}
 #skinClose,#worldClose{margin-top:14px;background:linear-gradient(145deg,#ff8a3d,#ffb300);color:#4a2400}
-#carWarn{top:calc(104px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:8;display:none;background:linear-gradient(160deg,rgba(183,28,28,.94),rgba(230,81,0,.92));border:2px solid #ffd54f;border-radius:999px;padding:8px 18px;font-weight:950;color:#fff;text-align:center;max-width:92vw;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#carWarn{top:calc(104px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:8;display:none;background:linear-gradient(160deg,rgba(183,28,28,.94),rgba(230,81,0,.92));border:2px solid #ffd54f;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:950;color:#fff;text-align:center;max-width:70vw;box-shadow:0 6px 15px rgba(0,0,0,.35)}
 #worldQuest{top:calc(58px + env(safe-area-inset-top));inset-inline-end:10px;z-index:7;display:none;background:linear-gradient(160deg,rgba(13,38,76,.92),rgba(23,90,60,.88));border:2px solid #69f0ae;border-radius:18px;padding:8px 14px;font-weight:950;color:#fff;max-width:min(46vw,380px);text-align:center}
 /* Jump sits on the left of the joystick circle, same row (חיים 22/12/2026) */
 #jumpBtn{bottom:39px;inset-inline-start:158px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#b3e5fc,#29b6f6 55%,#0288d1);color:#fff;font-size:17px;font-weight:900;border:3px solid #e1f5fe;box-shadow:0 14px 34px rgba(2,136,209,.5);z-index:6}
 @media(max-width:560px){#jumpBtn{bottom:23px;inset-inline-start:134px}}
 #mpBtn{top:238px;left:12px;right:auto;transform:none;white-space:nowrap;min-height:60px;padding:10px 20px;border-radius:999px;background:linear-gradient(145deg,#25d366,#128c4a);color:#fff;font-size:21px;font-weight:950;border:3px solid #d9ffe4;box-shadow:0 14px 34px rgba(18,140,74,.5);z-index:6}
 #shopBtn{top:312px;left:12px;min-width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#ffca28,#ff8f00);color:#fff;font-size:24px;border:3px solid #fff3cf;z-index:6}
-#blitzBanner{position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:40;display:none;background:linear-gradient(135deg,#ffeb3b,#ff9800,#ff4081);color:#4a1c00;font-size:clamp(22px,5vw,40px);font-weight:900;padding:18px 34px;border-radius:28px;border:5px solid #fff;box-shadow:0 0 60px #ffd54f,0 18px 50px rgba(0,0,0,.35);animation:blitzPop .5s ease infinite alternate;text-align:center;max-width:92vw}
+#blitzBanner{position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:40;display:none;background:linear-gradient(135deg,#ffeb3b,#ff9800,#ff4081);color:#4a1c00;font-size:clamp(15px,2.6vw,20px);font-weight:900;padding:9px 17px;border-radius:15px;border:3px solid #fff;box-shadow:0 0 30px #ffd54f,0 9px 25px rgba(0,0,0,.35);animation:blitzPop .5s ease infinite alternate;text-align:center;max-width:70vw}
 @keyframes blitzPop{from{transform:translateX(-50%) scale(1) rotate(-1deg)}to{transform:translateX(-50%) scale(1.07) rotate(1deg)}}
-#blitzHud{position:fixed;top:118px;left:50%;transform:translateX(-50%);z-index:20;display:none;background:linear-gradient(135deg,#ff9800,#ff4081);color:#fff;font-size:22px;font-weight:900;padding:8px 22px;border-radius:999px;border:3px solid #fff;box-shadow:0 10px 30px rgba(255,64,129,.5)}
+#blitzHud{position:fixed;top:118px;left:50%;transform:translateX(-50%);z-index:20;display:none;background:linear-gradient(135deg,#ff9800,#ff4081);color:#fff;font-size:13px;font-weight:900;padding:4px 12px;border-radius:999px;border:2px solid #fff;box-shadow:0 5px 15px rgba(255,64,129,.5)}
 #mpPanel,#shopPanel{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(20,10,40,.55);backdrop-filter:blur(3px)}
 #mpPanel.show,#shopPanel.show{display:flex}
 .mpBox{background:linear-gradient(160deg,#fff8e1,#ffe0f2);border:5px solid #ffd54f;border-radius:30px;padding:22px;max-width:min(640px,94vw);max-height:92vh;overflow:auto;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.4)}
@@ -271,7 +271,7 @@ body.start-open #familyBtns{display:none!important}
 #worldQuest{top:calc(64px + env(safe-area-inset-top));inset-inline-end:auto;left:286px;right:auto;max-width:min(34vw,320px)}
 #quest{max-height:34dvh}
 #arrow{bottom:152px}
-#toast{bottom:34px;max-width:min(44vw,400px)}
+#toast{bottom:34px;max-width:min(36vw,220px)}
 @media(max-width:560px){
 #jumpBtn{left:12px;bottom:16px;width:84px;height:84px}
 #act{left:106px;bottom:14px;width:92px;height:92px}
