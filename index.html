@@ -259,6 +259,29 @@ body.start-open #familyBtns{display:none!important}
 .shopCard.cant{opacity:.55}
 .shopIcon{font-size:38px}
 .shopPrice{font-weight:900;color:#0277bd;font-size:16px}
+/* HUD layout (חיים 22/12/2026): jump on the LEFT side of the screen, no button over another.
+   Left column: family buttons, play-together + shop above, jump bottom-left corner, action beside it, bike above action.
+   Right side: quest card top, guidance arrow, joystick bottom. Physical left/right so RTL never flips it. */
+#jumpBtn{inset-inline-start:auto;left:16px;right:auto;bottom:20px}
+#act{inset-inline-end:auto;left:120px;right:auto;bottom:16px;width:104px;height:104px}
+#bikeBtn{inset-inline-end:auto;left:120px;right:auto;bottom:132px}
+#familyBtns{top:calc(64px + env(safe-area-inset-top));inset-inline-end:auto;left:10px;right:auto}
+#mpBtn{top:calc(64px + env(safe-area-inset-top));left:76px;min-height:56px}
+#shopBtn{top:calc(128px + env(safe-area-inset-top));left:76px}
+#worldQuest{top:calc(64px + env(safe-area-inset-top));inset-inline-end:auto;left:286px;right:auto;max-width:min(34vw,320px)}
+#quest{max-height:34dvh}
+#arrow{bottom:152px}
+#toast{bottom:34px;max-width:min(44vw,400px)}
+@media(max-width:560px){
+#jumpBtn{left:12px;bottom:16px;width:84px;height:84px}
+#act{left:106px;bottom:14px;width:92px;height:92px}
+#bikeBtn{left:106px;bottom:118px}
+#familyBtns{top:calc(104px + env(safe-area-inset-top))}
+#mpBtn{top:calc(104px + env(safe-area-inset-top));left:70px;font-size:17px;padding:8px 14px;min-height:50px}
+#shopBtn{top:calc(162px + env(safe-area-inset-top));left:70px}
+#worldQuest{left:70px;top:calc(224px + env(safe-area-inset-top));max-width:60vw}
+#arrow{bottom:130px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 </head><body class="start-open"><canvas id="c"></canvas>
