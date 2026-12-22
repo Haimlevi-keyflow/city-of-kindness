@@ -1,0 +1,35 @@
+name: unzip-jump-left
+on:
+  push:
+    paths:
+      - '.github/workflows/unzip-jump-left.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and commit
+        run: |
+          set -e
+          cp city-v9.html /tmp/city-v9.html || true
+          mkdir -p /tmp/unz
+          unzip -o city-of-kindness-jump-left-screen-upload.zip -d /tmp/unz
+          SRC=/tmp/unz
+          if [ ! -f "$SRC/index.html" ]; then
+            FOUND=$(find /tmp/unz -name index.html | head -n 1)
+            if [ -n "$FOUND" ]; then SRC=$(dirname "$FOUND"); fi
+          fi
+          echo "SRC=$SRC"
+          ls -la "$SRC"
+          rsync -a --exclude='.github/' --exclude='city-v9.html' --exclude='*.zip' "$SRC"/ ./
+          if [ -f /tmp/city-v9.html ]; then cp /tmp/city-v9.html city-v9.html; fi
+          rm -f city-of-kindness-jump-left-screen-upload.zip
+          rm -f .github/workflows/unzip-jump-left.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update city-of-kindness files (jump button left)" && git push; fi
