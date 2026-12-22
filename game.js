@@ -1,4 +1,4 @@
-// אור הלב™ v9.9 game module — loaded ONLY after the Enter click
+// אור הלב™ v10.0 game module — loaded ONLY after the Enter click
 // (חיים: זה עושה רינדור לפני הכניסה). The entrance in index.html is
 // static HTML + thumbs; no Three.js download, no WebGL renderer, no
 // city build and no model preload happen before Enter is pressed.
@@ -10,14 +10,24 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 const $=id=>document.getElementById(id);
 window.__orHalevGameLoaded=true;
 const CHARS=[
-{name:"נועם",en:"Noah",shirt:0x2196f3,pants:0x283593,hair:"#4a2c14",skin:"#f2c79b",girl:0,model:"boy1",hue:0,pack:0xffca28,shoe:0xff5252,eye:"#5b3a1e",acc:"star",hat:0x1e5aa8},
-{name:"איתי",en:"Liam",shirt:0xc97b5a,pants:0x37474f,hair:"#20140c",skin:"#8a5a3b",girl:0,model:"boy2",hue:0,pack:0x29b6f6,shoe:0xffeb3b,eye:"#2e5e8c",acc:"glasses",hat:0x8a4b2a},
-{name:"יונתן",en:"Ethan",shirt:0x2e7d6b,pants:0x5d4037,hair:"#7a4a1f",skin:"#f7d7ae",girl:0,model:"boy1",hue:110,width:.96,pack:0x35c759,shoe:0x35c759,eye:"#3f7d4e",acc:"cap",hat:0x2e7d6b},
-{name:"עומר",en:"Lucas",shirt:0x546e7a,pants:0x263238,hair:"#111111",skin:"#8a5a3b",girl:0,model:"boy2",hue:150,width:1.04,pack:0xff9800,shoe:0x40c4ff,eye:"#4a2c14",acc:"headphones",hat:0x37474f},
-{name:"מיה",en:"Emma",shirt:0xc48b9a,pants:0x6d4c5e,hair:"#c9a86a",skin:"#f2c79b",girl:1,model:"girl1",hue:0,pack:0xba68c8,shoe:0xff4081,eye:"#6d4c2f",acc:"flower",cover:0xc48b9a},
-{name:"נועה",en:"Olivia",shirt:0x00acc1,pants:0x006064,hair:"#c9a86a",skin:"#f2c79b",girl:1,model:"girl1",hue:210,width:.96,pack:0xffd54f,shoe:0x00bcd4,eye:"#2e5e8c",acc:"headband",cover:0x2a9d8f},
-{name:"תמר",en:"Sophia",shirt:0x7e6aa8,pants:0x33691e,hair:"#c9a86a",skin:"#f7d7ae",girl:1,model:"girl1",hue:-50,width:1.03,pack:0xff8a65,shoe:0x8bc34a,eye:"#7a4a1f",acc:"bow",cover:0x8e7cc3},
-{name:"ליאן",en:"Mia",shirt:0xc98a4b,pants:0xe65100,hair:"#c9a86a",skin:"#e8b184",girl:1,model:"girl1",hue:60,width:.98,pack:0x4fc3f7,shoe:0xff7043,eye:"#3f7d4e",acc:"clip",cover:0xd9a441}];
+{name:"עמית",en:"Noah",shirt:0x2196f3,pants:0x283593,hair:"#4a2c14",skin:"#f2c79b",girl:0,model:"boy1",hue:0,pack:0xffca28,shoe:0xff5252,eye:"#5b3a1e",acc:"star",hat:0x1e5aa8},
+{name:"עידו",en:"Liam",shirt:0xc97b5a,pants:0x37474f,hair:"#20140c",skin:"#8a5a3b",girl:0,model:"boy2",hue:0,pack:0x29b6f6,shoe:0xffeb3b,eye:"#2e5e8c",acc:"glasses",hat:0x8a4b2a},
+{name:"עומר",en:"Ethan",shirt:0x2e7d6b,pants:0x5d4037,hair:"#7a4a1f",skin:"#f7d7ae",girl:0,model:"boy1",hue:110,width:.96,pack:0x35c759,shoe:0x35c759,eye:"#3f7d4e",acc:"cap",hat:0x2e7d6b},
+{name:"נועם",en:"Lucas",shirt:0x546e7a,pants:0x263238,hair:"#111111",skin:"#8a5a3b",girl:0,model:"boy2",hue:150,width:1.04,pack:0xff9800,shoe:0x40c4ff,eye:"#4a2c14",acc:"headphones",hat:0x37474f},
+{name:"עופרי",en:"Emma",shirt:0xc48b9a,pants:0x6d4c5e,hair:"#6d3b1e",skin:"#f2c79b",girl:1,model:"girl1",hue:0,pack:0xba68c8,shoe:0xff4081,eye:"#6d4c2f",acc:"flower",cover:0xc48b9a},
+{name:"עדי",en:"Olivia",shirt:0x00acc1,pants:0x006064,hair:"#2b1a12",skin:"#f2c79b",girl:1,model:"girl1",hue:210,width:.96,pack:0xffd54f,shoe:0x00bcd4,eye:"#2e5e8c",acc:"headband",cover:0x2a9d8f},
+{name:"עדן",en:"Sophia",shirt:0x7e6aa8,pants:0x33691e,hair:"#e3b959",skin:"#f7d7ae",girl:1,model:"girl1",hue:-50,width:1.03,pack:0xff8a65,shoe:0x8bc34a,eye:"#7a4a1f",acc:"bow",cover:0x8e7cc3},
+{name:"אלמה",en:"Mia",shirt:0xc98a4b,pants:0xe65100,hair:"#b34a1f",skin:"#e8b184",girl:1,model:"girl1",hue:60,width:.98,pack:0x4fc3f7,shoe:0xff7043,eye:"#3f7d4e",acc:"clip",cover:0xd9a441}];
+// v10.0 skins (חיים: אחרי ארבע משימות אפשר לבחור סקינים — כובע שונה,
+// חליפה שונה, נעליים שונים, דמות שנראית שונה כי הצלחת)
+const SKINS=[
+{id:0,he:"המראה שלי",en:"My look",emoji:"💛",ring:"#ffd54f"},
+{id:1,he:"גיבור הלב",en:"Heart Hero",emoji:"🦸",ring:"#ff5252",shirt:0xe53935,pants:0x1a237e,hat:0xffd54f,cover:0xe53935,shoe:0xffd54f,pack:0x1e88e5,skinAcc:"star"},
+{id:2,he:"חוקר הטבע",en:"Nature Explorer",emoji:"🌿",ring:"#35c759",shirt:0x2e7d32,pants:0x6d4c41,hat:0x8bc34a,cover:0x2e7d32,shoe:0x795548,pack:0xff9800,skinAcc:"cap"},
+{id:3,he:"נסיך/ת הים",en:"Sea Royal",emoji:"🐚",ring:"#29b6f6",shirt:0x00acc1,pants:0x4a148c,hat:0x29b6f6,cover:0x7e57c2,shoe:0xff80ab,pack:0x26c6da,skinAcc:"flower"},
+{id:4,he:"כוכב החלל",en:"Space Star",emoji:"🚀",ring:"#ba68c8",shirt:0x4527a0,pants:0x212121,hat:0xffeb3b,cover:0x4527a0,shoe:0x69f0ae,pack:0xff4081,skinAcc:"headphones"}];
+function skinCfg(){return SKINS[Math.min(Math.max(0,(typeof S!=='undefined'?S.skin:0)|0),SKINS.length-1)]}
+
 const MISSIONS=[
 {age:5,he:"ללוות סבתא במעבר החציה",en:"Help Grandma cross the street",x:4.2,z:6.8,d:5,steps:[{type:"escort",he:"גשו לסבתא ולחצו עזרה",en:"Go to Grandma and press Help",x:4.2,z:6.8}]},
 {age:5,he:"זר פרחים לאמא",en:"A flower bouquet for Mom",x:-13.5,z:12.5,d:6,steps:[
@@ -143,9 +153,9 @@ tw:{title:"Or HaLev™",sub:"一個充滿善舉的開放世界 💛",choose:"選
 // NPC/character names, signs) to [fr,es]; T.fr/T.es hold all UI text.
 // pick(obj) reads obj[lang] with English fallback; trEn(en) does the
 // same for bare English literals (signs, labels).
-const TR={"Noah":["Louis","Mateo"],"Liam":["Hugo","Lucas"],"Ethan":["Jules","Martín"],"Lucas":["Gabriel","Leo"],"Emma":["Emma","Sofía"],"Olivia":["Jade","Lucía"],"Sophia":["Louise","Martina"],"Mia":["Chloé","Valentina"],"Help Grandma cross the street": ["Aider Mamie à traverser la rue", "Ayudar a la abuela a cruzar la calle"], "Go to Grandma and press Help": ["Va vers Mamie et appuie sur Aider", "Ve con la abuela y pulsa Ayudar"], "A flower bouquet for Mom": ["Un bouquet de fleurs pour Maman", "Un ramo de flores para mamá"], "Collect 3 glowing flowers": ["Ramasse 3 fleurs brillantes", "Recoge 3 flores brillantes"], "Bring the bouquet to Mom and press Help": ["Apporte le bouquet à Maman et appuie sur Aider", "Lleva el ramo a mamá y pulsa Ayudar"], "Food basket for a neighbor": ["Panier de nourriture pour un voisin", "Cesta de comida para un vecino"], "Pick up a basket at the market": ["Prends un panier au marché", "Recoge una cesta en el mercado"], "Collect bread, fruit and milk": ["Ramasse du pain, des fruits et du lait", "Recoge pan, fruta y leche"], "Deliver the basket to the neighbor": ["Livre le panier au voisin", "Entrega la cesta al vecino"], "A clean, blooming garden": ["Un jardin propre et fleuri", "Un jardín limpio y florido"], "Collect 4 bottles from the garden": ["Ramasse 4 bouteilles dans le jardin", "Recoge 4 botellas del jardín"], "Where does a plastic bottle go?": ["Où va une bouteille en plastique ?", "¿Dónde va una botella de plástico?"], "🍌 Organic bin": ["🍌 Poubelle organique", "🍌 Contenedor orgánico"], "♻️ Recycling bin": ["♻️ Poubelle de recyclage", "♻️ Contenedor de reciclaje"], "🌸 In the flower bed": ["🌸 Dans le parterre de fleurs", "🌸 En el cantero de flores"], "Plant flowers with the gardener": ["Plante des fleurs avec la jardinière", "Planta flores con la jardinera"], "A warm meal on time": ["Un repas chaud à temps", "Una comida caliente a tiempo"], "Go to the kitchen and take a tray": ["Va à la cuisine et prends un plateau", "Ve a la cocina y toma una bandeja"], "Collect 3 dishes from the kitchen": ["Ramasse 3 plats dans la cuisine", "Recoge 3 platos de la cocina"], "Follow the checkpoints before the food gets cold!": ["Suis les points de passage avant que le repas refroidisse !", "¡Sigue los puntos de control antes de que la comida se enfríe!"], "The teacher's books in order": ["Les livres de la maîtresse dans l'ordre", "Los libros de la maestra en orden"], "Go to the teacher and remember the book order": ["Va vers la maîtresse et retiens l'ordre des livres", "Ve con la maestra y recuerda el orden de los libros"], "Tap the books in the same order": ["Touche les livres dans le même ordre", "Toca los libros en el mismo orden"], "Deliver books to 3 classrooms in order": ["Livre les livres à 3 classes dans l'ordre", "Entrega libros a 3 aulas en orden"], "Help chain: the lost cat": ["Chaîne d'aide : le chat perdu", "Cadena de ayuda: el gato perdido"], "Collect 3 clues: collar, toy and paw prints": ["Ramasse 3 indices : collier, jouet et empreintes", "Recoge 3 pistas: collar, juguete y huellas"], "Where do the paw prints lead?": ["Où mènent les empreintes ?", "¿Adónde llevan las huellas?"], "🌳 To the tree": ["🌳 Vers l'arbre", "🌳 Al árbol"], "🏠 To the roof": ["🏠 Vers le toit", "🏠 Al techo"], "💧 To the fountain": ["💧 Vers la fontaine", "💧 A la fuente"], "Follow the trail without skipping": ["Suis la piste sans sauter d'étape", "Sigue el rastro sin saltar pasos"], "Feed the cat with Ben": ["Nourris le chat avec Léo", "Alimenta al gato con Diego"], "A library for everyone": ["Une bibliothèque pour tous", "Una biblioteca para todos"], "Collect 6 donated books around the city": ["Ramasse 6 livres donnés dans la ville", "Recoge 6 libros donados por la ciudad"], "How should the books be sorted?": ["Comment trier les livres ?", "¿Cómo hay que ordenar los libros?"], "🎲 Randomly": ["🎲 Au hasard", "🎲 Al azar"], "🌈 Only by color": ["🌈 Seulement par couleur", "🌈 Solo por color"], "🔤 By topic and age": ["🔤 Par sujet et par âge", "🔤 Por tema y edad"], "You have 20 tokens. What is the smart plan?": ["Tu as 20 jetons. Quel est le plan malin ?", "Tienes 20 fichas. ¿Cuál es el plan inteligente?"], "🪑 One golden chair (20)": ["🪑 Une chaise en or (20)", "🪑 Una silla de oro (20)"], "📚 Shelves 12 + reading corner 8": ["📚 Étagères 12 + coin lecture 8", "📚 Estanterías 12 + rincón de lectura 8"], "🎈 Balloons for 20": ["🎈 Des ballons pour 20", "🎈 Globos por 20"], "Open the library with the librarian": ["Ouvre la bibliothèque avec la bibliothécaire", "Abre la biblioteca con la bibliotecaria"], "Community kitchen": ["Cuisine communautaire", "Cocina comunitaria"], "Collect 5 ingredients from different suppliers": ["Ramasse 5 ingrédients chez différents fournisseurs", "Recoge 5 ingredientes de distintos proveedores"], "Which basket is balanced and healthy?": ["Quel panier est équilibré et sain ?", "¿Qué cesta es equilibrada y saludable?"], "🥗 Vegetables, bread and protein": ["🥗 Légumes, pain et protéines", "🥗 Verduras, pan y proteínas"], "🍬 Only sweets": ["🍬 Seulement des bonbons", "🍬 Solo dulces"], "🥤 Only sweet drinks": ["🥤 Seulement des boissons sucrées", "🥤 Solo bebidas dulces"], "Deliver meals to 3 homes before sunset": ["Livre des repas à 3 maisons avant le coucher du soleil", "Entrega comidas a 3 casas antes del atardecer"], "The park project": ["Le projet du parc", "El proyecto del parque"], "Inspect 4 park spots in order": ["Inspecte 4 endroits du parc dans l'ordre", "Inspecciona 4 lugares del parque en orden"], "Collect tools and materials": ["Ramasse des outils et des matériaux", "Recoge herramientas y materiales"], "Budget 30: what helps the most people?": ["Budget 30 : qu'est-ce qui aide le plus de gens ?", "Presupuesto 30: ¿qué ayuda a más personas?"], "🗿 A giant statue (30)": ["🗿 Une statue géante (30)", "🗿 Una estatua gigante (30)"], "🎡 A Ferris wheel (30)": ["🎡 Une grande roue (30)", "🎡 Una noria (30)"], "🌳 Shade 12 + benches 10 + water 8": ["🌳 Ombre 12 + bancs 10 + eau 8", "🌳 Sombra 12 + bancos 10 + agua 8"], "Build the park with the coach": ["Construis le parc avec le coach", "Construye el parque con el entrenador"], "Kindness festival": ["Festival de la bonté", "Festival de la bondad"], "Invite volunteers from 3 places": ["Invite des bénévoles de 3 endroits", "Invita voluntarios de 3 lugares"], "Arrange the festival schedule": ["Organise le programme du festival", "Organiza el programa del festival"], "Which route is accessible to everyone?": ["Quel chemin est accessible à tous ?", "¿Qué ruta es accesible para todos?"], "🪜 Only steep stairs": ["🪜 Seulement des escaliers raides", "🪜 Solo escaleras empinadas"], "♿ A wide ramp with shade": ["♿ Une large rampe avec de l'ombre", "♿ Una rampa ancha con sombra"], "🪨 Over the rocks": ["🪨 Par-dessus les rochers", "🪨 Sobre las rocas"], "Bring supplies to 3 stalls on time": ["Apporte le matériel à 3 stands à temps", "Lleva suministros a 3 puestos a tiempo"], "A lovely corner for parents and community": ["Un joli coin pour les parents et la communauté", "Un rincón bonito para los padres y la comunidad"], "Collect 5 memories and photos from neighbors": ["Ramasse 5 souvenirs et photos des voisins", "Recoge 5 recuerdos y fotos de los vecinos"], "Budget 40: a plan that lasts for years": ["Budget 40 : un plan qui dure des années", "Presupuesto 40: un plan que dura años"], "🌳 Trees 16 + benches 14 + lights 10": ["🌳 Arbres 16 + bancs 14 + lumières 10", "🌳 Árboles 16 + bancos 14 + luces 10"], "🎆 Fireworks for one evening (40)": ["🎆 Feu d'artifice pour une soirée (40)", "🎆 Fuegos artificiales por una noche (40)"], "🪧 Only a giant sign (40)": ["🪧 Seulement un panneau géant (40)", "🪧 Solo un cartel gigante (40)"], "Invite neighbors from 3 streets": ["Invite les voisins de 3 rues", "Invita a vecinos de 3 calles"], "Build and open the corner with Dad": ["Construis et inaugure le coin avec Papa", "Construye e inaugura el rincón con papá"], "Flower": ["Fleur", "Flor"], "Bread": ["Pain", "Pan"], "Fruit": ["Fruits", "Fruta"], "Milk": ["Lait", "Leche"], "Bottle": ["Bouteille", "Botella"], "Dish": ["Plat", "Plato"], "Collar": ["Collier", "Collar"], "Toy": ["Jouet", "Juguete"], "Paw prints": ["Empreintes", "Huellas"], "Book": ["Livre", "Libro"], "Ingredient": ["Ingrédient", "Ingrediente"], "Tool": ["Outil", "Herramienta"], "Material": ["Matériau", "Material"], "Photo": ["Photo", "Foto"], "Memory": ["Souvenir", "Recuerdo"], "You helped Grandma cross the street safely": ["Tu as aidé Mamie à traverser la rue en sécurité", "Ayudaste a la abuela a cruzar la calle con seguridad"], "You brought Mom a beautiful flower bouquet": ["Tu as apporté un beau bouquet de fleurs à Maman", "Trajiste un hermoso ramo de flores a mamá"], "You delivered a food basket to a neighbor": ["Tu as livré un panier de nourriture à un voisin", "Entregaste una cesta de comida a un vecino"], "You cleaned the garden and planted flowers": ["Tu as nettoyé le jardin et planté des fleurs", "Limpiaste el jardín y plantaste flores"], "You delivered a warm meal on time": ["Tu as livré un repas chaud à temps", "Entregaste una comida caliente a tiempo"], "You helped the teacher with the books": ["Tu as aidé la maîtresse avec les livres", "Ayudaste a la maestra con los libros"], "You found the lost cat and fed it": ["Tu as trouvé le chat perdu et tu l'as nourri", "Encontraste al gato perdido y lo alimentaste"], "You opened a library for everyone": ["Tu as ouvert une bibliothèque pour tous", "Abriste una biblioteca para todos"], "You cooked and shared meals at the community kitchen": ["Tu as cuisiné et partagé des repas à la cuisine communautaire", "Cocinaste y compartiste comidas en la cocina comunitaria"], "You built a beautiful park for everyone": ["Tu as construit un beau parc pour tous", "Construiste un parque hermoso para todos"], "You organized a kindness festival for everyone": ["Tu as organisé un festival de la bonté pour tous", "Organizaste un festival de la bondad para todos"], "You built a lovely corner for parents and community": ["Tu as construit un joli coin pour les parents et la communauté", "Construiste un rincón bonito para los padres y la comunidad"], "Every good deed changes the world": ["Chaque bonne action change le monde", "Cada buena acción cambia el mundo"], "Growing up with a big heart": ["Grandir avec un grand cœur", "Crecer con un corazón grande"], "Do good, be a hero": ["Fais le bien, sois un héros", "Haz el bien, sé un héroe"], "Your heart can change everything": ["Ton cœur peut tout changer", "Tu corazón puede cambiarlo todo"], "A small deed, a big light": ["Un petit geste, une grande lumière", "Una pequeña acción, una gran luz"], "Let's do good together": ["Faisons le bien ensemble", "Hagamos el bien juntos"], "One good deed every day": ["Une bonne action chaque jour", "Una buena acción cada día"], "Very easy": ["Très facile", "Muy fácil"], "Easy": ["Facile", "Fácil"], "Medium": ["Moyen", "Medio"], "Challenging": ["Défi", "Desafiante"], "Challenging + bicycle 🚲": ["Défi + vélo 🚲", "Desafiante + bicicleta 🚲"], "Hard": ["Difficile", "Difícil"], "Very hard": ["Très difficile", "Muy difícil"], "Champion challenge": ["Défi des champions", "Desafío de campeones"], "Grandma": ["Mamie", "Abuela"], "Mom": ["Maman", "Mamá"], "Neighbor": ["Voisin", "Vecino"], "Gardener": ["Jardinière", "Jardinera"], "Aunt": ["Tante", "Tía"], "Teacher": ["Maîtresse", "Maestra"], "Ben": ["Léo", "Diego"], "Librarian": ["Bibliothécaire", "Bibliotecaria"], "Baker": ["Boulangère", "Panadera"], "Coach": ["Coach", "Entrenador"], "Mayor": ["Maire", "Alcalde"], "Dad": ["Papa", "Papá"], "Me": ["Moi", "Yo"], "Welcome to Or HaLev": ["Bienvenue à Or HaLev", "Bienvenidos a Or HaLev"], "Our Home": ["Notre maison", "Nuestra casa"], "Bakery": ["Boulangerie", "Panadería"], "Art Studio": ["Atelier d'art", "Taller de arte"], "Garden": ["Jardin", "Jardín"], "Kindness Market": ["Marché de la Bonté", "Mercado de la Bondad"], "Clinic": ["Clinique", "Clínica"], "Library": ["Bibliothèque", "Biblioteca"], "School": ["École", "Escuela"], "Kindness Hall": ["Salle de la Bonté", "Salón de la Bondad"], "Kindness Bus": ["Bus de la Bonté", "Autobús de la Bondad"], "Collect": ["Ramasser", "Recoger"], "Checkpoint": ["Point de passage", "Punto de control"], "Point": ["Point", "Punto"], "Unmute music": ["Activer la musique", "Activar la música"], "Mute music": ["Couper la musique", "Silenciar la música"], "Find the bicycle at the station, put on a helmet and ride": ["Trouve le vélo à la station, mets un casque et roule", "Encuentra la bicicleta en la estación, ponte el casco y pedalea"], "Deliver books to 4 homes across the neighborhood on time, safely": ["Livre des livres à 4 maisons du quartier à temps, en sécurité", "Entrega libros a 4 casas del barrio a tiempo, con seguridad"], "Collect donations from 3 far stations and return to the kitchen": ["Ramasse des dons dans 3 stations lointaines et reviens à la cuisine", "Recoge donaciones de 3 estaciones lejanas y vuelve a la cocina"], "Wrap up the day with the baker": ["Termine la journée avec la boulangère", "Termina el día con la panadera"], "Patrol 4 neighborhood corners and report what needs fixing": ["Patrouille aux 4 coins du quartier et signale ce qu'il faut réparer", "Recorre las 4 esquinas del barrio e informa qué hay que arreglar"], "Collect supplies from 4 stations across the city": ["Ramasse du matériel dans 4 stations de la ville", "Recoge material de 4 estaciones de la ciudad"], "Tent": ["Tente", "Tienda"], "Box": ["Caisse", "Caja"], "Lights": ["Lumières", "Luces"], "Chairs": ["Chaises", "Sillas"], "Lead a kindness tour to 4 far places": ["Mène une visite de bonté vers 4 lieux lointains", "Guía un recorrido de bondad a 4 lugares lejanos"], "Bike Station": ["Station de vélos", "Estación de bicicletas"], "Bicycle": ["Vélo", "Bicicleta"]};
+const TR={"Noah":["Louis","Mateo"],"Liam":["Hugo","Lucas"],"Ethan":["Jules","Martín"],"Lucas":["Gabriel","Leo"],"Emma":["Emma","Sofía"],"Olivia":["Jade","Lucía"],"Sophia":["Louise","Martina"],"Mia":["Chloé","Valentina"],"Help Grandma cross the street": ["Aider Mamie à traverser la rue", "Ayudar a la abuela a cruzar la calle"], "Go to Grandma and press Help": ["Va vers Mamie et appuie sur Aider", "Ve con la abuela y pulsa Ayudar"], "A flower bouquet for Mom": ["Un bouquet de fleurs pour Maman", "Un ramo de flores para mamá"], "Collect 3 glowing flowers": ["Ramasse 3 fleurs brillantes", "Recoge 3 flores brillantes"], "Bring the bouquet to Mom and press Help": ["Apporte le bouquet à Maman et appuie sur Aider", "Lleva el ramo a mamá y pulsa Ayudar"], "Food basket for a neighbor": ["Panier de nourriture pour un voisin", "Cesta de comida para un vecino"], "Pick up a basket at the market": ["Prends un panier au marché", "Recoge una cesta en el mercado"], "Collect bread, fruit and milk": ["Ramasse du pain, des fruits et du lait", "Recoge pan, fruta y leche"], "Deliver the basket to the neighbor": ["Livre le panier au voisin", "Entrega la cesta al vecino"], "A clean, blooming garden": ["Un jardin propre et fleuri", "Un jardín limpio y florido"], "Collect 4 bottles from the garden": ["Ramasse 4 bouteilles dans le jardin", "Recoge 4 botellas del jardín"], "Where does a plastic bottle go?": ["Où va une bouteille en plastique ?", "¿Dónde va una botella de plástico?"], "🍌 Organic bin": ["🍌 Poubelle organique", "🍌 Contenedor orgánico"], "♻️ Recycling bin": ["♻️ Poubelle de recyclage", "♻️ Contenedor de reciclaje"], "🌸 In the flower bed": ["🌸 Dans le parterre de fleurs", "🌸 En el cantero de flores"], "Plant flowers with the gardener": ["Plante des fleurs avec la jardinière", "Planta flores con la jardinera"], "A warm meal on time": ["Un repas chaud à temps", "Una comida caliente a tiempo"], "Go to the kitchen and take a tray": ["Va à la cuisine et prends un plateau", "Ve a la cocina y toma una bandeja"], "Collect 3 dishes from the kitchen": ["Ramasse 3 plats dans la cuisine", "Recoge 3 platos de la cocina"], "Follow the checkpoints before the food gets cold!": ["Suis les points de passage avant que le repas refroidisse !", "¡Sigue los puntos de control antes de que la comida se enfríe!"], "The teacher's books in order": ["Les livres de la maîtresse dans l'ordre", "Los libros de la maestra en orden"], "Go to the teacher and remember the book order": ["Va vers la maîtresse et retiens l'ordre des livres", "Ve con la maestra y recuerda el orden de los libros"], "Tap the books in the same order": ["Touche les livres dans le même ordre", "Toca los libros en el mismo orden"], "Deliver books to 3 classrooms in order": ["Livre les livres à 3 classes dans l'ordre", "Entrega libros a 3 aulas en orden"], "Help chain: the lost cat": ["Chaîne d'aide : le chat perdu", "Cadena de ayuda: el gato perdido"], "Collect 3 clues: collar, toy and paw prints": ["Ramasse 3 indices : collier, jouet et empreintes", "Recoge 3 pistas: collar, juguete y huellas"], "Where do the paw prints lead?": ["Où mènent les empreintes ?", "¿Adónde llevan las huellas?"], "🌳 To the tree": ["🌳 Vers l'arbre", "🌳 Al árbol"], "🏠 To the roof": ["🏠 Vers le toit", "🏠 Al techo"], "💧 To the fountain": ["💧 Vers la fontaine", "💧 A la fuente"], "Follow the trail without skipping": ["Suis la piste sans sauter d'étape", "Sigue el rastro sin saltar pasos"], "Feed the cat with Ben": ["Nourris le chat avec Léo", "Alimenta al gato con Diego"], "A library for everyone": ["Une bibliothèque pour tous", "Una biblioteca para todos"], "Collect 6 donated books around the city": ["Ramasse 6 livres donnés dans la ville", "Recoge 6 libros donados por la ciudad"], "How should the books be sorted?": ["Comment trier les livres ?", "¿Cómo hay que ordenar los libros?"], "🎲 Randomly": ["🎲 Au hasard", "🎲 Al azar"], "🌈 Only by color": ["🌈 Seulement par couleur", "🌈 Solo por color"], "🔤 By topic and age": ["🔤 Par sujet et par âge", "🔤 Por tema y edad"], "You have 20 tokens. What is the smart plan?": ["Tu as 20 jetons. Quel est le plan malin ?", "Tienes 20 fichas. ¿Cuál es el plan inteligente?"], "🪑 One golden chair (20)": ["🪑 Une chaise en or (20)", "🪑 Una silla de oro (20)"], "📚 Shelves 12 + reading corner 8": ["📚 Étagères 12 + coin lecture 8", "📚 Estanterías 12 + rincón de lectura 8"], "🎈 Balloons for 20": ["🎈 Des ballons pour 20", "🎈 Globos por 20"], "Open the library with the librarian": ["Ouvre la bibliothèque avec la bibliothécaire", "Abre la biblioteca con la bibliotecaria"], "Community kitchen": ["Cuisine communautaire", "Cocina comunitaria"], "Collect 5 ingredients from different suppliers": ["Ramasse 5 ingrédients chez différents fournisseurs", "Recoge 5 ingredientes de distintos proveedores"], "Which basket is balanced and healthy?": ["Quel panier est équilibré et sain ?", "¿Qué cesta es equilibrada y saludable?"], "🥗 Vegetables, bread and protein": ["🥗 Légumes, pain et protéines", "🥗 Verduras, pan y proteínas"], "🍬 Only sweets": ["🍬 Seulement des bonbons", "🍬 Solo dulces"], "🥤 Only sweet drinks": ["🥤 Seulement des boissons sucrées", "🥤 Solo bebidas dulces"], "Deliver meals to 3 homes before sunset": ["Livre des repas à 3 maisons avant le coucher du soleil", "Entrega comidas a 3 casas antes del atardecer"], "The park project": ["Le projet du parc", "El proyecto del parque"], "Inspect 4 park spots in order": ["Inspecte 4 endroits du parc dans l'ordre", "Inspecciona 4 lugares del parque en orden"], "Collect tools and materials": ["Ramasse des outils et des matériaux", "Recoge herramientas y materiales"], "Budget 30: what helps the most people?": ["Budget 30 : qu'est-ce qui aide le plus de gens ?", "Presupuesto 30: ¿qué ayuda a más personas?"], "🗿 A giant statue (30)": ["🗿 Une statue géante (30)", "🗿 Una estatua gigante (30)"], "🎡 A Ferris wheel (30)": ["🎡 Une grande roue (30)", "🎡 Una noria (30)"], "🌳 Shade 12 + benches 10 + water 8": ["🌳 Ombre 12 + bancs 10 + eau 8", "🌳 Sombra 12 + bancos 10 + agua 8"], "Build the park with the coach": ["Construis le parc avec le coach", "Construye el parque con el entrenador"], "Kindness festival": ["Festival de la bonté", "Festival de la bondad"], "Invite volunteers from 3 places": ["Invite des bénévoles de 3 endroits", "Invita voluntarios de 3 lugares"], "Arrange the festival schedule": ["Organise le programme du festival", "Organiza el programa del festival"], "Which route is accessible to everyone?": ["Quel chemin est accessible à tous ?", "¿Qué ruta es accesible para todos?"], "🪜 Only steep stairs": ["🪜 Seulement des escaliers raides", "🪜 Solo escaleras empinadas"], "♿ A wide ramp with shade": ["♿ Une large rampe avec de l'ombre", "♿ Una rampa ancha con sombra"], "🪨 Over the rocks": ["🪨 Par-dessus les rochers", "🪨 Sobre las rocas"], "Bring supplies to 3 stalls on time": ["Apporte le matériel à 3 stands à temps", "Lleva suministros a 3 puestos a tiempo"], "A lovely corner for parents and community": ["Un joli coin pour les parents et la communauté", "Un rincón bonito para los padres y la comunidad"], "Collect 5 memories and photos from neighbors": ["Ramasse 5 souvenirs et photos des voisins", "Recoge 5 recuerdos y fotos de los vecinos"], "Budget 40: a plan that lasts for years": ["Budget 40 : un plan qui dure des années", "Presupuesto 40: un plan que dura años"], "🌳 Trees 16 + benches 14 + lights 10": ["🌳 Arbres 16 + bancs 14 + lumières 10", "🌳 Árboles 16 + bancos 14 + luces 10"], "🎆 Fireworks for one evening (40)": ["🎆 Feu d'artifice pour une soirée (40)", "🎆 Fuegos artificiales por una noche (40)"], "🪧 Only a giant sign (40)": ["🪧 Seulement un panneau géant (40)", "🪧 Solo un cartel gigante (40)"], "Invite neighbors from 3 streets": ["Invite les voisins de 3 rues", "Invita a vecinos de 3 calles"], "Build and open the corner with Dad": ["Construis et inaugure le coin avec Papa", "Construye e inaugura el rincón con papá"], "Flower": ["Fleur", "Flor"], "Bread": ["Pain", "Pan"], "Fruit": ["Fruits", "Fruta"], "Milk": ["Lait", "Leche"], "Bottle": ["Bouteille", "Botella"], "Dish": ["Plat", "Plato"], "Collar": ["Collier", "Collar"], "Toy": ["Jouet", "Juguete"], "Paw prints": ["Empreintes", "Huellas"], "Book": ["Livre", "Libro"], "Ingredient": ["Ingrédient", "Ingrediente"], "Tool": ["Outil", "Herramienta"], "Material": ["Matériau", "Material"], "Photo": ["Photo", "Foto"], "Memory": ["Souvenir", "Recuerdo"], "You helped Grandma cross the street safely": ["Tu as aidé Mamie à traverser la rue en sécurité", "Ayudaste a la abuela a cruzar la calle con seguridad"], "You brought Mom a beautiful flower bouquet": ["Tu as apporté un beau bouquet de fleurs à Maman", "Trajiste un hermoso ramo de flores a mamá"], "You delivered a food basket to a neighbor": ["Tu as livré un panier de nourriture à un voisin", "Entregaste una cesta de comida a un vecino"], "You cleaned the garden and planted flowers": ["Tu as nettoyé le jardin et planté des fleurs", "Limpiaste el jardín y plantaste flores"], "You delivered a warm meal on time": ["Tu as livré un repas chaud à temps", "Entregaste una comida caliente a tiempo"], "You helped the teacher with the books": ["Tu as aidé la maîtresse avec les livres", "Ayudaste a la maestra con los libros"], "You found the lost cat and fed it": ["Tu as trouvé le chat perdu et tu l'as nourri", "Encontraste al gato perdido y lo alimentaste"], "You opened a library for everyone": ["Tu as ouvert une bibliothèque pour tous", "Abriste una biblioteca para todos"], "You cooked and shared meals at the community kitchen": ["Tu as cuisiné et partagé des repas à la cuisine communautaire", "Cocinaste y compartiste comidas en la cocina comunitaria"], "You built a beautiful park for everyone": ["Tu as construit un beau parc pour tous", "Construiste un parque hermoso para todos"], "You organized a kindness festival for everyone": ["Tu as organisé un festival de la bonté pour tous", "Organizaste un festival de la bondad para todos"], "You built a lovely corner for parents and community": ["Tu as construit un joli coin pour les parents et la communauté", "Construiste un rincón bonito para los padres y la comunidad"], "Every good deed changes the world": ["Chaque bonne action change le monde", "Cada buena acción cambia el mundo"], "Growing up with a big heart": ["Grandir avec un grand cœur", "Crecer con un corazón grande"], "Do good, be a hero": ["Fais le bien, sois un héros", "Haz el bien, sé un héroe"], "Your heart can change everything": ["Ton cœur peut tout changer", "Tu corazón puede cambiarlo todo"], "A small deed, a big light": ["Un petit geste, une grande lumière", "Una pequeña acción, una gran luz"], "Let's do good together": ["Faisons le bien ensemble", "Hagamos el bien juntos"], "One good deed every day": ["Une bonne action chaque jour", "Una buena acción cada día"], "Very easy": ["Très facile", "Muy fácil"], "Easy": ["Facile", "Fácil"], "Medium": ["Moyen", "Medio"], "Challenging": ["Défi", "Desafiante"], "Challenging + bicycle 🚲": ["Défi + vélo 🚲", "Desafiante + bicicleta 🚲"], "Hard": ["Difficile", "Difícil"], "Very hard": ["Très difficile", "Muy difícil"], "Champion challenge": ["Défi des champions", "Desafío de campeones"], "Grandma": ["Mamie", "Abuela"], "Mom": ["Maman", "Mamá"], "Neighbor": ["Voisin", "Vecino"], "Gardener": ["Jardinière", "Jardinera"], "Aunt": ["Tante", "Tía"], "Teacher": ["Maîtresse", "Maestra"], "Ben": ["Léo", "Diego"], "Librarian": ["Bibliothécaire", "Bibliotecaria"], "Baker": ["Boulangère", "Panadera"], "Coach": ["Coach", "Entrenador"], "Mayor": ["Maire", "Alcalde"], "Dad": ["Papa", "Papá"], "Me": ["Moi", "Yo"], "Welcome to Or HaLev": ["Bienvenue à Or HaLev", "Bienvenidos a Or HaLev"], "Our Home": ["Notre maison", "Nuestra casa"], "Bakery": ["Boulangerie", "Panadería"], "Art Studio": ["Atelier d'art", "Taller de arte"], "Garden": ["Jardin", "Jardín"], "Kindness Market": ["Marché de la Bonté", "Mercado de la Bondad"], "Clinic": ["Clinique", "Clínica"], "Library": ["Bibliothèque", "Biblioteca"], "School": ["École", "Escuela"], "Kindness Hall": ["Salle de la Bonté", "Salón de la Bondad"], "Kindness Bus": ["Bus de la Bonté", "Autobús de la Bondad"], "Collect": ["Ramasser", "Recoger"], "Checkpoint": ["Point de passage", "Punto de control"], "Point": ["Point", "Punto"], "Unmute music": ["Activer la musique", "Activar la música"], "Mute music": ["Couper la musique", "Silenciar la música"], "Find the bicycle at the station, put on a helmet and ride": ["Trouve le vélo à la station, mets un casque et roule", "Encuentra la bicicleta en la estación, ponte el casco y pedalea"], "Deliver books to 4 homes across the neighborhood on time, safely": ["Livre des livres à 4 maisons du quartier à temps, en sécurité", "Entrega libros a 4 casas del barrio a tiempo, con seguridad"], "Collect donations from 3 far stations and return to the kitchen": ["Ramasse des dons dans 3 stations lointaines et reviens à la cuisine", "Recoge donaciones de 3 estaciones lejanas y vuelve a la cocina"], "Wrap up the day with the baker": ["Termine la journée avec la boulangère", "Termina el día con la panadera"], "Patrol 4 neighborhood corners and report what needs fixing": ["Patrouille aux 4 coins du quartier et signale ce qu'il faut réparer", "Recorre las 4 esquinas del barrio e informa qué hay que arreglar"], "Collect supplies from 4 stations across the city": ["Ramasse du matériel dans 4 stations de la ville", "Recoge material de 4 estaciones de la ciudad"], "Tent": ["Tente", "Tienda"], "Box": ["Caisse", "Caja"], "Lights": ["Lumières", "Luces"], "Chairs": ["Chaises", "Sillas"], "Lead a kindness tour to 4 far places": ["Mène une visite de bonté vers 4 lieux lointains", "Guía un recorrido de bondad a 4 lugares lejanos"], "Bike Station": ["Station de vélos", "Estación de bicicletas"], "Bicycle": ["Vélo", "Bicicleta"], "My look": ["Mon look", "Mi aspecto"], "Heart Hero": ["Héros du Cœur", "Héroe del Corazón"], "Nature Explorer": ["Explorateur de la nature", "Explorador de la naturaleza"], "Sea Royal": ["Royauté de la mer", "Realeza del mar"], "Space Star": ["Étoile de l'espace", "Estrella del espacio"], "Our City": ["Notre ville", "Nuestra ciudad"], "New York": ["New York", "Nueva York"], "Big Planet Earth": ["Grande planète Terre", "Gran planeta Tierra"], "Tropical Island": ["Île tropicale", "Isla tropical"], "New York 🗽": ["New York 🗽", "Nueva York 🗽"], "Big Planet Earth 🌍": ["Grande planète Terre 🌍", "Gran planeta Tierra 🌍"], "Tropical Island 🏝️": ["Île tropicale 🏝️", "Isla tropical 🏝️"], "TAXI": ["TAXI", "TAXI"], "Collect 5 help stars in New York": ["Ramasse 5 étoiles d'aide à New York", "Recoge 5 estrellas de ayuda en Nueva York"], "Share 5 warm meals by the skyscrapers": ["Partage 5 repas chauds près des gratte-ciel", "Comparte 5 comidas calientes junto a los rascacielos"], "Light 5 heart lamps in the big city": ["Allume 5 lampes cœur dans la grande ville", "Enciende 5 lámparas corazón en la gran ciudad"], "Collect 5 clean water drops for the world": ["Ramasse 5 gouttes d'eau propre pour le monde", "Recoge 5 gotas de agua limpia para el mundo"], "Plant 5 trees across the continents": ["Plante 5 arbres sur les continents", "Planta 5 árboles en los continentes"], "Collect 5 peace hearts from around the world": ["Ramasse 5 cœurs de paix du monde entier", "Recoge 5 corazones de paz de todo el mundo"], "Collect 5 pretty shells from the beach": ["Ramasse 5 jolis coquillages sur la plage", "Recoge 5 conchas bonitas de la playa"], "Share 5 coconuts with island friends": ["Partage 5 noix de coco avec les amis de l'île", "Comparte 5 cocos con amigos de la isla"], "Collect 5 glowing starfish": ["Ramasse 5 étoiles de mer brillantes", "Recoge 5 estrellas de mar brillantes"]};
 // v7.3: Mandarin Simplified (zh) + Traditional (tw) full languages.
-const ZH={"Noah": ["小男孩", "小男孩"], "Liam": ["小男孩", "小男孩"], "Ethan": ["小男孩", "小男孩"], "Lucas": ["小男孩", "小男孩"], "Emma": ["小女孩", "小女孩"], "Olivia": ["小女孩", "小女孩"], "Sophia": ["小女孩", "小女孩"], "Mia": ["小女孩", "小女孩"], "Help Grandma cross the street": ["帮助奶奶过马路", "幫助奶奶過馬路"], "Go to Grandma and press Help": ["去奶奶身边，按“帮助”", "去奶奶身邊，按「幫助」"], "A flower bouquet for Mom": ["送给妈妈的花束", "送給媽媽的花束"], "Collect 3 glowing flowers": ["收集 3 朵发光的花", "收集 3 朵發光的花"], "Bring the bouquet to Mom and press Help": ["把花束带给妈妈，按“帮助”", "把花束帶給媽媽，按「幫助」"], "Food basket for a neighbor": ["给邻居的食物篮", "給鄰居的食物籃"], "Pick up a basket at the market": ["在市场拿一个篮子", "在市場拿一個籃子"], "Collect bread, fruit and milk": ["收集面包、水果和牛奶", "收集麵包、水果和牛奶"], "Deliver the basket to the neighbor": ["把篮子送给邻居", "把籃子送給鄰居"], "A clean, blooming garden": ["干净、开满花的花园", "乾淨、開滿花的花園"], "Collect 4 bottles from the garden": ["从花园收集 4 个瓶子", "從花園收集 4 個瓶子"], "Where does a plastic bottle go?": ["塑料瓶应该放在哪里？", "塑膠瓶應該放在哪裡？"], "🍌 Organic bin": ["🍌 有机垃圾桶", "🍌 有機垃圾桶"], "♻️ Recycling bin": ["♻️ 回收桶", "♻️ 回收桶"], "🌸 In the flower bed": ["🌸 在花坛里", "🌸 在花壇裡"], "Plant flowers with the gardener": ["和园丁一起种花", "和園丁一起種花"], "A warm meal on time": ["准时送达的热餐", "準時送達的熱餐"], "Go to the kitchen and take a tray": ["去厨房拿一个托盘", "去廚房拿一個托盤"], "Collect 3 dishes from the kitchen": ["从厨房收集 3 道菜", "從廚房收集 3 道菜"], "Follow the checkpoints before the food gets cold!": ["在食物变凉之前跟着检查点走！", "在食物變涼之前跟著檢查點走！"], "The teacher's books in order": ["按顺序整理老师的书", "按順序整理老師的書"], "Go to the teacher and remember the book order": ["去老师身边，记住书的顺序", "去老師身邊，記住書的順序"], "Tap the books in the same order": ["按相同的顺序点击书", "按相同的順序點擊書"], "Deliver books to 3 classrooms in order": ["按顺序把书送到 3 间教室", "按順序把書送到 3 間教室"], "Help chain: the lost cat": ["帮助链：走失的猫", "幫助鏈：走失的貓"], "Collect 3 clues: collar, toy and paw prints": ["收集 3 条线索：项圈、玩具和爪印", "收集 3 條線索：項圈、玩具和爪印"], "Where do the paw prints lead?": ["爪印通向哪里？", "爪印通向哪裡？"], "🌳 To the tree": ["🌳 到树边", "🌳 到樹邊"], "🏠 To the roof": ["🏠 到屋顶", "🏠 到屋頂"], "💧 To the fountain": ["💧 到喷泉", "💧 到噴泉"], "Follow the trail without skipping": ["跟着足迹走，不要跳过", "跟著足跡走，不要跳過"], "Feed the cat with Ben": ["和小朋友一起喂猫", "和小朋友一起餵貓"], "A library for everyone": ["属于大家的图书馆", "屬於大家的圖書館"], "Collect 6 donated books around the city": ["在城市里收集 6 本捐赠的书", "在城市裡收集 6 本捐贈的書"], "How should the books be sorted?": ["书应该怎样分类？", "書應該怎樣分類？"], "🎲 Randomly": ["🎲 随机", "🎲 隨機"], "🌈 Only by color": ["🌈 只按颜色", "🌈 只按顏色"], "🔤 By topic and age": ["🔤 按主题和年龄", "🔤 按主題和年齡"], "You have 20 tokens. What is the smart plan?": ["你有 20 个代币。聪明的计划是什么？", "你有 20 個代幣。聰明的計劃是什麼？"], "🪑 One golden chair (20)": ["🪑 一把金椅子（20）", "🪑 一把金椅子（20）"], "📚 Shelves 12 + reading corner 8": ["📚 书架 12 + 阅读角 8", "📚 書架 12 + 閱讀角 8"], "🎈 Balloons for 20": ["🎈 用 20 买气球", "🎈 用 20 買氣球"], "Open the library with the librarian": ["和图书管理员一起开放图书馆", "和圖書管理員一起開放圖書館"], "Community kitchen": ["社区厨房", "社區廚房"], "Collect 5 ingredients from different suppliers": ["从不同供应商收集 5 种食材", "從不同供應商收集 5 種食材"], "Which basket is balanced and healthy?": ["哪个篮子均衡又健康？", "哪個籃子均衡又健康？"], "🥗 Vegetables, bread and protein": ["🥗 蔬菜、面包和蛋白质", "🥗 蔬菜、麵包和蛋白質"], "🍬 Only sweets": ["🍬 只有糖果", "🍬 只有糖果"], "🥤 Only sweet drinks": ["🥤 只有甜饮料", "🥤 只有甜飲料"], "Deliver meals to 3 homes before sunset": ["日落前把餐送到 3 个家庭", "日落前把餐送到 3 個家庭"], "The park project": ["公园项目", "公園項目"], "Inspect 4 park spots in order": ["按顺序检查公园的 4 个地点", "按順序檢查公園的 4 個地點"], "Collect tools and materials": ["收集工具和材料", "收集工具和材料"], "Budget 30: what helps the most people?": ["预算 30：什么能帮助最多的人？", "預算 30：什麼能幫助最多的人？"], "🗿 A giant statue (30)": ["🗿 一座巨大的雕像（30）", "🗿 一座巨大的雕像（30）"], "🎡 A Ferris wheel (30)": ["🎡 一座摩天轮（30）", "🎡 一座摩天輪（30）"], "🌳 Shade 12 + benches 10 + water 8": ["🌳 树荫 12 + 长椅 10 + 水 8", "🌳 樹蔭 12 + 長椅 10 + 水 8"], "Build the park with the coach": ["和教练一起建造公园", "和教練一起建造公園"], "Kindness festival": ["善意节", "善意節"], "Invite volunteers from 3 places": ["从 3 个地方邀请志愿者", "從 3 個地方邀請志願者"], "Arrange the festival schedule": ["安排节日日程", "安排節日日程"], "Which route is accessible to everyone?": ["哪条路线所有人都能走？", "哪條路線所有人都能走？"], "🪜 Only steep stairs": ["🪜 只有陡峭的楼梯", "🪜 只有陡峭的樓梯"], "♿ A wide ramp with shade": ["♿ 有树荫的宽坡道", "♿ 有樹蔭的寬坡道"], "🪨 Over the rocks": ["🪨 翻过岩石", "🪨 翻過岩石"], "Bring supplies to 3 stalls on time": ["准时把物资送到 3 个摊位", "準時把物資送到 3 個攤位"], "A lovely corner for parents and community": ["为父母和社区打造的温馨角落", "為父母和社區打造的溫馨角落"], "Collect 5 memories and photos from neighbors": ["从邻居那里收集 5 份回忆和照片", "從鄰居那裡收集 5 份回憶和照片"], "Budget 40: a plan that lasts for years": ["预算 40：一个能持续多年的计划", "預算 40：一個能持續多年的計劃"], "🌳 Trees 16 + benches 14 + lights 10": ["🌳 树木 16 + 长椅 14 + 灯光 10", "🌳 樹木 16 + 長椅 14 + 燈光 10"], "🎆 Fireworks for one evening (40)": ["🎆 一晚的烟花（40）", "🎆 一晚的煙花（40）"], "🪧 Only a giant sign (40)": ["🪧 只有一个巨大的标志（40）", "🪧 只有一個巨大的標誌（40）"], "Invite neighbors from 3 streets": ["邀请 3 条街道的邻居", "邀請 3 條街道的鄰居"], "Build and open the corner with Dad": ["和爸爸一起建造并开放这个角落", "和爸爸一起建造並開放這個角落"], "Flower": ["花", "花"], "Bread": ["面包", "麵包"], "Fruit": ["水果", "水果"], "Milk": ["牛奶", "牛奶"], "Bottle": ["瓶子", "瓶子"], "Dish": ["菜肴", "菜餚"], "Collar": ["项圈", "項圈"], "Toy": ["玩具", "玩具"], "Paw prints": ["爪印", "爪印"], "Book": ["书", "書"], "Ingredient": ["食材", "食材"], "Tool": ["工具", "工具"], "Material": ["材料", "材料"], "Photo": ["照片", "照片"], "Memory": ["回忆", "回憶"], "You helped Grandma cross the street safely": ["你帮助奶奶安全过马路", "你幫助奶奶安全過馬路"], "You brought Mom a beautiful flower bouquet": ["你给妈妈带来了一束美丽的花", "你給媽媽帶來了一束美麗的花"], "You delivered a food basket to a neighbor": ["你给邻居送了食物篮", "你給鄰居送了食物籃"], "You cleaned the garden and planted flowers": ["你清理了花园并种了花", "你清理了花園並種了花"], "You delivered a warm meal on time": ["你准时送达了热餐", "你準時送達了熱餐"], "You helped the teacher with the books": ["你帮助老师整理了书", "你幫助老師整理了書"], "You found the lost cat and fed it": ["你找到了走失的猫并喂了它", "你找到了走失的貓並餵了它"], "You opened a library for everyone": ["你开放了属于大家的图书馆", "你開放了屬於大家的圖書館"], "You cooked and shared meals at the community kitchen": ["你在社区厨房做饭并分享餐食", "你在社區廚房做飯並分享餐食"], "You built a beautiful park for everyone": ["你为所有人建造了一个美丽的公园", "你為所有人建造了一個美麗的公園"], "You organized a kindness festival for everyone": ["你为所有人组织了善意节", "你為所有人組織了善意節"], "You built a lovely corner for parents and community": ["你为父母和社区建造了一个温馨角落", "你為父母和社區建造了一個溫馨角落"], "Every good deed changes the world": ["每一件善举都能改变世界", "每一件善舉都能改變世界"], "Growing up with a big heart": ["带着一颗大大的心长大", "帶著一顆大大的心長大"], "Do good, be a hero": ["做好事，成为英雄", "做好事，成為英雄"], "Your heart can change everything": ["你的心可以改变一切", "你的心可以改變一切"], "A small deed, a big light": ["小小的善举，大大的光芒", "小小的善舉，大大的光芒"], "Let's do good together": ["让我们一起做好事", "讓我們一起做好事"], "One good deed every day": ["每天做一件好事", "每天做一件好事"], "Very easy": ["非常简单", "非常簡單"], "Easy": ["简单", "簡單"], "Medium": ["中等", "中等"], "Challenging": ["有挑战", "有挑戰"], "Challenging + bicycle 🚲": ["有挑战 + 自行车 🚲", "有挑戰 + 自行車 🚲"], "Hard": ["困难", "困難"], "Very hard": ["非常困难", "非常困難"], "Champion challenge": ["冠军挑战", "冠軍挑戰"], "Grandma": ["奶奶", "奶奶"], "Mom": ["妈妈", "媽媽"], "Neighbor": ["邻居", "鄰居"], "Gardener": ["园丁", "園丁"], "Aunt": ["阿姨", "阿姨"], "Teacher": ["老师", "老師"], "Ben": ["小朋友", "小朋友"], "Librarian": ["图书管理员", "圖書管理員"], "Baker": ["面包师", "麵包師"], "Coach": ["教练", "教練"], "Mayor": ["市长", "市長"], "Dad": ["爸爸", "爸爸"], "Me": ["我", "我"], "Welcome to Or HaLev": ["欢迎来到 Or HaLev", "歡迎來到 Or HaLev"], "Our Home": ["我们的家", "我們的家"], "Bakery": ["面包房", "麵包房"], "Art Studio": ["艺术工作室", "藝術工作室"], "Garden": ["花园", "花園"], "Kindness Market": ["善意市场", "善意市場"], "Clinic": ["诊所", "診所"], "Library": ["图书馆", "圖書館"], "School": ["学校", "學校"], "Kindness Hall": ["善意大厅", "善意大廳"], "Kindness Bus": ["善意巴士", "善意巴士"], "Collect": ["收集", "收集"], "Checkpoint": ["检查点", "檢查點"], "Point": ["地点", "地點"], "Unmute music": ["打开音乐", "打開音樂"], "Mute music": ["静音音乐", "靜音音樂"], "Find the bicycle at the station, put on a helmet and ride": ["在车站找到自行车，戴上头盔骑行", "在車站找到自行車，戴上安全帽騎行"], "Deliver books to 4 homes across the neighborhood on time, safely": ["安全准时地把书送到社区的 4 个家", "安全準時地把書送到社區的 4 個家"], "Collect donations from 3 far stations and return to the kitchen": ["从 3 个远处车站收集捐赠并回到厨房", "從 3 個遠處車站收集捐贈並回到廚房"], "Wrap up the day with the baker": ["和面包师一起总结这一天", "和麵包師一起總結這一天"], "Patrol 4 neighborhood corners and report what needs fixing": ["巡查社区的 4 个角落并报告需要修理的地方", "巡查社區的 4 個角落並報告需要修理的地方"], "Collect supplies from 4 stations across the city": ["从全城 4 个车站收集物资", "從全城 4 個車站收集物資"], "Tent": ["帐篷", "帳篷"], "Box": ["箱子", "箱子"], "Lights": ["灯光", "燈光"], "Chairs": ["椅子", "椅子"], "Lead a kindness tour to 4 far places": ["带领善意之旅去 4 个远处的地方", "帶領善意之旅去 4 個遠處的地方"], "Bike Station": ["自行车站", "自行車站"], "Bicycle": ["自行车", "自行車"]};
+const ZH={"Noah": ["小男孩", "小男孩"], "Liam": ["小男孩", "小男孩"], "Ethan": ["小男孩", "小男孩"], "Lucas": ["小男孩", "小男孩"], "Emma": ["小女孩", "小女孩"], "Olivia": ["小女孩", "小女孩"], "Sophia": ["小女孩", "小女孩"], "Mia": ["小女孩", "小女孩"], "Help Grandma cross the street": ["帮助奶奶过马路", "幫助奶奶過馬路"], "Go to Grandma and press Help": ["去奶奶身边，按“帮助”", "去奶奶身邊，按「幫助」"], "A flower bouquet for Mom": ["送给妈妈的花束", "送給媽媽的花束"], "Collect 3 glowing flowers": ["收集 3 朵发光的花", "收集 3 朵發光的花"], "Bring the bouquet to Mom and press Help": ["把花束带给妈妈，按“帮助”", "把花束帶給媽媽，按「幫助」"], "Food basket for a neighbor": ["给邻居的食物篮", "給鄰居的食物籃"], "Pick up a basket at the market": ["在市场拿一个篮子", "在市場拿一個籃子"], "Collect bread, fruit and milk": ["收集面包、水果和牛奶", "收集麵包、水果和牛奶"], "Deliver the basket to the neighbor": ["把篮子送给邻居", "把籃子送給鄰居"], "A clean, blooming garden": ["干净、开满花的花园", "乾淨、開滿花的花園"], "Collect 4 bottles from the garden": ["从花园收集 4 个瓶子", "從花園收集 4 個瓶子"], "Where does a plastic bottle go?": ["塑料瓶应该放在哪里？", "塑膠瓶應該放在哪裡？"], "🍌 Organic bin": ["🍌 有机垃圾桶", "🍌 有機垃圾桶"], "♻️ Recycling bin": ["♻️ 回收桶", "♻️ 回收桶"], "🌸 In the flower bed": ["🌸 在花坛里", "🌸 在花壇裡"], "Plant flowers with the gardener": ["和园丁一起种花", "和園丁一起種花"], "A warm meal on time": ["准时送达的热餐", "準時送達的熱餐"], "Go to the kitchen and take a tray": ["去厨房拿一个托盘", "去廚房拿一個托盤"], "Collect 3 dishes from the kitchen": ["从厨房收集 3 道菜", "從廚房收集 3 道菜"], "Follow the checkpoints before the food gets cold!": ["在食物变凉之前跟着检查点走！", "在食物變涼之前跟著檢查點走！"], "The teacher's books in order": ["按顺序整理老师的书", "按順序整理老師的書"], "Go to the teacher and remember the book order": ["去老师身边，记住书的顺序", "去老師身邊，記住書的順序"], "Tap the books in the same order": ["按相同的顺序点击书", "按相同的順序點擊書"], "Deliver books to 3 classrooms in order": ["按顺序把书送到 3 间教室", "按順序把書送到 3 間教室"], "Help chain: the lost cat": ["帮助链：走失的猫", "幫助鏈：走失的貓"], "Collect 3 clues: collar, toy and paw prints": ["收集 3 条线索：项圈、玩具和爪印", "收集 3 條線索：項圈、玩具和爪印"], "Where do the paw prints lead?": ["爪印通向哪里？", "爪印通向哪裡？"], "🌳 To the tree": ["🌳 到树边", "🌳 到樹邊"], "🏠 To the roof": ["🏠 到屋顶", "🏠 到屋頂"], "💧 To the fountain": ["💧 到喷泉", "💧 到噴泉"], "Follow the trail without skipping": ["跟着足迹走，不要跳过", "跟著足跡走，不要跳過"], "Feed the cat with Ben": ["和小朋友一起喂猫", "和小朋友一起餵貓"], "A library for everyone": ["属于大家的图书馆", "屬於大家的圖書館"], "Collect 6 donated books around the city": ["在城市里收集 6 本捐赠的书", "在城市裡收集 6 本捐贈的書"], "How should the books be sorted?": ["书应该怎样分类？", "書應該怎樣分類？"], "🎲 Randomly": ["🎲 随机", "🎲 隨機"], "🌈 Only by color": ["🌈 只按颜色", "🌈 只按顏色"], "🔤 By topic and age": ["🔤 按主题和年龄", "🔤 按主題和年齡"], "You have 20 tokens. What is the smart plan?": ["你有 20 个代币。聪明的计划是什么？", "你有 20 個代幣。聰明的計劃是什麼？"], "🪑 One golden chair (20)": ["🪑 一把金椅子（20）", "🪑 一把金椅子（20）"], "📚 Shelves 12 + reading corner 8": ["📚 书架 12 + 阅读角 8", "📚 書架 12 + 閱讀角 8"], "🎈 Balloons for 20": ["🎈 用 20 买气球", "🎈 用 20 買氣球"], "Open the library with the librarian": ["和图书管理员一起开放图书馆", "和圖書管理員一起開放圖書館"], "Community kitchen": ["社区厨房", "社區廚房"], "Collect 5 ingredients from different suppliers": ["从不同供应商收集 5 种食材", "從不同供應商收集 5 種食材"], "Which basket is balanced and healthy?": ["哪个篮子均衡又健康？", "哪個籃子均衡又健康？"], "🥗 Vegetables, bread and protein": ["🥗 蔬菜、面包和蛋白质", "🥗 蔬菜、麵包和蛋白質"], "🍬 Only sweets": ["🍬 只有糖果", "🍬 只有糖果"], "🥤 Only sweet drinks": ["🥤 只有甜饮料", "🥤 只有甜飲料"], "Deliver meals to 3 homes before sunset": ["日落前把餐送到 3 个家庭", "日落前把餐送到 3 個家庭"], "The park project": ["公园项目", "公園項目"], "Inspect 4 park spots in order": ["按顺序检查公园的 4 个地点", "按順序檢查公園的 4 個地點"], "Collect tools and materials": ["收集工具和材料", "收集工具和材料"], "Budget 30: what helps the most people?": ["预算 30：什么能帮助最多的人？", "預算 30：什麼能幫助最多的人？"], "🗿 A giant statue (30)": ["🗿 一座巨大的雕像（30）", "🗿 一座巨大的雕像（30）"], "🎡 A Ferris wheel (30)": ["🎡 一座摩天轮（30）", "🎡 一座摩天輪（30）"], "🌳 Shade 12 + benches 10 + water 8": ["🌳 树荫 12 + 长椅 10 + 水 8", "🌳 樹蔭 12 + 長椅 10 + 水 8"], "Build the park with the coach": ["和教练一起建造公园", "和教練一起建造公園"], "Kindness festival": ["善意节", "善意節"], "Invite volunteers from 3 places": ["从 3 个地方邀请志愿者", "從 3 個地方邀請志願者"], "Arrange the festival schedule": ["安排节日日程", "安排節日日程"], "Which route is accessible to everyone?": ["哪条路线所有人都能走？", "哪條路線所有人都能走？"], "🪜 Only steep stairs": ["🪜 只有陡峭的楼梯", "🪜 只有陡峭的樓梯"], "♿ A wide ramp with shade": ["♿ 有树荫的宽坡道", "♿ 有樹蔭的寬坡道"], "🪨 Over the rocks": ["🪨 翻过岩石", "🪨 翻過岩石"], "Bring supplies to 3 stalls on time": ["准时把物资送到 3 个摊位", "準時把物資送到 3 個攤位"], "A lovely corner for parents and community": ["为父母和社区打造的温馨角落", "為父母和社區打造的溫馨角落"], "Collect 5 memories and photos from neighbors": ["从邻居那里收集 5 份回忆和照片", "從鄰居那裡收集 5 份回憶和照片"], "Budget 40: a plan that lasts for years": ["预算 40：一个能持续多年的计划", "預算 40：一個能持續多年的計劃"], "🌳 Trees 16 + benches 14 + lights 10": ["🌳 树木 16 + 长椅 14 + 灯光 10", "🌳 樹木 16 + 長椅 14 + 燈光 10"], "🎆 Fireworks for one evening (40)": ["🎆 一晚的烟花（40）", "🎆 一晚的煙花（40）"], "🪧 Only a giant sign (40)": ["🪧 只有一个巨大的标志（40）", "🪧 只有一個巨大的標誌（40）"], "Invite neighbors from 3 streets": ["邀请 3 条街道的邻居", "邀請 3 條街道的鄰居"], "Build and open the corner with Dad": ["和爸爸一起建造并开放这个角落", "和爸爸一起建造並開放這個角落"], "Flower": ["花", "花"], "Bread": ["面包", "麵包"], "Fruit": ["水果", "水果"], "Milk": ["牛奶", "牛奶"], "Bottle": ["瓶子", "瓶子"], "Dish": ["菜肴", "菜餚"], "Collar": ["项圈", "項圈"], "Toy": ["玩具", "玩具"], "Paw prints": ["爪印", "爪印"], "Book": ["书", "書"], "Ingredient": ["食材", "食材"], "Tool": ["工具", "工具"], "Material": ["材料", "材料"], "Photo": ["照片", "照片"], "Memory": ["回忆", "回憶"], "You helped Grandma cross the street safely": ["你帮助奶奶安全过马路", "你幫助奶奶安全過馬路"], "You brought Mom a beautiful flower bouquet": ["你给妈妈带来了一束美丽的花", "你給媽媽帶來了一束美麗的花"], "You delivered a food basket to a neighbor": ["你给邻居送了食物篮", "你給鄰居送了食物籃"], "You cleaned the garden and planted flowers": ["你清理了花园并种了花", "你清理了花園並種了花"], "You delivered a warm meal on time": ["你准时送达了热餐", "你準時送達了熱餐"], "You helped the teacher with the books": ["你帮助老师整理了书", "你幫助老師整理了書"], "You found the lost cat and fed it": ["你找到了走失的猫并喂了它", "你找到了走失的貓並餵了它"], "You opened a library for everyone": ["你开放了属于大家的图书馆", "你開放了屬於大家的圖書館"], "You cooked and shared meals at the community kitchen": ["你在社区厨房做饭并分享餐食", "你在社區廚房做飯並分享餐食"], "You built a beautiful park for everyone": ["你为所有人建造了一个美丽的公园", "你為所有人建造了一個美麗的公園"], "You organized a kindness festival for everyone": ["你为所有人组织了善意节", "你為所有人組織了善意節"], "You built a lovely corner for parents and community": ["你为父母和社区建造了一个温馨角落", "你為父母和社區建造了一個溫馨角落"], "Every good deed changes the world": ["每一件善举都能改变世界", "每一件善舉都能改變世界"], "Growing up with a big heart": ["带着一颗大大的心长大", "帶著一顆大大的心長大"], "Do good, be a hero": ["做好事，成为英雄", "做好事，成為英雄"], "Your heart can change everything": ["你的心可以改变一切", "你的心可以改變一切"], "A small deed, a big light": ["小小的善举，大大的光芒", "小小的善舉，大大的光芒"], "Let's do good together": ["让我们一起做好事", "讓我們一起做好事"], "One good deed every day": ["每天做一件好事", "每天做一件好事"], "Very easy": ["非常简单", "非常簡單"], "Easy": ["简单", "簡單"], "Medium": ["中等", "中等"], "Challenging": ["有挑战", "有挑戰"], "Challenging + bicycle 🚲": ["有挑战 + 自行车 🚲", "有挑戰 + 自行車 🚲"], "Hard": ["困难", "困難"], "Very hard": ["非常困难", "非常困難"], "Champion challenge": ["冠军挑战", "冠軍挑戰"], "Grandma": ["奶奶", "奶奶"], "Mom": ["妈妈", "媽媽"], "Neighbor": ["邻居", "鄰居"], "Gardener": ["园丁", "園丁"], "Aunt": ["阿姨", "阿姨"], "Teacher": ["老师", "老師"], "Ben": ["小朋友", "小朋友"], "Librarian": ["图书管理员", "圖書管理員"], "Baker": ["面包师", "麵包師"], "Coach": ["教练", "教練"], "Mayor": ["市长", "市長"], "Dad": ["爸爸", "爸爸"], "Me": ["我", "我"], "Welcome to Or HaLev": ["欢迎来到 Or HaLev", "歡迎來到 Or HaLev"], "Our Home": ["我们的家", "我們的家"], "Bakery": ["面包房", "麵包房"], "Art Studio": ["艺术工作室", "藝術工作室"], "Garden": ["花园", "花園"], "Kindness Market": ["善意市场", "善意市場"], "Clinic": ["诊所", "診所"], "Library": ["图书馆", "圖書館"], "School": ["学校", "學校"], "Kindness Hall": ["善意大厅", "善意大廳"], "Kindness Bus": ["善意巴士", "善意巴士"], "Collect": ["收集", "收集"], "Checkpoint": ["检查点", "檢查點"], "Point": ["地点", "地點"], "Unmute music": ["打开音乐", "打開音樂"], "Mute music": ["静音音乐", "靜音音樂"], "Find the bicycle at the station, put on a helmet and ride": ["在车站找到自行车，戴上头盔骑行", "在車站找到自行車，戴上安全帽騎行"], "Deliver books to 4 homes across the neighborhood on time, safely": ["安全准时地把书送到社区的 4 个家", "安全準時地把書送到社區的 4 個家"], "Collect donations from 3 far stations and return to the kitchen": ["从 3 个远处车站收集捐赠并回到厨房", "從 3 個遠處車站收集捐贈並回到廚房"], "Wrap up the day with the baker": ["和面包师一起总结这一天", "和麵包師一起總結這一天"], "Patrol 4 neighborhood corners and report what needs fixing": ["巡查社区的 4 个角落并报告需要修理的地方", "巡查社區的 4 個角落並報告需要修理的地方"], "Collect supplies from 4 stations across the city": ["从全城 4 个车站收集物资", "從全城 4 個車站收集物資"], "Tent": ["帐篷", "帳篷"], "Box": ["箱子", "箱子"], "Lights": ["灯光", "燈光"], "Chairs": ["椅子", "椅子"], "Lead a kindness tour to 4 far places": ["带领善意之旅去 4 个远处的地方", "帶領善意之旅去 4 個遠處的地方"], "Bike Station": ["自行车站", "自行車站"], "Bicycle": ["自行车", "自行車"], "My look": ["我的样子", "我的樣子"], "Heart Hero": ["爱心英雄", "愛心英雄"], "Nature Explorer": ["自然探险家", "自然探險家"], "Sea Royal": ["海洋小皇室", "海洋小皇室"], "Space Star": ["太空之星", "太空之星"], "Our City": ["我们的城市", "我們的城市"], "New York": ["纽约", "紐約"], "Big Planet Earth": ["大大的地球", "大大的地球"], "Tropical Island": ["热带小岛", "熱帶小島"], "New York 🗽": ["纽约 🗽", "紐約 🗽"], "Big Planet Earth 🌍": ["大大的地球 🌍", "大大的地球 🌍"], "Tropical Island 🏝️": ["热带小岛 🏝️", "熱帶小島 🏝️"], "TAXI": ["出租车", "計程車"], "Collect 5 help stars in New York": ["在纽约收集 5 颗帮助之星", "在紐約收集 5 顆幫助之星"], "Share 5 warm meals by the skyscrapers": ["在摩天大楼旁分享 5 份热餐", "在摩天大樓旁分享 5 份熱餐"], "Light 5 heart lamps in the big city": ["在大城市点亮 5 盏爱心灯", "在大城市點亮 5 盞愛心燈"], "Collect 5 clean water drops for the world": ["为世界收集 5 滴清水", "為世界收集 5 滴清水"], "Plant 5 trees across the continents": ["在各大洲种下 5 棵树", "在各大洲種下 5 棵樹"], "Collect 5 peace hearts from around the world": ["收集来自全世界的 5 颗和平之心", "收集來自全世界的 5 顆和平之心"], "Collect 5 pretty shells from the beach": ["在海滩收集 5 个漂亮贝壳", "在海灘收集 5 個漂亮貝殼"], "Share 5 coconuts with island friends": ["和岛上的朋友分享 5 个椰子", "和島上的朋友分享 5 個椰子"], "Collect 5 glowing starfish": ["收集 5 只发光的海星", "收集 5 隻發光的海星"]};
 const LANGS=['he','en','fr','es','zh','tw'];
 const LANG_NAMES={he:'עברית',en:'English',fr:'Français',es:'Español',zh:'中文简体',tw:'繁體中文'};
 function pick(o){return o?(o[lang]||o.en||o.he||''):''}
@@ -168,7 +178,7 @@ let familyPaused=false,familyWarned=false,familySecond=0;
 function speakMission(){if(!F)return;const m=MISSIONS[S.mission],st=currentStep();
  if(m&&st)F.speak(pick(m)+'. '+pick(st))}
 function speakText(txt){if(F)F.speak(txt)}
-// v9.9 character voice (חיים: הילדה מדברת, המוזיקה יורדת וחוזרת):
+// v10.0 character voice (חיים: הילדה מדברת, המוזיקה יורדת וחוזרת):
 // short spoken line per mission in all 6 languages, child pitch by
 // girl/boy and age, music ducks while speaking. TTS voice depends on
 // the device; the 🔊 mute button silences voice too.
@@ -193,7 +203,7 @@ function speakAsChar(text){if(!text||soundMuted||!F||!F.get().voice)return false
  if(!ok)restore();return ok}
 function speakMissionLine(idx){const v=CHAR_VOICE[lang]||CHAR_VOICE.en;
  speakAsChar(v.lines[Math.min(idx,v.lines.length-1)])}
-// v9.9 short dialogues (חיים: הילדים מדברים עם האנשים — "שלום אדוני,
+// v10.0 short dialogues (חיים: הילדים מדברים עם האנשים — "שלום אדוני,
 // אפשר לעזור לך?" "כן, תודה רבה"): every mission has an opening
 // dialogue (child greets + offers help, the person answers, child
 // replies) and a closing dialogue (person thanks, child answers
@@ -303,7 +313,7 @@ function showDialogBubble(line,idx){const b=$('dialogBubble');if(!b)return;
  b.querySelector('.dlgText').textContent=line.text;
  b.querySelector('.dlgSkip').textContent=DIALOG_SKIP[lang]||DIALOG_SKIP.en;
  const img=b.querySelector('.dlgFace');
- if(line.who==='c'){img.src='assets/concept/char-'+sel+'-face.webp?v=9.9';img.style.display=''}
+ if(line.who==='c'){img.src='assets/concept/char-'+sel+'-face.webp?v=10.0';img.style.display=''}
  else img.style.display='none';
  b.classList.toggle('npc',line.who==='n');
  if(!b.classList.contains('show')){void b.offsetWidth;b.classList.add('show')}}
@@ -845,7 +855,7 @@ function addCharProps(model,cfg){
   // high collar + chest panel (no exposed shoulders/neckline/
   // midriff), tunic hem over the hips, long pants to the ankle,
   // and for girls/women a skirt below the knee over leggings.
-  // Elegant scarf head covering for girls/women (v7.8).
+  // Girls/women: beautiful simple hair, no head covering (v10.0).
   // No religious markers (no kippah/tefillin/hijab) — universal.
   const modestAdult=!['boy1','boy2','girl1'].includes(cfg.model);
   const mScale=modestAdult?1:.78;
@@ -882,8 +892,8 @@ function addCharProps(model,cfg){
     const col=tor(.085*mScale,.026*mScale,0xffffff,0,.365*mScale,.01*mScale,g);col.name='whiteCollar';col.rotation.x=Math.PI/2.1;
     for(let i=0;i<4;i++){const btn=ball(.014*mScale,0xffffff,0,(.30-i*.11)*mScale,.168*mScale,g,1,1,.5);btn.name='tunicButton'}
     const pocket=ball(.045*mScale,0xffffff,.085*mScale,.05*mScale,.165*mScale,g,1.15,.9,.35);pocket.name='tunicPocket';
-    const scarf=tor(.095*mScale,.030*mScale,cfg.girl?(cfg.cover||0xff8fab):0xffca28,0,.335*mScale,.02*mScale,g);scarf.name='colourScarf';scarf.rotation.x=Math.PI/2.15;
-    const scarfTail=ball(.040*mScale,cfg.girl?(cfg.cover||0xff8fab):0xffca28,.085*mScale,.16*mScale,.150*mScale,g,.75,1.9,.42);scarfTail.name='colourScarfTail';scarfTail.rotation.z=-.15});
+    const scarf=tor(.095*mScale,.030*mScale,cfg.girl?0xff8fab:0xffca28,0,.335*mScale,.02*mScale,g);scarf.name='colourScarf';scarf.rotation.x=Math.PI/2.15;
+    const scarfTail=ball(.040*mScale,cfg.girl?0xff8fab:0xffca28,.085*mScale,.16*mScale,.150*mScale,g,.75,1.9,.42);scarfTail.name='colourScarfTail';scarfTail.rotation.z=-.15});
   const spineB=B.spine,spine2B=B.spine2||B.spine1;
   if(spine2B)attachToBone(model,spine2B,g=>{
     // chest panel: high, modest neckline, no exposed midriff
@@ -911,34 +921,31 @@ function addCharProps(model,cfg){
         new THREE.MeshStandardMaterial({map:fabricTexture(0xffffff,pantsC),roughness:.85,side:THREE.DoubleSide,transparent:true,opacity:.92}));
       skirt2.name='floralSkirtLayer';skirt2.position.y=-.28*mScale;skirt2.castShadow=true;g.add(skirt2);
       const hem2=tor(.395*mScale,.018*mScale,0xffffff,0,-.72*mScale,0,g);hem2.name='skirtHem';hem2.rotation.x=Math.PI/2;}});
-  // v7.8 elegant modest head covering for EVERY girl/woman
-  // (חיים: וכיסוי ראש כלשהוא לנשים): a neat scarf covering the
-  // hair on top, sides and back, face fully open, with a soft
-  // front band, side drapes, back drape and a small gold brooch.
-  // Attached to the head bone, so it fits and follows every
-  // animation. Universal modest elegance, no religious symbol.
+  // v10.0 beautiful simple hair for EVERY girl/woman (חיים: את
+  // הכיסוי ראש של הבנות תוריד, אני רוצה שיהיה שיער יפה פשוט):
+  // flowing hair dome + long side/back strands in her own hair
+  // colour, face fully open. Modest clothing stays (long sleeves,
+  // long skirt below the knee); boys/men keep colorful caps.
   if(head&&cfg.girl)attachToBone(model,head,g=>{
-    const coverC=cfg.cover||shirtC;
+    const hairC=new THREE.Color(cfg.hair||'#6d4c2f').getHex();
     const hs=(modestAdult?1.07:1)*(cfg.headScale||1);
-    const dome=ball(.116*hs,coverC,0,.118*hs,-.030*hs,g,.98,.92,1.04);
-    dome.name='modestHeadCovering';dome.material=new THREE.MeshStandardMaterial({map:fabricTexture(coverC,0xffffff),roughness:.8});
-    const band=tor(.104*hs,.018*hs,coverC,0,.112*hs,.018*hs,g);
-    band.name='modestHeadCovering';band.rotation.x=Math.PI/2.25;band.scale.set(1,1.05,1);
-    [-1,1].forEach(s=>{
-      const drape=ball(.052*hs,coverC,s*.098*hs,.005*hs,-.018*hs,g,.52,1.65,.92);
-      drape.name='modestHeadCoveringDrape';drape.rotation.z=s*.08});
-    const back=ball(.104*hs,coverC,0,-.010*hs,-.092*hs,g,.96,1.28,.48);
-    back.name='modestHeadCoveringDrape';
-    const tail=ball(.058*hs,coverC,.082*hs,-.105*hs,-.055*hs,g,.72,1.55,.42);
-    tail.name='modestHeadCoveringDrape';tail.rotation.z=-.18;
-    const brooch=ball(.024*hs,0xffd54f,.098*hs,.082*hs,.062*hs,g,1,1,.5);
-    brooch.name='modestHeadCoveringBrooch';
-    for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const petal=ball(.018*hs,0xff8fb3,.098*hs+Math.cos(a)*.026*hs,.082*hs+Math.sin(a)*.026*hs,.070*hs,g,1,1,.5);petal.name='coverFlower'}});
+    const dome=ball(.114*hs,hairC,0,.122*hs,-.034*hs,g,.98,.94,1.04);
+    dome.name='beautifulHair';
+    const fringe=ball(.098*hs,hairC,0,.148*hs,.052*hs,g,1,.55,.72);
+    fringe.name='beautifulHairFringe';
+    [-1,1].forEach(sd=>{
+      const side=ball(.050*hs,hairC,sd*.100*hs,-.045*hs,-.010*hs,g,.55,2.1,.95);
+      side.name='beautifulHairSide';side.rotation.z=sd*.07;
+      const wave=ball(.040*hs,hairC,sd*.088*hs,-.175*hs,.028*hs,g,.6,1.5,.8);
+      wave.name='beautifulHairWave'});
+    const back=ball(.102*hs,hairC,0,-.075*hs,-.088*hs,g,.97,1.85,.5);
+    back.name='beautifulHairBack';
+    const shine=ball(.070*hs,0xffffff,0,.185*hs,-.01*hs,g,1,.35,.8);
+    shine.name='hairShine';shine.material.transparent=true;shine.material.opacity=.28});
   // v7.6 boys' hat (חיים: תשים איזה כובע לבנים): a nice neat cap
   // for EVERY boy/man — selectable boys, teen boy, player and all
   // male NPCs. Attached to the head bone, so it fits the head and
-  // follows every animation (walk/run/wave/cheer). Girls/women wear the elegant
-  // modest head covering (v7.8). Modest and tidy, no religious marker.
+  // follows every animation (walk/run/wave/cheer). Girls/women wear beautiful simple hair (v10.0). Modest and tidy, no religious marker.
   if(head&&!cfg.girl)attachToBone(model,head,g=>{
     const hatC=cfg.hat||cfg.shirt||0x1e5aa8;
     const hs=(modestAdult?1.07:1)*(cfg.headScale||1)*(cfg.hatScale||1); // v9.4 big concept cap, huge at age 5
@@ -972,7 +979,7 @@ function addCharProps(model,cfg){
       // eyelashes: three little strokes over each eye
       for(let i=-1;i<=1;i++){const lash=cap3(.0032*hs,.016*hs,0x2a1a10,sd*.040*hs+i*.020*hs,.108*hs,.108*hs,g,.5,(sd*i)*.55);lash.name='eyelash'}
       const brow=tor(.026*hs,.006*hs,hairC,sd*.040*hs,.112*hs,.104*hs,g,Math.PI);brow.name='brow';brow.scale.set(1.15,.6,1);
-      // puffy curly fringe + side curls (girls: soft curls under the covering)
+      // puffy curly fringe + side curls
       for(let i=0;i<3;i++){const curl=ball((.034-i*.004)*hs,hairC,sd*(.018+i*.034)*hs,(.140-i*.012)*hs,(.078-i*.016)*hs,g,1.1,.9,.9);curl.name='curlyHair'}
       const side=ball(.032*hs,hairC,sd*.096*hs,.085*hs,.030*hs,g,.7,1.25,.85);side.name='sideCurl'});
     const smile=tor(.040*hs,.008*hs,0xc2185b,0,.004*hs,.100*hs,g,Math.PI);smile.name='smileLips';smile.rotation.z=Math.PI;smile.scale.set(1.15,.85,1);
@@ -1198,21 +1205,24 @@ function ageModelFor(char,age){
   return char.model}
 function playerCfgForAge(char,age){
   const L=ageLookFor(age);
-  return Object.assign({},char,{
+  const cfg=Object.assign({},char,{
     model:ageModelFor(char,age),
     ageLook:1,ageYears:age,headScale:L.head,full:L.full,cheek:L.cheek,
     shirt:char.shirt,pants:char.pants,hat:char.hat||L.hat,cover:char.cover||L.cover,hatScale:L.hatScale||1,
-    acc:char.acc||L.acc,pack:L.pack?char.pack:0,packScale:L.packScale||1,hue:char.hue||0})}
+    acc:char.acc||L.acc,pack:L.pack?char.pack:0,packScale:L.packScale||1,hue:char.hue||0});
+  const sk=skinCfg();if(sk.id>0){cfg.shirt=sk.shirt;cfg.pants=sk.pants;cfg.hat=sk.hat;cfg.shoe=sk.shoe;cfg.pack=sk.pack;cfg.acc=sk.skinAcc}
+  if(S.shopWear)Object.assign(cfg,S.shopWear);
+  return cfg}
 function surfaceHeightAt(x,z){if(Math.hypot(x,z)<=17)return .22;
 if(Math.abs(x)<=5.5&&z>=6&&z<=31)return .14;
 if(Math.abs(x)<=4.5||Math.abs(z)<=4.5||Math.abs(Math.abs(x)-34)<=4||Math.abs(Math.abs(z)-34)<=4)return .13;
 return 0}
 function characterBaseY(x,z){return surfaceHeightAt(x,z)} // realistic model feet sit at y=0
 
-// v9.9 concept face bubble: the concept portrait floats above the
+// v10.0 concept face bubble: the concept portrait floats above the
 // player (always facing the camera, visible from behind too), so the
 // character reads as the concept art, not a grey Rocketbox face.
-function conceptFaceFor(char,age){return 'assets/concept/char-'+(char.idx||0)+'-face.webp?v=9.9'}
+function conceptFaceFor(char,age){return 'assets/concept/char-'+(char.idx||0)+'-face.webp?v=10.0'}
 function addConceptBubble(g,char,age,height){
  const cv=document.createElement('canvas');cv.width=cv.height=256;
  const x=cv.getContext('2d');
@@ -1224,7 +1234,7 @@ function addConceptBubble(g,char,age,height){
  img.onload=()=>{x.clearRect(0,0,256,256);x.save();
   x.beginPath();x.arc(128,128,118,0,7);x.clip();
   x.drawImage(img,0,0,256,256);x.restore();
-  x.beginPath();x.arc(128,128,118,0,7);x.lineWidth=13;x.strokeStyle='#ffd54f';x.stroke();
+  x.beginPath();x.arc(128,128,118,0,7);x.lineWidth=13;x.strokeStyle=skinCfg().ring;x.stroke();x.font='64px serif';x.textAlign='center';if(skinCfg().id>0)x.fillText(skinCfg().emoji,128,58);
   x.beginPath();x.arc(128,128,108,0,7);x.lineWidth=5;x.strokeStyle='#ffffff';x.stroke();
   tex.needsUpdate=true};
  img.src=conceptFaceFor(char,age);
@@ -1568,9 +1578,22 @@ window.__speakQuest=()=>speakMission();
 window.__showSequence=()=>{seqShowUntil=Date.now()+Math.max(1500,3000*currentDifficulty().mem);questSig='';updateQuest()};
 // Sparkle guidance trail: a dotted line of light from the player toward
 // the current mission target, so the next step is always findable.
-const guideSparkles=[];for(let i=0;i<16;i++){const s=sph(.13,i%2?0xffd54f:0x69f0ae,0,-5,0);
-s.material=new THREE.MeshBasicMaterial({color:i%2?0xffd54f:0x69f0ae,transparent:true,opacity:.9,depthTest:false});
-s.castShadow=false;s.renderOrder=18;guideSparkles.push(s)}
+// v10.0 guide arrows (חיים: במקום הנקודות חצים קטנים זוהרים):
+// small glowing arrows along the route to the mission, clearly
+// visible, pointing the way. The direction arrow beside the
+// character stays too (he said do not remove it).
+const guideSparkles=[];for(let i=0;i<16;i++){
+ const g=new THREE.Group();g.position.set(0,-5,0);g.renderOrder=18;scene.add(g);
+ const col=i%2?0xffd54f:0x69f0ae;
+ const mat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.95,depthTest:false});
+ const halo=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.28,depthTest:false});
+ const head=new THREE.Mesh(new THREE.ConeGeometry(.30,.62,14),mat);
+ head.rotation.x=Math.PI/2;head.position.z=.34;head.renderOrder=18;g.add(head);
+ const shaft=new THREE.Mesh(new THREE.BoxGeometry(.20,.14,.55),mat);
+ shaft.position.z=-.18;shaft.renderOrder=18;g.add(shaft);
+ const glow=new THREE.Mesh(new THREE.ConeGeometry(.46,.95,14),halo);
+ glow.rotation.x=Math.PI/2;glow.position.z=.30;glow.renderOrder=17;g.add(glow);
+ g.userData.mats=[mat,halo];g.name='guideArrow';guideSparkles.push(g)}
 const tapMarker=new THREE.Mesh(new THREE.TorusGeometry(.85,.1,10,32),new THREE.MeshBasicMaterial({color:0x35c759}));
 tapMarker.rotation.x=Math.PI/2;tapMarker.position.y=.18;tapMarker.visible=false;scene.add(tapMarker);
 let guideRoute=[],guideRouteKey='',guideRouteAt=0;
@@ -1589,10 +1612,10 @@ return guideRoute}
 const charThumbs={};
 function renderAgePreview(){const el=$('agePreview');if(!el)return;const L=ageLookFor(S.age);
  el.style.background='linear-gradient(180deg,#bdeaff,#fff7d6)';
- el.innerHTML=`<img alt="" src="assets/concept/char-${sel}.webp?v=9.9"><span class="ageBadge">🎂 ${S.age}</span><span class="ageAcc">${L.emoji}</span><div class="ageName">${pick(CHARS[sel])} · ${L.emoji} ${S.age}</div>`}
+ el.innerHTML=`<img alt="" src="assets/concept/char-${sel}.webp?v=10.0"><span class="ageBadge">🎂 ${S.age}</span><span class="ageAcc">${L.emoji}</span><div class="ageName">${pick(CHARS[sel])} · ${L.emoji} ${S.age}</div>`}
 function renderChars(){const L=ageLookFor(S.age);
 $('chars').innerHTML=CHARS.map((c,i)=>
-`<div class="char ${i===sel?'sel':''}" data-i="${i}"><div class="stage"><img class="thumb" alt="" src="assets/concept/char-${i}.webp?v=9.9"></div><b>${pick(c)} ${L.emoji} 🎂${S.age}</b></div>`).join('');
+`<div class="char ${i===sel?'sel':''}" data-i="${i}"><div class="stage"><img class="thumb" alt="" src="assets/concept/char-${i}.webp?v=10.0"></div><b>${pick(c)} ${L.emoji} 🎂${S.age}</b></div>`).join('');
 renderAgePreview();
 document.querySelectorAll('.char').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;
 localStorage.setItem('city-kindness-char',sel);rebuildPlayer();renderChars()})}
@@ -1865,7 +1888,7 @@ function switchAge(age){const idx=missionIndexForAge(age),m=MISSIONS[idx];
  toast(T[lang].ageDone.replace('{age}',age)
   .replace('{mission}',pick(m)));sfx('success')}
 function refresh(){const t=T[lang];document.documentElement.lang=lang==='zh'?'zh-Hans':lang==='tw'?'zh-Hant':lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
-document.title=mottoText(mottoIdx)+' 💛 v9.9';
+document.title=mottoText(mottoIdx)+' 💛 v10.0';
 updateEntranceMotto(false);$('brandLine').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');$('subtitle').textContent=t.sub;$('choose').textContent=t.choose;updateLoadingUI();$('hint').textContent=t.hint;
 $('logo').textContent='💛 '+(lang==='he'?'אור הלב™':'Or HaLev™');if($('mottoBanner').classList.contains('show')){$('mottoBanner').dir=lang==='he'?'rtl':'ltr';$('mottoBanner').querySelector('.mottoText').textContent=mottoText(mottoIdx-1)}$('act').textContent=t.help;$('langBtn').textContent=$('startLang').textContent='🌐 '+LANG_NAMES[lang]+' ▾';$('credits').textContent=t.credits;$('rightsLine').textContent=t.rights;$('rightsHud').textContent=t.rights;$('termsBtn').textContent=t.termsBtn;$('privacyBtn').textContent=t.privacyBtn;$('legalClose').textContent=t.legalClose;if($('legalPanel').classList.contains('show'))openLegal(legalKind);document.querySelectorAll('#langPanel button').forEach(b=>{b.classList.toggle('current',b.dataset.lang===lang);b.setAttribute('aria-selected',b.dataset.lang===lang?'true':'false');b.textContent=(b.dataset.lang===lang?'✓ ':'')+LANG_NAMES[b.dataset.lang]});
 $('diam').textContent='💎 '+S.diamonds;$('age').textContent=T[lang].ageBtn.replace('{age}',S.age);$('agePickLabel').textContent=T[lang].agePick;$('ageTitle').textContent=T[lang].ageTitle;$('ageSub').textContent=T[lang].ageSub;$('ageYes').textContent=T[lang].ageYes;$('ageNo').textContent=T[lang].ageNo;$('ageClose').textContent=T[lang].ageClose;renderAgeSelectors();
@@ -2074,7 +2097,7 @@ function completeMission(m){if(completingMission)return;completingMission=true;c
 const shared=!!(F&&F.get().sibling);
 const reward=missionReward(m)+(shared?5:0);
 const chapterBefore=F?F.chapterFor(S.mission):0;
-S.diamonds+=reward;S.mission++;S.step=0;S.gotList=[];S.seq=0;stepTimeLeft=null;
+S.diamonds+=reward;S.mission++;S.doneCount=(S.doneCount||0)+1;S.step=0;S.gotList=[];S.seq=0;stepTimeLeft=null;
 if(F)F.recordMission(deedIdx,DEEDS[deedIdx]?pick(DEEDS[deedIdx]):pick(m),shared);
 refreshStoryWorld();parentsCheer();
 const prevAge=S.age;if(MISSIONS[S.mission])S.age=MISSIONS[S.mission].age;
@@ -2088,7 +2111,7 @@ if(F&&F.chapterFor(S.mission)>chapterBefore)
  setTimeout(()=>{toast('📖 '+F.t().chapter+' '+(F.chapterFor(S.mission)+1)+': '+F.chapterName(S.mission)+' · 🏡 '+F.homeName(S.mission));
   speakText(F.chapterName(S.mission))},3900);
 if(F)setTimeout(()=>{if(!document.body.classList.contains('start-open'))F.showReal()},4600);
-mottoAfterMission();
+mottoAfterMission();if(window.__checkUnlocks)setTimeout(window.__checkUnlocks,5200);
 toast(`💎 ${T[lang].done} +${reward} ${T[lang].gems} · ${T[lang].total}: ${S.diamonds}`);refresh();completingMission=false;
 for(let i=0;i<24;i++){const h=sph(.16,[0xff4081,0xffd54f,0x69f0ae][i%3],q.x+(Math.random()-.5)*3,2+Math.random()*2,q.z+(Math.random()-.5)*3);
 h.material=new THREE.MeshBasicMaterial({color:h.material.color});setTimeout(()=>scene.remove(h),1400)}}
@@ -2325,7 +2348,7 @@ player.position.addScaledVector(vel,dt);
 // Iterative depenetration with wall sliding: overlapping colliders and
 // corners can no longer trap or oscillate the player.
 for(let iter=0;iter<3;iter++){
-for(const c of colliders){const dx=player.position.x-c.x,dz=player.position.z-c.z;
+for(const c of colliders){if((window.__jumpOffset||0)>1.0&&c.h<=2.4)continue;const dx=player.position.x-c.x,dz=player.position.z-c.z;
 if(c.box){const cs=Math.cos(c.box.rot),sn=Math.sin(c.box.rot);
 let lx=cs*dx-sn*dz,lz=sn*dx+cs*dz;const ew=c.box.hw+.62,ed=c.box.hd+.62;
 if(Math.abs(lx)<ew&&Math.abs(lz)<ed){const px=ew-Math.abs(lx),pz=ed-Math.abs(lz);
@@ -2355,7 +2378,7 @@ if(hitBound&&(vel.x||vel.z)){if(Math.abs(player.position.x)>=PLAYER_BOUND)vel.x=
 if(Math.abs(player.position.z)>=PLAYER_BOUND)vel.z=0;target=null;
 if(t-(animate.edgeT||-9)>4){animate.edgeT=t;toast(T[lang].edge)}}
 if(joyId===null&&(joyVec.x||joyVec.y))resetJoystick();
-updateEscort(dt,t);updateMissionPlay(dt,t);updateBike(dt,t);
+updateEscort(dt,t);updateMissionPlay(dt,t);updateBike(dt,t);if(window.__updateTraffic)__updateTraffic(dt,t);if(window.__updateWorldPlay)__updateWorldPlay(dt,t);if(window.__updateJump)__updateJump(dt);if(window.__updateBlitz)__updateBlitz(dt,t);if(window.__updateMp)__updateMp(dt,t);
 for(let i=0;i<npcs.length;i++)for(let j=i+1;j<npcs.length;j++){
 const A=npcs[i].g.position,B=npcs[j].g.position,dx=B.x-A.x,dz=B.z-A.z,d=Math.hypot(dx,dz),min=1.9;
 if(d<min&&d>.001){const push=(min-d)/2,ux=dx/d,uz=dz/d;
@@ -2371,7 +2394,7 @@ if(!escort){
 animateKid(player,t,dt);
 cheerT=Math.max(0,cheerT-dt);
 playerBaseY+=(characterBaseY(player.position.x,player.position.z)-playerBaseY)*Math.min(1,dt*10);
-player.position.y=playerBaseY;
+player.position.y=playerBaseY+(window.__jumpOffset||0);
 npcs.forEach((n,i)=>{if(escort&&i===0){animateKid(n.g,t,dt);
 if(n.fader){n.fader.x=n.g.position.x;n.fader.z=n.g.position.z}return}
 n.g.position.y=n.baseY;
@@ -2601,19 +2624,470 @@ segLens.push(len);total+=len}
 guideSparkles.forEach((s,i)=>{if(!q||dist<hideDist||total<.5||i>=currentDifficulty().guide){s.visible=false;return}
 s.visible=true;
 const frac=((i+1)/(guideSparkles.length+1)+(t*.14)%(1/(guideSparkles.length+1)));
-let want=Math.min(total,22)*frac,px=q.x,pz=q.z;
+let want=Math.min(total,22)*frac,px=q.x,pz=q.z,dx=0,dz=1;
 for(let j=0;j<segLens.length;j++){if(want<=segLens[j]){const f=segLens[j]?want/segLens[j]:0;
 px=route[j][0]+(route[j+1][0]-route[j][0])*f;
-pz=route[j][1]+(route[j+1][1]-route[j][1])*f;break}want-=segLens[j]}
-s.position.set(px,1.15+Math.sin(t*4+i*1.3)*.28,pz);
-const pulse=.65+Math.abs(Math.sin(t*5+i))*.55;s.scale.setScalar(pulse);
-s.material.opacity=.35+Math.abs(Math.sin(t*5+i))*.45})}
+pz=route[j][1]+(route[j+1][1]-route[j][1])*f;
+dx=route[j+1][0]-route[j][0];dz=route[j+1][1]-route[j][1];break}want-=segLens[j]}
+s.position.set(px,.95+Math.sin(t*4+i*1.3)*.16,pz);
+s.rotation.y=Math.atan2(dx,dz);
+const pulse=.9+Math.abs(Math.sin(t*5+i))*.45;s.scale.setScalar(pulse);
+if(s.userData.mats){s.userData.mats[0].opacity=.75+Math.abs(Math.sin(t*5+i))*.25;
+ s.userData.mats[1].opacity=.18+Math.abs(Math.sin(t*5+i))*.22}})}
 if(tapMarker.visible){const pulse=1+Math.sin(t*6)*.16;tapMarker.scale.set(pulse,pulse,1)}
 zebraStripes.forEach((s,i)=>{s.material.color.setHex(escort&&escort.phase==='walk'?
 (Math.sin(t*7+i)>.15?0xffe082:0xffffff):0xffffff)});
 player.visible=true;if(player.userData.model)player.userData.model.visible=true;
 npcs.forEach(n=>{n.g.visible=true;if(n.g.userData.model)n.g.userData.model.visible=true});
 if(!document.body.classList.contains('start-open'))renderer.render(scene,camera)}
+// ================= v10.0 (חיים) =================
+// 1) אחרי 4 משימות: סקינים. 2) אחרי 6 משימות: 3 עולמות חדשים
+// (ניו יורק, כדור הארץ הגדול, אי טרופי) עם משימות מעשים טובים.
+// 3) מכוניות חוצות בכבישים — מאטות ועוצרות בעדינות, בלי פגיעה.
+// 4) בנות/נשים: שיער יפה פשוט, בלי כיסוי ראש (בגדים צנועים נשמרים).
+if(S.doneCount===undefined)S.doneCount=S.mission|0;
+S.skin=Math.min(Math.max(0,S.skin|0),SKINS.length-1);
+S.world=['home','nyc','earth','island'].includes(S.world)?S.world:'home';
+S.worldProg=S.worldProg||{};
+const WORLDS=[
+{id:'home',he:'העיר שלנו',en:'Our City',emoji:'🏡',sky:0x8fd3f7,fog:0xcfeaff,ground:0x69c24a,need:0},
+{id:'nyc',he:'ניו יורק',en:'New York',emoji:'🗽',sky:0xa8d8f0,fog:0xd8ecfa,ground:0x8a9a7a,need:6,
+ missions:[{he:'אספו 5 כוכבי עזרה בניו יורק',en:'Collect 5 help stars in New York',icon:'⭐'},
+           {he:'חלקו 5 ארוחות חמות ליד גורדי השחקים',en:'Share 5 warm meals by the skyscrapers',icon:'🍲'},
+           {he:'הדליקו 5 פנסי לב בעיר הגדולה',en:'Light 5 heart lamps in the big city',icon:'💛'}]},
+{id:'earth',he:'כדור הארץ הגדול',en:'Big Planet Earth',emoji:'🌍',sky:0x7ec8f7,fog:0xcfeaff,ground:0x4fae62,need:6,
+ missions:[{he:'אספו 5 טיפות מים נקיות לעולם',en:'Collect 5 clean water drops for the world',icon:'💧'},
+           {he:'שתלו 5 עצים ביבשות',en:'Plant 5 trees across the continents',icon:'🌳'},
+           {he:'אספו 5 לבבות שלום מכל העולם',en:'Collect 5 peace hearts from around the world',icon:'🕊️'}]},
+{id:'island',he:'האי הטרופי',en:'Tropical Island',emoji:'🏝️',sky:0xffd9a0,fog:0xffe8c8,ground:0xf2d492,need:6,
+ missions:[{he:'אספו 5 צדפים יפים מהחוף',en:'Collect 5 pretty shells from the beach',icon:'🐚'},
+           {he:'חלקו 5 קוקוסים לחברים באי',en:'Share 5 coconuts with island friends',icon:'🥥'},
+           {he:'אספו 5 כוכבי ים זוהרים',en:'Collect 5 glowing starfish',icon:'⭐'}]}];
+const worldDef=id=>WORLDS.find(w=>w.id===id)||WORLDS[0];
+const skinsUnlocked=()=>S.doneCount>=4;
+const worldsUnlocked=()=>S.doneCount>=6;
+const L10={he:{skinTitle:'🎨 כל הכבוד! פתחת סקינים!',skinSub:'עשית 4 משימות — בחרו כובע, חליפה ונעליים חדשים 💛',skinLocked:'🔒 סקינים נפתחים אחרי 4 משימות',skinBtn:'🎨 סקינים',worldTitle:'🌍 כל הכבוד! נפתחו עולמות חדשים!',worldSub:'עשית 6 משימות — לאיזה עולם עוברים?',worldLocked:'🔒 עולמות חדשים נפתחים אחרי 6 משימות',worldBtn:'🌍 עולמות',close:'סגירה ✖',now:'עכשיו כאן',locked:'🔒 אחרי 6 משימות',carWarn:'🚗 שים לב למכוניות! חצו רק במעבר החציה 👀',carStop:'🚗 המכוניות עוצרות — חוצים בבטחה 💛',worldDone:'יופי! סיימת משימת עולם',choose:'בחרו',wearing:'לובשים עכשיו ✓'},
+en:{skinTitle:'🎨 Well done! You unlocked skins!',skinSub:'You did 4 missions — pick a new hat, outfit and shoes 💛',skinLocked:'🔒 Skins unlock after 4 missions',skinBtn:'🎨 Skins',worldTitle:'🌍 Well done! New worlds unlocked!',worldSub:'You did 6 missions — which world shall we visit?',worldLocked:'🔒 New worlds unlock after 6 missions',worldBtn:'🌍 Worlds',close:'Close ✖',now:'You are here',locked:'🔒 After 6 missions',carWarn:'🚗 Watch out for cars! Cross only at the crosswalk 👀',carStop:'🚗 The cars are stopping — cross safely 💛',worldDone:'Great! World mission complete',choose:'Choose',wearing:'Wearing now ✓'}};
+const t10=()=>L10[lang]||L10.en;
+
+// ---- world scenery groups (built once, toggled) ----
+const worldGroups={};
+function windowTexture(base){const cv=document.createElement('canvas');cv.width=128;cv.height=256;const x=cv.getContext('2d');
+ x.fillStyle=base;x.fillRect(0,0,128,256);
+ for(let r=0;r<12;r++)for(let c=0;c<5;c++){x.fillStyle=Math.random()<.35?'#ffe082':'#b3e5fc';x.fillRect(8+c*24,10+r*20,15,12)}
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t}
+function buildNYC(){const g=new THREE.Group();
+ const cols=['#5d6d7e','#7a6a8a','#4a6a8a','#8a7a5d','#5a7a6a'];
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=52+((i*7)%9),h=18+((i*13)%22);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(7,h,7),new THREE.MeshStandardMaterial({map:windowTexture(cols[i%5]),roughness:.8}));
+  b.position.set(Math.cos(a)*r,h/2,Math.sin(a)*r);b.rotation.y=-a;b.castShadow=true;g.add(b);
+  const top=box(7.4,.8,7.4,0x37474f,b.position.x,h+.4,b.position.z,g);top.rotation.y=-a}
+ // Statue of Liberty (simple, friendly): pedestal + robe cone + crown + torch
+ const st=new THREE.Group();st.position.set(-38,0,-38);g.add(st);
+ box(6,5,6,0x9e9e9e,0,2.5,0,st);cone(2.2,9,0x4db6a0,0,9.5,0,st);
+ sph(1.15,0x4db6a0,0,14.6,0,st);
+ for(let i=0;i<7;i++){const a=(i-3)*.32;cone(.16,1.5,0x4db6a0,Math.sin(a)*1.05,15.9,Math.cos(a)*.4,st)}
+ const arm=cyl(.28,.34,4.6,0x4db6a0,2.1,14.6,0,st);arm.rotation.z=-.7;
+ sph(.62,0xffca28,3.6,16.9,0,st);cone(.5,1.6,0xff9800,3.6,17.8,0,st);
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(11,1.7),new THREE.MeshBasicMaterial({map:signTexture('ניו יורק 🗽','New York 🗽','#1565c0'),transparent:true}));
+ sign.position.set(0,6.5,14);g.add(sign);signMeshes.push({mesh:sign,he:'ניו יורק 🗽',en:'New York 🗽',bg:'#1565c0'});
+ return g}
+function buildEarth(){const g=new THREE.Group();
+ const cv=document.createElement('canvas');cv.width=512;cv.height=256;const x=cv.getContext('2d');
+ x.fillStyle='#1e88e5';x.fillRect(0,0,512,256);x.fillStyle='#43a047';
+ const blob=(cx,cy,r)=>{for(let i=0;i<14;i++){x.beginPath();x.arc(cx+(Math.random()-.5)*r*1.7,cy+(Math.random()-.5)*r,r*(.35+Math.random()*.5),0,7);x.fill()}};
+ blob(90,80,42);blob(140,165,30);blob(265,70,36);blob(285,140,34);blob(390,85,48);blob(430,175,24);
+ x.fillStyle='#ffffff';x.fillRect(0,0,512,16);x.fillRect(0,240,512,16);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ const globe=new THREE.Mesh(new THREE.SphereGeometry(8,40,28),new THREE.MeshStandardMaterial({map:tex,roughness:.55}));
+ globe.position.set(0,13,-40);globe.castShadow=true;g.add(globe);g.userData.globe=globe;
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(10.5,.22,10,64),M(0xffd54f,.4));
+ ring.position.copy(globe.position);ring.rotation.x=Math.PI/2.4;g.add(ring);g.userData.ring=ring;
+ cyl(1.2,2.2,5,0x8d6e63,0,2.5,-40,g);
+ const ocean=new THREE.Mesh(new THREE.CircleGeometry(58,48),new THREE.MeshStandardMaterial({color:0x29b6f6,transparent:true,opacity:.35,roughness:.3}));
+ ocean.rotation.x=-Math.PI/2;ocean.position.y=.04;g.add(ocean);
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2;tree(Math.cos(a)*46,Math.sin(a)*46,1.15,i%3===0)}
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(13,1.7),new THREE.MeshBasicMaterial({map:signTexture('כדור הארץ הגדול 🌍','Big Planet Earth 🌍','#2e7d32'),transparent:true}));
+ sign.position.set(0,6.5,14);g.add(sign);signMeshes.push({mesh:sign,he:'כדור הארץ הגדול 🌍',en:'Big Planet Earth 🌍',bg:'#2e7d32'});
+ return g}
+function buildIsland(){const g=new THREE.Group();
+ const sea=new THREE.Mesh(new THREE.CircleGeometry(120,48),new THREE.MeshStandardMaterial({color:0x26c6da,transparent:true,opacity:.75,roughness:.25}));
+ sea.rotation.x=-Math.PI/2;sea.position.y=-.12;g.add(sea);
+ const sand=new THREE.Mesh(new THREE.CircleGeometry(60,48),M(0xf2d492,.95));
+ sand.rotation.x=-Math.PI/2;sand.position.y=.02;sand.receiveShadow=true;g.add(sand);
+ const palm=(x,z,s=1)=>{const p=new THREE.Group();p.position.set(x,0,z);p.scale.setScalar(s);g.add(p);
+  const trunk=cyl(.22,.34,6.5,0x8d6e63,0,3.25,0,p);trunk.rotation.z=.16;
+  for(let i=0;i<7;i++){const a=i/7*Math.PI*2;
+   const leaf=cone(.5,4.6,0x2e9e4f,1+Math.cos(a)*1.9,7.1,Math.sin(a)*1.9,p);
+   leaf.rotation.set(Math.sin(a)*1.15,0,-Math.cos(a)*1.15)}
+  sph(.42,0x6d4c41,.75,6.35,.3,p);sph(.42,0x6d4c41,1.25,6.35,-.25,p)};
+ [[-30,26,1.2],[32,24,1],[-38,-18,1.1],[38,-22,1.25],[-18,40,.95],[20,42,1.05],[44,6,.9],[-44,4,1]].forEach(p=>palm(p[0],p[1],p[2]));
+ [[-14,30,0xff4081],[16,32,0xff9800],[-26,-30,0x29b6f6],[28,-32,0xab47bc]].forEach(u=>{
+  cyl(.09,.09,3.4,0xffffff,u[0],1.7,u[1],g,8);cone(2.6,1.1,u[2],u[0],3.7,u[1],g)});
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(12,1.7),new THREE.MeshBasicMaterial({map:signTexture('האי הטרופי 🏝️','Tropical Island 🏝️','#00838f'),transparent:true}));
+ sign.position.set(0,6.5,14);g.add(sign);signMeshes.push({mesh:sign,he:'האי הטרופי 🏝️',en:'Tropical Island 🏝️',bg:'#00838f'});
+ return g}
+worldGroups.nyc=buildNYC();worldGroups.earth=buildEarth();worldGroups.island=buildIsland();
+Object.values(worldGroups).forEach(g=>{g.visible=false;scene.add(g)});
+
+// ---- world missions: collect glowing good-deed items ----
+const WORLD_POINTS=[[6,18],[-8,24],[14,8],[-16,-8],[10,-18],[-6,-26],[22,22],[-24,14]];
+let worldItems=[];
+function worldProg(id){if(!S.worldProg[id])S.worldProg[id]={m:0,got:0};return S.worldProg[id]}
+function clearWorldItems(){worldItems.forEach(it=>scene.remove(it.g));worldItems=[]}
+function spawnWorldItems(){clearWorldItems();const w=worldDef(S.world);if(!w.missions)return;
+ const pr=worldProg(S.world),mis=w.missions[pr.m%w.missions.length];
+ WORLD_POINTS.slice(0,5).forEach((p,i)=>{if(i<pr.got)return;
+  const g=new THREE.Group();g.position.set(p[0],1.4,p[1]);scene.add(g);
+  const core=sph(.55,[0xffd54f,0xff80ab,0x69f0ae,0x40c4ff,0xffab40][i%5],0,0,0,g);
+  core.material=new THREE.MeshBasicMaterial({color:core.material.color});
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.09,8,28),new THREE.MeshBasicMaterial({color:0xffffff}));
+  ring.rotation.x=Math.PI/2;g.add(ring);
+  const lab=labelSprite(mis.icon);lab.scale.set(1.6,1.6,1);lab.position.y=1.05;g.add(lab);
+  worldItems.push({g,x:p[0],z:p[1],i})});
+ updateWorldQuest()}
+function updateWorldQuest(){const el=$('worldQuest');if(!el)return;const w=worldDef(S.world);
+ if(!w.missions){el.style.display='none';return}
+ const pr=worldProg(S.world),mis=w.missions[pr.m%w.missions.length];
+ el.style.display='block';el.dir=lang==='he'?'rtl':'ltr';
+ el.textContent=w.emoji+' '+pick(w)+' · '+mis.icon+' '+pick(mis)+' · '+pr.got+'/5'}
+window.__updateWorldPlay=function(dt,t){
+ if(worldGroups.earth.visible&&worldGroups.earth.userData.globe){
+  worldGroups.earth.userData.globe.rotation.y+=dt*.12;
+  worldGroups.earth.userData.ring.rotation.z+=dt*.2}
+ if(!worldItems.length||document.body.classList.contains('start-open'))return;
+ const w=worldDef(S.world);if(!w.missions)return;const pr=worldProg(S.world);
+ for(const it of worldItems){it.g.position.y=1.4+Math.sin(t*2.4+it.i)*.28;it.g.rotation.y+=dt*1.6;
+  if(Math.hypot(player.position.x-it.x,player.position.z-it.z)<2.3){
+   scene.remove(it.g);worldItems=worldItems.filter(o=>o!==it);pr.got++;sfx('collect');
+   if(window.__cheer)__cheer();
+   if(pr.got>=5){pr.got=0;pr.m++;S.diamonds+=10;S.bonusDiamonds=(S.bonusDiamonds||0)+10;
+    $('diam').textContent='💎 '+S.diamonds;sfx('success');
+    showDeed(t10().worldDone+' '+w.emoji,10,S.diamonds,false);spawnWorldItems()}
+   save();updateWorldQuest();break}}};
+function applyWorld(id,announce){S.world=id;const w=worldDef(id);
+ Object.entries(worldGroups).forEach(([k,g])=>g.visible=k===id);
+ scene.background=new THREE.Color(w.sky);scene.fog.color=new THREE.Color(w.fog);
+ ground.material.color=new THREE.Color(w.ground);
+ spawnWorldItems();save();refreshWorldBtns();
+ if(announce){toast(w.emoji+' '+pick(w)+' 💛');sfx('success');if(window.__cheer)__cheer()}}
+
+// ---- traffic: cars crossing the roads, gentle stopping ----
+const traffic=[];
+function makeTrafficCar(color,taxi){const g=new THREE.Group();scene.add(g);
+ box(4.6,1.5,2.2,color,0,1.05,0,g);box(2.6,1.1,2.24,0xb3e5fc,-.2,2,0,g);
+ if(taxi){box(1.5,.55,.9,0x212121,0,2.85,0,g);
+  const sm=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.45),new THREE.MeshBasicMaterial({map:signTexture('מונית','TAXI','#212121'),transparent:true}));
+  sm.position.set(0,2.85,1.16);g.add(sm)}
+ [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(p=>{const wh=cyl(.55,.55,.4,0x263238,p[0]*1.55,.55,p[1]*1.05,g,18);wh.rotation.x=Math.PI/2;wh.name='wheel'});
+ sph(.16,0xfff9c4,2.32,.95,.7,g);sph(.16,0xfff9c4,2.32,.95,-.7,g);
+ return g}
+const LANES=[{axis:'x',lane:2.4,dir:1},{axis:'x',lane:-2.4,dir:-1},
+ {axis:'z',lane:-2.4,dir:1},{axis:'z',lane:2.4,dir:-1},
+ {axis:'x',lane:36.4,dir:1},{axis:'x',lane:-36.4,dir:-1},
+ {axis:'z',lane:-36.4,dir:1},{axis:'z',lane:36.4,dir:-1}];
+[0xff5252,0x42a5f5,0xffca28,0x66bb6a,0xab47bc,0xff9800,0x26c6da,0xec407a].forEach((c,i)=>{
+ const L=LANES[i%LANES.length],taxi=i%3===0;
+ const g=makeTrafficCar(taxi?0xffd54f:c,taxi);
+ traffic.push({g,...L,pos:-55+i*14,speed:6+(i%4)*1.1,cur:0,taxi})});
+let carWarnT=0,carStopT=0;
+window.__updateTraffic=function(dt,t){
+ const grandma=npcs[0]?npcs[0].g.position:null;
+ let nearCar=false,stoppedForCross=false;
+ for(const car of traffic){
+  // obstacle ahead in my lane? player or Grandma — slow down gently, stop
+  let want=car.speed;
+  const ahead=(ox,oz)=>{const along=car.axis==='x'?(ox-car.pos)*car.dir:(oz-car.pos)*car.dir;
+   const side=car.axis==='x'?Math.abs(oz-car.lane):Math.abs(ox-car.lane);
+   return side<2.6&&along>0&&along<11?along:1e9};
+  let dObs=Math.min(ahead(player.position.x,player.position.z),grandma?ahead(grandma.x,grandma.z):1e9);
+  // zebra crossing x=9: during escort, cars on the z=0 road stop before it
+  if(escort&&car.axis==='x'&&Math.abs(car.lane)<4){
+   const dCross=(9-car.pos)*car.dir;
+   if(dCross>4&&dCross<16){dObs=Math.min(dObs,dCross-4);stoppedForCross=true}}
+  if(dObs<11)want=car.speed*Math.max(0,(dObs-3.6)/7.4);
+  car.cur+=(want-car.cur)*Math.min(1,dt*2.2);
+  car.pos+=car.dir*car.cur*dt;
+  if(car.pos>64)car.pos=-64;if(car.pos<-64)car.pos=64;
+  if(car.axis==='x'){car.g.position.set(car.pos,.13,car.lane);car.g.rotation.y=car.dir>0?0:Math.PI}
+  else{car.g.position.set(car.lane,.13,car.pos);car.g.rotation.y=car.dir>0?-Math.PI/2:Math.PI/2}
+  car.g.traverse(o=>{if(o.name==='wheel')o.rotation.y+=car.cur*dt*1.8});
+  const pd=Math.hypot(player.position.x-car.g.position.x,player.position.z-car.g.position.z);
+  if(pd<10&&(Math.abs(player.position.z)<4.6||Math.abs(player.position.x)<4.6))nearCar=true}
+ const warn=$('carWarn');
+ if(nearCar&&!document.body.classList.contains('start-open')){
+  if(warn){warn.style.display='block';warn.textContent=escort?t10().carStop:t10().carWarn}
+  if(t-carWarnT>7){carWarnT=t;toast(t10().carWarn)}}
+ else if(warn)warn.style.display='none';
+ if(stoppedForCross&&escort&&t-carStopT>9){carStopT=t;toast(t10().carStop)}};
+
+// ---- panels: skins + worlds ----
+function refreshWorldBtns(){const sb=$('skinBtn'),wb=$('worldBtn');
+ if(sb)sb.textContent=skinsUnlocked()?t10().skinBtn+' '+skinCfg().emoji:'🔒🎨';
+ if(wb)wb.textContent=worldsUnlocked()?t10().worldBtn+' '+worldDef(S.world).emoji:'🔒🌍'}
+function openSkinPanel(){clearMovement();const t=t10();
+ $('skinTitle').textContent=skinsUnlocked()?t.skinTitle:t.skinLocked;
+ $('skinSub').textContent=skinsUnlocked()?t.skinSub:'💛 '+S.doneCount+'/4';
+ $('skinGrid').innerHTML=SKINS.map(sk=>{
+  const hex=c=>'#'+c.toString(16).padStart(6,'0');
+  const sw=sk.id?`<span class="sw" style="background:${hex(sk.hat)}" title="hat"></span><span class="sw" style="background:${hex(sk.shirt)}"></span><span class="sw" style="background:${hex(sk.pants)}"></span><span class="sw" style="background:${hex(sk.shoe)}"></span>`:'';
+  return `<button type="button" class="skinCard ${S.skin===sk.id?'current':''}" data-skin="${sk.id}" ${skinsUnlocked()?'':'disabled'}>
+   <img alt="" src="assets/concept/char-${sel}-face.webp?v=10.0" style="border:5px solid ${sk.ring}">
+   <b>${sk.emoji} ${pick(sk)}</b><span class="swRow">${sw}</span>
+   <small>${S.skin===sk.id?t.wearing:t.choose}</small></button>`}).join('');
+ document.querySelectorAll('#skinGrid .skinCard').forEach(b=>b.onclick=()=>{
+  S.skin=+b.dataset.skin;save();rebuildPlayer();refreshWorldBtns();sfx('success');
+  if(window.__cheer)__cheer();openSkinPanel();
+  toast(skinCfg().emoji+' '+pick(skinCfg())+' 💛')});
+ $('skinClose').textContent=t.close;$('skinPanel').classList.add('show')}
+function openWorldPanel(){clearMovement();const t=t10();
+ $('worldTitle').textContent=worldsUnlocked()?t.worldTitle:t.worldLocked;
+ $('worldSub').textContent=worldsUnlocked()?t.worldSub:'💛 '+S.doneCount+'/6';
+ $('worldGrid').innerHTML=WORLDS.map(w=>{
+  const locked=w.need>0&&!worldsUnlocked();
+  return `<button type="button" class="worldCard ${S.world===w.id?'current':''}" data-world="${w.id}" ${locked?'disabled':''}>
+   <span class="worldEmoji">${locked?'🔒':w.emoji}</span><b>${pick(w)}</b>
+   <small>${S.world===w.id?t.now:locked?t.locked:(w.missions?pick(w.missions[worldProg(w.id).m%w.missions.length]):'💛')}</small></button>`}).join('');
+ document.querySelectorAll('#worldGrid .worldCard').forEach(b=>b.onclick=()=>{
+  applyWorld(b.dataset.world,true);openWorldPanel()});
+ $('worldClose').textContent=t.close;$('worldPanel').classList.add('show')}
+$('skinBtn').onclick=openSkinPanel;$('worldBtn').onclick=openWorldPanel;
+$('skinClose').onclick=()=>$('skinPanel').classList.remove('show');
+$('worldClose').onclick=()=>$('worldPanel').classList.remove('show');
+$('skinPanel').addEventListener('click',e=>{if(e.target.id==='skinPanel')$('skinPanel').classList.remove('show')});
+$('worldPanel').addEventListener('click',e=>{if(e.target.id==='worldPanel')$('worldPanel').classList.remove('show')});
+document.querySelectorAll('#skinPanel,#worldPanel').forEach(el=>{['pointerdown','pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation()))});
+window.__checkUnlocks=function(){
+ if(S.doneCount===4&&!S.skinsSeen){S.skinsSeen=1;save();refreshWorldBtns();openSkinPanel();sfx('success')}
+ else if(S.doneCount===6&&!S.worldsSeen){S.worldsSeen=1;save();refreshWorldBtns();openWorldPanel();sfx('success')}
+ else refreshWorldBtns()};
+if(S.skin>0)rebuildPlayer();
+applyWorld(S.world,false);refreshWorldBtns();
+window.__v10={SKINS,WORLDS,traffic,openSkinPanel,openWorldPanel,applyWorld,skinsUnlocked,worldsUnlocked,worldItems:()=>worldItems,spawnWorldItems};
+
+
+// ---- v10.0 jump (חיים: הדמות יכולה לקפוץ מעל דברים ולהמשיך) ----
+let jumpY=0,jumpVy=0,jumping=false;
+function doJump(){if(jumping||landscapeBlocked||document.body.classList.contains('start-open'))return false;
+ jumping=true;jumpVy=8.6;sfx('collect');if(window.__cheer)__cheer();return true}
+window.__updateJump=function(dt){
+ if(jumping){jumpVy-=22*dt;jumpY+=jumpVy*dt;
+  player.rotation.x=THREE.MathUtils.clamp(-jumpVy*.022,-.28,.34);
+  if(jumpY<=0){jumpY=0;jumping=false;player.rotation.x=0;sfx('step')}}
+ window.__jumpOffset=jumpY};
+$('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();doJump()});
+addEventListener('keydown',e=>{if(e.code==='KeyJ')doJump()});
+
+// ---- v10.0 blitz mission (חיים: כל כמה דקות משימת בזק זוהרת) ----
+let blitz=null,blitzNext=performance.now()+170000+Math.random()*90000;
+const BLITZ=[
+ {he:'רוצו לאסוף 3 לבבות זוהרים!',en:'Run and collect 3 glowing hearts!',icon:'💛'},
+ {he:'רוצו להביא 3 פרחים זוהרים!',en:'Run and bring 3 glowing flowers!',icon:'🌸'},
+ {he:'רוצו לאסוף 3 כוכבי עזרה!',en:'Run and collect 3 help stars!',icon:'⭐'}];
+function startBlitz(){if(blitz||document.body.classList.contains('start-open'))return;
+ const def=BLITZ[Math.floor(Math.random()*BLITZ.length)];
+ blitz={def,left:45,got:0,items:[]};
+ for(let i=0;i<3;i++){const a=Math.random()*Math.PI*2,r=9+i*5;
+  const x=THREE.MathUtils.clamp(player.position.x+Math.cos(a)*r,-50,50);
+  const z=THREE.MathUtils.clamp(player.position.z+Math.sin(a)*r,-50,50);
+  const g=new THREE.Group();g.position.set(x,1.6,z);scene.add(g);
+  const core=sph(.7,0xffd54f,0,0,0,g);core.material=new THREE.MeshBasicMaterial({color:0xffd54f});
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.12,8,30),new THREE.MeshBasicMaterial({color:0xff4081}));
+  ring.rotation.x=Math.PI/2;g.add(ring);
+  const lab=labelSprite(def.icon);lab.scale.set(2,2,1);lab.position.y=1.3;g.add(lab);
+  const beam=cyl(.16,.5,7,0xffe082,0,3.5,0,g,12);
+  beam.material=new THREE.MeshBasicMaterial({color:0xffe082,transparent:true,opacity:.4,depthTest:false});
+  blitz.items.push({g,x,z})}
+ const b=$('blitzBanner');b.style.display='block';
+ $('blitzText').textContent='⚡ '+(lang==='he'?'משימת בזק!':'BLITZ MISSION!')+' '+pick(def);
+ sfx('success');speakText(pick(def));updateBlitzHud();setTimeout(()=>{if(blitz)$('blitzBanner').style.display='none'},4500)}
+function endBlitz(win){if(!blitz)return;
+ blitz.items.forEach(it=>scene.remove(it.g));blitz=null;
+ $('blitzBanner').style.display='none';$('blitzHud').style.display='none';
+ blitzNext=performance.now()+170000+Math.random()*90000;
+ if(win){S.diamonds+=15;S.bonusDiamonds=(S.bonusDiamonds||0)+15;save();
+  $('diam').textContent='💎 '+S.diamonds;sfx('success');if(window.__cheer)__cheer();
+  showDeed(lang==='he'?'סיימת משימת בזק במהירות! ⚡':'You finished the blitz mission fast! ⚡',15,S.diamonds,false);
+  if(window.__mpSend)__mpSend({t:'deed',msg:'⚡💛'})}
+ else toast(lang==='he'?'לא נורא, משימת הבזק הסתיימה — בלי לאבד יהלומים 💛':'No worries, the blitz ended — no diamonds lost 💛')}
+function updateBlitzHud(){if(!blitz)return;const el=$('blitzHud');el.style.display='block';
+ el.textContent='⚡ '+blitz.got+'/3 · ⏱️ '+Math.ceil(blitz.left)}
+window.__updateBlitz=function(dt,t){
+ if(!blitz){if(performance.now()>blitzNext&&gameEntered&&!document.body.classList.contains('start-open'))startBlitz();return}
+ blitz.left-=dt;updateBlitzHud();
+ if(blitz.left<=0){endBlitz(false);return}
+ for(const it of blitz.items){it.g.position.y=1.6+Math.sin(t*5)*.35;it.g.rotation.y+=dt*3;
+  if(Math.hypot(player.position.x-it.x,player.position.z-it.z)<2.4){
+   scene.remove(it.g);blitz.items=blitz.items.filter(o=>o!==it);blitz.got++;sfx('collect');
+   if(window.__cheer)__cheer();updateBlitzHud();
+   if(blitz.got>=3)endBlitz(true);break}}};
+
+// ---- v10.0 play together online (חיים: משחק יחד באונליין עם
+// קוד חדר ל-2 עד 4 שחקנים) — free PeerJS/WebRTC, room code,
+// NO open chat for kids: only preset wave/heart/help signals.
+const MP={peer:null,conns:[],host:false,code:'',remotes:new Map(),lastSend:0,myId:Math.random().toString(36).slice(2,8)};
+const mpT=()=>lang==='he'?{title:'🎮 משחק יחד באונליין',sub:'2 עד 4 שחקנים באותו עולם — בלי צ׳אט, רק לבבות ונפנופים 💛',create:'🏠 צור חדר חדש',join:'🚪 הצטרף עם קוד',codePh:'קוד חדר (למשל K7P2)',share:'שתפו את הקוד בוואטסאפ',copy:'📋 העתק קוד',players:'שחקנים בחדר',leave:'🚪 עזוב חדר',wait:'מחכים לחברים… שלחו להם את הקוד!',joined:'חבר הצטרף למשחק! 💛',left:'חבר עזב את החדר',full:'החדר מלא (4 שחקנים)',err:'לא הצלחנו להתחבר — בדקו אינטרנט ונסו שוב 💛',connecting:'מתחברים…',you:'אני',wave:'👋 נפנוף',heart:'💛 לב',help:'🆘 עזרה כאן!'}
+:{title:'🎮 Play Together Online',sub:'2 to 4 players in one world — no chat, only hearts and waves 💛',create:'🏠 Create a new room',join:'🚪 Join with a code',codePh:'Room code (e.g. K7P2)',share:'Share the code on WhatsApp',copy:'📋 Copy code',players:'Players in room',leave:'🚪 Leave room',wait:'Waiting for friends… send them the code!',joined:'A friend joined the game! 💛',left:'A friend left the room',full:'Room is full (4 players)',err:'Could not connect — check internet and try again 💛',connecting:'Connecting…',you:'Me',wave:'👋 Wave',heart:'💛 Heart',help:'🆘 Help here!'};
+function mpStatus(txt){const el=$('mpStatus');if(el)el.textContent=txt}
+function mpRender(){const t=mpT();$('mpTitle').textContent=t.title;$('mpSub').textContent=t.sub;
+ $('mpCreate').textContent=t.create;$('mpJoin').textContent=t.join;
+ $('mpCodeInput').placeholder=t.codePh;$('mpCopy').textContent=t.copy;
+ $('mpLeave').textContent=t.leave;$('mpWave').textContent=t.wave;
+ $('mpHeart').textContent=t.heart;$('mpHelp').textContent=t.help;
+ const inRoom=!!MP.peer;
+ $('mpCreate').style.display=inRoom?'none':'';$('mpJoinRow').style.display=inRoom?'none':'';
+ $('mpRoomBox').style.display=inRoom?'':'none';
+ if(inRoom){$('mpCodeBig').textContent=MP.code;
+  $('mpShare').href='https://wa.me/?text='+encodeURIComponent('🎮 '+(lang==='he'?'בואו לשחק איתי באור הלב™! קוד חדר: ':'Come play Or HaLev™ with me! Room code: ')+MP.code+' https://haimlevi-keyflow.github.io/city-of-kindness/');
+  $('mpShare').textContent='💬 '+t.share;
+  const names=[pick(CHARS[sel])+' ('+t.you+')',...[...MP.remotes.values()].map(r=>r.name)];
+  $('mpPlayers').textContent=t.players+' '+names.length+'/4: '+names.join(' · ')}}
+function openMpPanel(){clearMovement();mpRender();$('mpPanel').classList.add('show')}
+function loadPeerJS(){return new Promise((res,rej)=>{
+ if(window.Peer)return res();
+ const sc=document.createElement('script');
+ sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+ sc.onload=()=>res();sc.onerror=()=>rej(new Error('peerjs load'));
+ document.head.appendChild(sc)})}
+function mpMyState(){return{t:'state',id:MP.myId,name:pick(CHARS[sel]),char:sel,age:S.age,skin:S.skin,world:S.world,
+ x:+player.position.x.toFixed(2),z:+player.position.z.toFixed(2),rot:+player.rotation.y.toFixed(2),jump:+jumpY.toFixed(2)}}
+window.__mpSend=function(msg){MP.conns.forEach(c=>{try{c.send(msg)}catch(e){}})};
+function mpBroadcast(msg,except){MP.conns.forEach(c=>{if(c!==except){try{c.send(msg)}catch(e){}}})}
+function mpMakeRemote(st){const cfg=playerCfgForAge(CHARS[st.char]||CHARS[0],st.age||5);
+ const g=makeKid(cfg,playerHeightForAge(st.age||5));
+ addConceptBubble(g,CHARS[st.char]||CHARS[0],st.age||5,playerHeightForAge(st.age||5));
+ const lab=labelSprite(st.name||'💛');lab.position.y=playerHeightForAge(st.age||5)+.55;g.add(lab);
+ g.position.set(st.x,characterBaseY(st.x,st.z),st.z);scene.add(g);
+ return{g,name:st.name,char:st.char,tx:st.x,tz:st.z,rot:st.rot||0,jump:0}}
+function mpOnData(data,conn){
+ if(!data||!data.t)return;
+ if(MP.host&&data.t==='hello'){
+  if(MP.remotes.size>=3){try{conn.send({t:'full'})}catch(e){}return}
+  conn._pid=data.id;mpBroadcast(data,conn);
+  // tell the newcomer about everyone already here
+  MP.remotes.forEach(r=>{try{conn.send({t:'state',id:r.pid,name:r.name,char:r.char,age:r.age,x:r.g.position.x,z:r.g.position.z,rot:r.rot})}catch(e){}})}
+ if(data.t==='state'&&data.id!==MP.myId){
+  let r=MP.remotes.get(data.id);
+  if(!r){r=mpMakeRemote(data);r.pid=data.id;r.age=data.age;MP.remotes.set(data.id,r);
+   toast('🎮 '+data.name+' — '+mpT().joined);sfx('success');mpRender()}
+  r.tx=data.x;r.tz=data.z;r.rot=data.rot;r.jump=data.jump||0;
+  if(MP.host)mpBroadcast(data,conn)}
+ if(data.t==='signal'){toast(data.msg);sfx('collect');if(window.__cheer)__cheer();
+  if(MP.host)mpBroadcast(data,conn)}
+ if(data.t==='deed'){toast(data.msg);if(MP.host)mpBroadcast(data,conn)}
+ if(data.t==='bye'){const r=MP.remotes.get(data.id);
+  if(r){scene.remove(r.g);MP.remotes.delete(data.id);toast(mpT().left);mpRender()}
+  if(MP.host)mpBroadcast(data,conn)}
+ if(data.t==='full'){toast(mpT().full);mpLeave()}}
+function mpWireConn(conn){MP.conns.push(conn);
+ conn.on('data',d=>mpOnData(d,conn));
+ conn.on('close',()=>{MP.conns=MP.conns.filter(c=>c!==conn);
+  if(conn._pid){const r=MP.remotes.get(conn._pid);
+   if(r){scene.remove(r.g);MP.remotes.delete(conn._pid);toast(mpT().left);mpRender()}}});
+ conn.on('error',()=>mpStatus(mpT().err))}
+async function mpCreate(){mpStatus(mpT().connecting);
+ try{await loadPeerJS()}catch(e){mpStatus(mpT().err);return}
+ const code=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+ const peer=new Peer('orhalev-'+code.toLowerCase());
+ peer.on('open',()=>{MP.peer=peer;MP.host=true;MP.code=code;mpRender();mpStatus(mpT().wait);sfx('success')});
+ peer.on('connection',conn=>{mpWireConn(conn);
+  conn.on('open',()=>{try{conn.send(mpMyState())}catch(e){}})});
+ peer.on('error',e=>{console.log('MP peer error',e.type,e.message);if(e.type==='unavailable-id')mpCreate();else mpStatus(mpT().err)})}
+async function mpJoin(){const code=($('mpCodeInput').value||'').trim().toUpperCase();
+ if(code.length<4){mpStatus(mpT().codePh);return}
+ mpStatus(mpT().connecting);
+ try{await loadPeerJS()}catch(e){mpStatus(mpT().err);return}
+ const peer=new Peer();
+ peer.on('open',()=>{MP.peer=peer;MP.host=false;MP.code=code;
+  const conn=peer.connect('orhalev-'+code.toLowerCase(),{reliable:true});
+  mpWireConn(conn);
+  conn.on('open',()=>{try{conn.send({t:'hello',id:MP.myId});conn.send(mpMyState())}catch(e){}
+   mpRender();mpStatus(mpT().joined);sfx('success')});
+  setTimeout(()=>{if(!conn.open)mpStatus(mpT().err)},9000)});
+ peer.on('error',e=>{console.log('MP peer error',e.type,e.message);mpStatus(mpT().err)})}
+function mpLeave(){window.__mpSend({t:'bye',id:MP.myId});
+ MP.conns.forEach(c=>{try{c.close()}catch(e){}});MP.conns=[];
+ MP.remotes.forEach(r=>scene.remove(r.g));MP.remotes.clear();
+ if(MP.peer){try{MP.peer.destroy()}catch(e){}}MP.peer=null;MP.code='';MP.host=false;
+ mpRender();mpStatus('')}
+window.__updateMp=function(dt,t){
+ MP.remotes.forEach(r=>{const k=1-Math.pow(.001,dt);
+  r.g.position.x+=(r.tx-r.g.position.x)*k;
+  r.g.position.z+=(r.tz-r.g.position.z)*k;
+  r.g.position.y=characterBaseY(r.g.position.x,r.g.position.z)+(r.jump||0);
+  r.g.rotation.y=r.rot;
+  const moving=Math.hypot(r.tx-r.g.position.x,r.tz-r.g.position.z)>.25;
+  animateKid(r.g,t,dt);setCharMode(r.g,moving?'walk':'idle',1)});
+ if(!MP.peer||!MP.conns.length)return;
+ if(t-MP.lastSend>.12){MP.lastSend=t;window.__mpSend(mpMyState())}};
+$('mpBtn').onclick=openMpPanel;
+$('mpClose').onclick=()=>$('mpPanel').classList.remove('show');
+$('mpPanel').addEventListener('click',e=>{if(e.target.id==='mpPanel')$('mpPanel').classList.remove('show')});
+$('mpCreate').onclick=mpCreate;$('mpJoin').onclick=mpJoin;$('mpLeave').onclick=mpLeave;
+$('mpCopy').onclick=()=>{try{navigator.clipboard.writeText(MP.code)}catch(e){}toast('📋 '+MP.code)};
+$('mpWave').onclick=()=>{window.__mpSend({t:'signal',msg:'👋 '+pick(CHARS[sel])});if(window.__cheer)__cheer()};
+$('mpHeart').onclick=()=>{window.__mpSend({t:'signal',msg:'💛 '+pick(CHARS[sel])});sfx('collect')};
+$('mpHelp').onclick=()=>{window.__mpSend({t:'signal',msg:'🆘 '+pick(CHARS[sel])});toast(mpT().help)};
+document.querySelectorAll('#mpPanel').forEach(el=>{['pointerdown','pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation()))});
+window.__mp={MP,mpCreate,mpJoin,mpLeave,startBlitz,doJump,blitz:()=>blitz};
+
+
+// ---- v10.0 diamond shop (חיים: חנות יהלומים — סקינים, בגדים,
+// כובעים, נעליים ואקססוריז לפי כמות היהלומים; יהלומי משחק
+// בלבד, בלי כסף אמיתי, בלי קניות אמיתיות) ----
+const SHOP=[
+ {id:'skin_gold',cat:'skin',icon:'👑',he:'מלך/ת הלב הזהוב',en:'Golden Heart Royal',price:120,wear:{shirt:0xffc107,pants:0x6a1b9a,hat:0xffd54f,shoe:0xff8f00,pack:0xffd54f,acc:0xffe082}},
+ {id:'skin_rainbow',cat:'skin',icon:'🌈',he:'קשת בענן',en:'Rainbow Joy',price:90,wear:{shirt:0xff4081,pants:0x00b0ff,hat:0xffeb3b,shoe:0x69f0ae,pack:0xea80fc,acc:0xffd54f}},
+ {id:'skin_night',cat:'skin',icon:'🌙',he:'כוכב הלילה',en:'Night Star',price:90,wear:{shirt:0x283593,pants:0x1a237e,hat:0x5e35b1,shoe:0xffd54f,pack:0x3949ab,acc:0xffe082}},
+ {id:'hat_red',cat:'hat',icon:'🧢',he:'כובע אדום',en:'Red cap',price:25,wear:{hat:0xe53935}},
+ {id:'hat_teal',cat:'hat',icon:'🎩',he:'כובע טורקיז',en:'Turquoise hat',price:25,wear:{hat:0x00acc1}},
+ {id:'hat_pink',cat:'hat',icon:'👒',he:'כובע ורוד',en:'Pink hat',price:25,wear:{hat:0xec407a}},
+ {id:'hat_gold',cat:'hat',icon:'👑',he:'כתר זהב',en:'Golden crown',price:80,wear:{hat:0xffc107}},
+ {id:'outfit_green',cat:'outfit',icon:'👕',he:'חליפת ירוק טבע',en:'Nature green outfit',price:40,wear:{shirt:0x43a047,pants:0x33691e}},
+ {id:'outfit_purple',cat:'outfit',icon:'👗',he:'חליפת סגול קסם',en:'Magic purple outfit',price:40,wear:{shirt:0x8e24aa,pants:0x4a148c}},
+ {id:'outfit_orange',cat:'outfit',icon:'🧡',he:'חליפת כתום שמש',en:'Sunny orange outfit',price:40,wear:{shirt:0xfb8c00,pants:0x5d4037}},
+ {id:'shoe_light',cat:'shoes',icon:'👟',he:'נעלי אור מהירות',en:'Light-up fast shoes',price:35,wear:{shoe:0x00e5ff}},
+ {id:'shoe_pink',cat:'shoes',icon:'🩰',he:'נעלי ורוד ריקוד',en:'Pink dance shoes',price:35,wear:{shoe:0xff80ab}},
+ {id:'shoe_gold',cat:'shoes',icon:'🥾',he:'נעלי זהב',en:'Golden shoes',price:60,wear:{shoe:0xffb300}},
+ {id:'pack_star',cat:'acc',icon:'🎒',he:'תיק כוכבים',en:'Star backpack',price:45,wear:{pack:0x5e35b1,acc:0xffd54f}},
+ {id:'pack_heart',cat:'acc',icon:'💖',he:'תיק לבבות',en:'Heart backpack',price:45,wear:{pack:0xec407a,acc:0xff4081}},
+ {id:'acc_sun',cat:'acc',icon:'🕶️',he:'משקפי שמש מגניבים',en:'Cool sunglasses',price:50,wear:{acc:0x212121}}];
+const SHOPCAT={skin:{he:'סקינים',en:'Skins'},hat:{he:'כובעים',en:'Hats'},outfit:{he:'בגדים',en:'Outfits'},shoes:{he:'נעליים',en:'Shoes'},acc:{he:'אקססוריז',en:'Accessories'}};
+function shopOwned(){if(!Array.isArray(S.owned))S.owned=[];return S.owned}
+function shopWearing(id){const it=SHOP.find(o=>o.id===id);if(!it||!S.shopWear)return false;
+ return Object.keys(it.wear).every(k=>S.shopWear[k]===it.wear[k])}
+function openShop(){clearMovement();renderShop();$('shopPanel').classList.add('show')}
+function renderShop(){const he=lang==='he';
+ $('shopTitle').textContent=he?'🛍️ חנות היהלומים':'🛍️ Diamond Shop';
+ $('shopSub').textContent=he?'בוחרים סקין, בגד, כובע, נעליים ואקססוריז — רק ביהלומי משחק 💎 (בלי כסף אמיתי)':'Pick skins, outfits, hats, shoes and accessories — game diamonds only 💎 (no real money)';
+ $('shopBalance').textContent='💎 '+S.diamonds;
+ const grid=$('shopGrid');grid.innerHTML='';
+ let lastCat='';
+ SHOP.forEach(it=>{
+  if(it.cat!==lastCat){lastCat=it.cat;const h=document.createElement('div');
+   h.className='shopCat';h.textContent=pick(SHOPCAT[it.cat]);grid.appendChild(h)}
+  const owned=shopOwned().includes(it.id),wearing=shopWearing(it.id);
+  const can=S.diamonds>=it.price;
+  const b=document.createElement('button');b.type='button';
+  b.className='shopCard'+(wearing?' sel':'')+(!owned&&!can?' cant':'');
+  b.innerHTML='<span class="shopIcon">'+it.icon+'</span><b>'+pick(it)+'</b><span class="shopPrice">'+
+   (wearing?(he?'לובשים עכשיו ✓':'Wearing ✓'):owned?(he?'ללבוש':'Wear'):'💎 '+it.price)+'</span>';
+  b.onclick=()=>buyOrWear(it);grid.appendChild(b)})}
+function buyOrWear(it){const he=lang==='he';
+ if(!shopOwned().includes(it.id)){
+  if(S.diamonds<it.price){toast(he?'אין מספיק יהלומים עדיין — עשו עוד משימות טובות 💛':'Not enough diamonds yet — do more good deeds 💛');sfx('wrong');return}
+  S.diamonds=S.diamonds-it.price;shopOwned().push(it.id); // shop only: player chooses to spend game diamonds
+  toast((he?'קנית: ':'You got: ')+pick(it)+' '+it.icon)}
+ if(!S.shopWear)S.shopWear={};
+ Object.assign(S.shopWear,it.wear);save();
+ $('diam').textContent='💎 '+S.diamonds;
+ rebuildPlayer();refreshHud();sfx('success');if(window.__cheer)__cheer();renderShop()}
+$('shopBtn').onclick=openShop;
+$('shopClose').onclick=()=>$('shopPanel').classList.remove('show');
+$('shopPanel').addEventListener('click',e=>{if(e.target.id==='shopPanel')$('shopPanel').classList.remove('show')});
+document.querySelectorAll('#shopPanel').forEach(el=>{['pointerdown','pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation()))});
+window.__shop={SHOP,openShop,buyOrWear};
+
 // v9.0 family hooks/buttons (parent panel shared with entrance)
 if(F){F.setHooks({
  context:()=>({diamonds:S.diamonds,age:S.age,mission:S.mission}),
@@ -2638,7 +3112,7 @@ if(F){F.setHooks({
  $('startSibling').onclick=()=>{const f=F.get();f.sibling=!f.sibling;
   localStorage.setItem('or-halev-family-v1',JSON.stringify(f));
   buildSibling();refresh()}}
-window.__cityDebug={version:'9.9',setCam:(y,pitch)=>{camYaw=y;if(pitch!==undefined)camPitch=pitch},setChar:i=>{sel=i;rebuildPlayer()},family:()=>F,sibling:()=>sibling,
+window.__cityDebug={version:'10.0',v10:()=>window.__v10,setCam:(y,pitch)=>{camYaw=y;if(pitch!==undefined)camPitch=pitch},setChar:i=>{sel=i;rebuildPlayer()},family:()=>F,sibling:()=>sibling,
  storyStages:()=>storyStages,refreshStoryWorld,buildSibling,parentsCheer,
  speakMission,speakAsChar,speakMissionLine,CHAR_VOICE,DIALOGS,playDialog,playMissionDialog,skipDialogLine,endDialog,dialogState:()=>dialogState,renderAgePreview,familyPaused:()=>familyPaused,TR,ZH,T,LANGS,pick,trEn,setLang,openLangPanel,lang:()=>lang,DIFFICULTY,difficultyForAge,currentDifficulty,difficultyLabel,missionReward,stepTime,collectNeed,helpRange,pointRadius,updateLandscapeGate,requestLandscapeMode,isPortraitViewport,landscapeRequiredDevice,landscapeBlocked:()=>landscapeBlocked,pendingEnter:()=>pendingEnter,gameEntered:()=>gameEntered,landscapeGateArmed:()=>landscapeGateArmed,showDeed,positionBannerBelowQuest,DEEDS,MOTTOES,showMotto,mottoAfterMission,camera,scene,faders,colliders,findPath,blockedAt,guideSparkles,routeToTarget,ensureMissionPointsOpen,resetProgress,AGES,missionIndexForAge,ageBucket,selectAge,switchAge,openAgePanel,closeAgePanel,pendingAge:()=>pendingAge,replanPath,armSequence,state:()=>S,npcs:()=>npcs,
 player:()=>player,charMeasure:()=>({player:{h:player.userData.measuredHeight,scale:player.userData.modelScale,native:player.userData.nativeHeight},npcs:npcs.map(n=>({h:n.g.userData.measuredHeight,scale:n.g.userData.modelScale,native:n.g.userData.nativeHeight,fade:n.g.userData.fadeOpacity}))}),modelsReady:()=>modelsReady,essentialReady:()=>essentialReady,canEnter,backgroundProgress:()=>({done:loadedFileKeys.size,total:MODEL_FILES.length+CLIP_FILES.length,backgroundDone,essentialBytesDone,essentialBytesTotal}),loadProgress:()=>({done:loadDone,total:loadTotal,failed:loadFailed}),collectItemMeta,buildStepMarkers,sfx,toggleSound,soundMuted:()=>soundMuted,fadeState:()=>faders.map(f=>+f.opacity.toFixed(2)),
