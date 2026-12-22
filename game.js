@@ -916,15 +916,15 @@ function addCharProps(model,cfg){
     if(cfg.girl){
       // skirt below the knee over leggings
       const skirt=new THREE.Mesh(new THREE.CylinderGeometry(
-        .20*mScale,.40*mScale,.70*mScale,36,1,true),
+        .185*mScale,.295*mScale,.62*mScale,36,1,true),
         new THREE.MeshStandardMaterial({map:fabricTexture(pantsC,0xff8fab),roughness:.82,side:THREE.DoubleSide}));
-      skirt.name='modestSkirtBelowKnee';skirt.position.y=-.38*mScale;
+      skirt.name='modestSkirtBelowKnee';skirt.position.y=-.35*mScale;
       skirt.castShadow=true;g.add(skirt);
       const skirt2=new THREE.Mesh(new THREE.CylinderGeometry(
-        .17*mScale,.31*mScale,.42*mScale,36,1,true),
+        .16*mScale,.235*mScale,.38*mScale,36,1,true),
         new THREE.MeshStandardMaterial({map:fabricTexture(0xffffff,pantsC),roughness:.85,side:THREE.DoubleSide,transparent:true,opacity:.92}));
       skirt2.name='floralSkirtLayer';skirt2.position.y=-.28*mScale;skirt2.castShadow=true;g.add(skirt2);
-      const hem2=tor(.395*mScale,.018*mScale,0xffffff,0,-.72*mScale,0,g);hem2.name='skirtHem';hem2.rotation.x=Math.PI/2;}});
+      const hem2=tor(.29*mScale,.016*mScale,0xffffff,0,-.655*mScale,0,g);hem2.name='skirtHem';hem2.rotation.x=Math.PI/2;}});
   // v10.0 beautiful simple hair for EVERY girl/woman (חיים: את
   // הכיסוי ראש של הבנות תוריד, אני רוצה שיהיה שיער יפה פשוט):
   // flowing hair dome + long side/back strands in her own hair
@@ -974,9 +974,9 @@ function addCharProps(model,cfg){
     const skinC=new THREE.Color(cfg.skin||'#f2c79b').getHex();
     [-1,1].forEach(sd=>{const ck=cfg.cheek||1;
       const ear=ball(.026*hs,skinC,sd*.104*hs,.045*hs,.005*hs,g,.45,1,.75);ear.name='ear';
-      const ch=ball(.042*hs*Math.min(1.7,ck),0xff7d9c,sd*.070*hs,.012*hs,.092*hs,g,1.2,.85,.35);ch.name='rosyCheek';ch.material.transparent=true;ch.material.opacity=.95;
-      const white=ball(.031*hs,0xffffff,sd*.040*hs,.072*hs,.096*hs,g,1,1.3,.55);white.name='bigEyeWhite';white.material=new THREE.MeshBasicMaterial({color:0xffffff});
-      const iris=ball(.019*hs,new THREE.Color(cfg.eye||'#5b3a1e').getHex(),sd*.040*hs,.070*hs,.112*hs,g,1,1.25,.5);iris.name='bigEyeIris';iris.material=new THREE.MeshBasicMaterial({color:new THREE.Color(cfg.eye||'#5b3a1e')});
+      const ch=ball(.030*hs*Math.min(1.25,ck),0xff7d9c,sd*.078*hs,.002*hs,.080*hs,g,1.05,.8,.3);ch.name='rosyCheek';ch.material.transparent=true;ch.material.opacity=.72;
+      const white=ball(.034*hs,0xffffff,sd*.041*hs,.074*hs,.098*hs,g,1,1.3,.55);white.name='bigEyeWhite';white.material=new THREE.MeshBasicMaterial({color:0xffffff});
+      const iris=ball(.021*hs,new THREE.Color(cfg.eye||'#5b3a1e').getHex(),sd*.041*hs,.072*hs,.116*hs,g,1,1.25,.5);iris.name='bigEyeIris';iris.material=new THREE.MeshBasicMaterial({color:new THREE.Color(cfg.eye||'#5b3a1e')});
       const pupil=ball(.010*hs,0x1a1008,sd*.040*hs,.070*hs,.122*hs,g,1,1.25,.5);pupil.name='bigEyePupil';pupil.material=new THREE.MeshBasicMaterial({color:0x1a1008});
       const shine=ball(.006*hs,0xffffff,sd*.034*hs,.082*hs,.128*hs,g);shine.name='eyeShine';shine.material=new THREE.MeshBasicMaterial({color:0xffffff});
       const shine2=ball(.0035*hs,0xffffff,sd*.047*hs,.058*hs,.128*hs,g);shine2.name='eyeShine2';shine2.material=new THREE.MeshBasicMaterial({color:0xffffff});
@@ -1198,9 +1198,9 @@ const EMOTES={
  bow:{clip:'idle',dur:2.2,icon:'🙏💛'}};
 function emoteHearts(g,n=14){
  for(let i=0;i<n;i++){
-  const h=sph(.22+Math.random()*.13,[0xff4081,0xffd54f,0xff8a80,0x69f0ae][i%4],
-   g.position.x+(Math.random()-.5)*2.6,1.2+Math.random()*2.4,
-   g.position.z+(Math.random()-.5)*2.6);
+  const h=sph(.10+Math.random()*.06,[0xff4081,0xffd54f,0xff8a80,0x69f0ae][i%4],
+   g.position.x+(Math.random()-.5)*1.8,(g.userData.height||3)*.55+Math.random()*1.6,
+   g.position.z+(Math.random()-.5)*1.8);
   h.material=new THREE.MeshBasicMaterial({color:h.material.color});
   const t0=performance.now();
   const rise=setInterval(()=>{h.position.y+=.09;
@@ -1218,17 +1218,19 @@ function emoteBubbleSprite(icon){
  x.fillText(icon,128,124);
  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));
- sp.scale.set(1.9,1.9,1);sp.renderOrder=30;return sp}
+ sp.scale.set(.72,.72,1);sp.renderOrder=30;return sp}
 function playEmote(g,kind,target){
  if(!g||!g.userData||!EMOTES[kind])return false;
  const u=g.userData,def=EMOTES[kind];
  if(target)g.rotation.y=Math.atan2(target.position.x-g.position.x,
   target.position.z-g.position.z);
- u.emote={kind,t:0,dur:def.dur};
+ u.emote={kind,t:0,dur:def.dur,target:target||null};
+ if(u.conceptBubble)u.conceptBubble.visible=false;
+ if(typeof player!=='undefined'&&g===player&&typeof playerLabel!=='undefined'&&playerLabel)playerLabel.visible=false;
  setCharMode(g,def.clip,1);
  if(u.emoteBubble)g.remove(u.emoteBubble);
  const bub=emoteBubbleSprite(def.icon);
- bub.position.set(1.25,(u.height||3)+1.0,0);
+ bub.position.set(.82,(u.height||3)+.38,0);
  g.add(bub);u.emoteBubble=bub;
  if(kind==='dance'||kind==='joy'||kind==='hug')emoteHearts(g,kind==='hug'?18:14);
  return true}
@@ -1260,11 +1262,13 @@ function updateEmote(g,dt){
    m.rotation.z=Math.sin(e.t*3.4)*.08*env}}
  if(u.emoteBubble){
   const sc=1+Math.sin(e.t*6)*.12;
-  u.emoteBubble.scale.set(1.9*sc,1.9*sc,1);
-  u.emoteBubble.position.y=(u.height||3)+1.15+Math.sin(e.t*3)*.12}
+  u.emoteBubble.scale.set(.72*sc,.72*sc,1);
+  u.emoteBubble.position.y=(u.height||3)+.38+Math.sin(e.t*3)*.08}
  if(k>=1){
   if(m&&base){m.position.set(base.x,base.y,base.z);m.rotation.set(0,0,0)}
   if(u.emoteBubble){g.remove(u.emoteBubble);u.emoteBubble=null}
+  if(u.conceptBubble)u.conceptBubble.visible=true;
+  if(typeof player!=='undefined'&&g===player&&typeof playerLabel!=='undefined'&&playerLabel)playerLabel.visible=true;
   u.emote=null;
   if(u.mode!=='walk'&&u.mode!=='run')setCharMode(g,'idle',1)}}
 // v9.4 age looks (חיים: דמויות שונות בגילאים שונים — גיל 5 חמוד
@@ -1317,7 +1321,7 @@ function addConceptBubble(g,char,age,height){
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
  spr.name='conceptFaceBubble';spr.scale.set(1.55,1.55,1);
- spr.position.y=height+1.25;spr.renderOrder=30;g.add(spr);
+ spr.position.y=height+1.25;spr.renderOrder=30;g.add(spr);g.userData.conceptBubble=spr;
  const img=new Image();
  img.onload=()=>{x.clearRect(0,0,256,256);x.save();
   x.beginPath();x.arc(128,128,118,0,7);x.clip();
@@ -2532,10 +2536,40 @@ __drops.forEach(d=>{const p=(d.userData.p+t*.55)%1,a=d.userData.a;
 d.position.set(Math.cos(a)*(0.5+p*3.4),5.6+p*1.1-p*p*3.4,Math.sin(a)*(0.5+p*3.4))});
 heart.scale.setScalar(1+Math.sin(t*3)*.07);
 const camDist=(window.__camDistOverride||(innerWidth<innerHeight?15:11.5))+((bikeState&&bikeState.riding)?2.6:0) /* v9.5 closer camera so faces are seen: camDist=(innerWidth<innerHeight?15:11.5)+bike 2.6 */,head=new THREE.Vector3(player.position.x,player.position.y+playerHeightForAge(S.age)*.92,player.position.z);
+// v10.1 emote close-up (חיים: זה לא דמות — the character was tiny and
+// far, mostly an emoji bubble): while the player waves/dances/hugs/
+// celebrates, the camera glides in FRONT-side of the character, close
+// enough that face, body and the moving arm fill the frame, then
+// glides back to the normal follow camera when the emote ends.
+window.__emoteCamBlend=window.__emoteCamBlend||0;
+const emoteCamOn=emoteActive(player)&&!(bikeState&&bikeState.riding);
+window.__emoteCamBlend+= ((emoteCamOn?1:0)-window.__emoteCamBlend)*Math.min(1,dt*3.2);
+const ecb=window.__emoteCamBlend,ecbS=ecb*ecb*(3-2*ecb);
+let effYaw=camYaw,effPitch=camPitch,effDist=camDist;
+let emoteMid=null;
+if(ecbS>.001){
+ // hug/wave with a partner: side-on to the pair so BOTH characters
+ // are in frame face-to-face, neither cropped huge by the camera
+ const et=player.userData.emote&&player.userData.emote.target;
+ let faceYaw=player.rotation.y+.75; // front three-quarter: face + waving arm
+ if(et&&et.position){
+  const axis=Math.atan2(et.position.x-player.position.x,et.position.z-player.position.z);
+  const sideA=axis+Math.PI/2,sideB=axis-Math.PI/2;
+  const dA=Math.abs(Math.atan2(Math.sin(sideA-camYaw),Math.cos(sideA-camYaw)));
+  const dB=Math.abs(Math.atan2(Math.sin(sideB-camYaw),Math.cos(sideB-camYaw)));
+  faceYaw=dA<dB?sideA:sideB;
+  emoteMid={x:(player.position.x+et.position.x)/2,z:(player.position.z+et.position.z)/2}}
+ let dy=faceYaw-camYaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+ effYaw=camYaw+dy*ecbS;
+ effPitch=camPitch+(.10-camPitch)*ecbS;
+ const closeDist=THREE.MathUtils.clamp(playerHeightForAge(S.age)*1.38*(emoteMid?1.25:1),2.6,5.6);
+ effDist=camDist+(closeDist-camDist)*ecbS}
+const camFocusX=emoteMid?player.position.x+(emoteMid.x-player.position.x)*ecbS:player.position.x;
+const camFocusZ=emoteMid?player.position.z+(emoteMid.z-player.position.z)*ecbS:player.position.z;
 let camPos=new THREE.Vector3(
-player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,
-player.position.y+Math.sin(camPitch)*camDist+2,
-player.position.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist);
+camFocusX+Math.sin(effYaw)*Math.cos(effPitch)*effDist,
+player.position.y+Math.sin(effPitch)*effDist+2*(1-ecbS)+playerHeightForAge(S.age)*.18*ecbS,
+camFocusZ+Math.cos(effYaw)*Math.cos(effPitch)*effDist);
 const seg=camPos.clone().sub(head);
 // Camera collision with real heights: sample head->camera; if a building /
 // tree / stall blocks it, lift over the obstacle when possible, else pull
@@ -2555,7 +2589,7 @@ if(blockH+1.1<=head.y+9.2)camPos.y=Math.max(camPos.y,blockH+1.1);
 else{const pull=Math.max(.38,blockT-.04);camPos=head.clone().addScaledVector(seg,pull);
 camPos.y=Math.max(camPos.y,head.y+3.4)}}
 const horiz=Math.hypot(camPos.x-head.x,camPos.z-head.z);
-if(horiz<8.5){const back=seg.clone();back.y=0;
+if(horiz<8.5&&ecbS<.5){const back=seg.clone();back.y=0;
 if(back.lengthSq()<.01)back.set(0,0,1);back.normalize();
 const bx=head.x+back.x*8.5,bz=head.z+back.z*8.5;
 if(!camBlockedAt(bx,bz,Math.max(camPos.y,head.y+4.2))){camPos.x=bx;camPos.z=bz}
@@ -2579,7 +2613,10 @@ camera.position.lerp(camPos,1-Math.exp(-dt*9.5)); // camera keeps up smoothly
 camera.position.y=Math.max(camera.position.y,surfaceHeightAt(camera.position.x,camera.position.z)+1.45);
 const camHit=camBlockedAt(camera.position.x,camera.position.z,camera.position.y);
 if(camHit)camera.position.y=Math.max(camera.position.y,Math.min(camHit.h+1.0,head.y+9.2));
-camera.lookAt(player.position.x-Math.sin(camYaw)*2.6,player.position.y+1.7,player.position.z-Math.cos(camYaw)*2.6);
+camera.lookAt(
+camFocusX-Math.sin(effYaw)*2.6*(1-ecbS),
+player.position.y+1.7*(1-ecbS)+playerHeightForAge(S.age)*.52*ecbS,
+camFocusZ-Math.cos(effYaw)*2.6*(1-ecbS));
 // v6.3: an NPC standing between camera and player, close to the camera,
 // fades to a ghost instead of filling the screen with clothes. This is
 // camera-proximity only -- reaching Grandma never fades her (v6.1 rule),
