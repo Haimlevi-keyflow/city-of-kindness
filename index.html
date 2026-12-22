@@ -284,11 +284,17 @@ body.start-open #familyBtns{display:none!important}
 }
 
 /* World travel transition (חיים): full-screen, each world its own colours */
-#worldTravel{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .45s ease}
+#worldTravel{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .45s ease;padding:10px;box-sizing:border-box}
 #worldTravel.show{opacity:1;pointer-events:auto}
-#worldTravelEmoji{font-size:clamp(80px,18vw,150px);line-height:1;filter:drop-shadow(0 14px 28px rgba(0,0,0,.4));animation:travelBob 1s ease-in-out infinite alternate}
-#worldTravelName{font-size:clamp(38px,8vw,72px);font-weight:950;text-shadow:0 5px 22px rgba(0,0,0,.5)}
-#worldTravelSub{font-size:clamp(18px,3.6vw,28px);font-weight:900;text-shadow:0 3px 14px rgba(0,0,0,.5)}
+#worldCard{background:rgba(255,255,255,.96);border:7px solid #1565c0;border-radius:26px;box-shadow:0 22px 60px rgba(0,0,0,.45);padding:10px 22px 14px;max-width:min(94vw,760px);max-height:94dvh;box-sizing:border-box;color:#123a6b}
+#worldTravelFlag{font-size:clamp(30px,6vw,52px);line-height:1.1}
+#worldTravelEmoji{font-size:clamp(52px,11vw,96px);line-height:1.05;filter:drop-shadow(0 10px 20px rgba(0,0,0,.3));animation:travelBob 1s ease-in-out infinite alternate}
+#worldTravelName{font-size:clamp(30px,6.4vw,58px);font-weight:950;color:#1565c0;line-height:1.15}
+#worldTravelSub{font-size:clamp(16px,3.2vw,26px);font-weight:900;color:#2e7d32;letter-spacing:.06em}
+#worldTravelWords{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.wordPill{background:#e3f2fd;border:2px solid #90caf9;border-radius:999px;padding:3px 11px;font-size:clamp(12px,2vw,16px);font-weight:900;color:#123a6b;white-space:nowrap}
+#wordBar{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:6;display:none;flex-wrap:wrap;gap:5px;justify-content:center;max-width:min(60vw,660px);pointer-events:none}
+#wordBar .wordPill{background:rgba(255,255,255,.94);box-shadow:0 4px 14px rgba(0,0,0,.28);font-size:clamp(10px,1.55vw,13px);padding:2px 8px}
 @keyframes travelBob{from{transform:translateY(0) scale(1)}to{transform:translateY(-14px) scale(1.06)}}
 #worldGrid .worldCard{min-width:104px;max-width:128px;flex:1 1 104px;padding:8px}
 #worldGrid .worldEmoji{font-size:40px}
@@ -307,7 +313,8 @@ body.start-open #familyBtns{display:none!important}
 <div id="mpPanel"><div class="mpBox"><h2 id="mpTitle">🎮 משחק יחד באונליין</h2><p id="mpSub"></p><button class="mpBig" id="mpCreate" type="button"></button><div id="mpManual" style="font-weight:800;color:#6d4c00;margin-top:10px"></div><div class="mpJoinRow" id="mpJoinRow"><input id="mpCodeInput" maxlength="6" autocomplete="off"><button id="mpJoin" type="button"></button></div><div id="mpRoomBox" style="display:none"><div id="mpCodeBig"></div><div id="mpPlayers"></div><a id="mpShare" target="_blank" rel="noopener"></a><div class="mpRow"><button id="mpCopy" type="button"></button><button id="mpLeave" type="button"></button></div><div class="mpRow"><button id="mpWave" type="button"></button><button id="mpHeart" type="button"></button><button id="mpHelp" type="button"></button></div></div><div id="mpStatus"></div><button class="mpBig" id="mpClose" type="button" style="background:linear-gradient(145deg,#78909c,#455a64)">✖ סגירה</button></div></div>
 <div id="shopPanel"><div class="mpBox" style="max-width:min(760px,96vw)"><h2 id="shopTitle">🛍️ חנות היהלומים</h2><p id="shopSub"></p><div id="shopBalance">💎 0</div><div id="shopGrid"></div><button class="mpBig" id="shopClose" type="button" style="background:linear-gradient(145deg,#78909c,#455a64)">✖ סגירה</button></div></div>
 <div id="skinPanel" role="dialog" aria-modal="true"><div class="skinCardBox"><h2 id="skinTitle"></h2><p id="skinSub"></p><div id="skinGrid"></div><button id="skinClose" type="button"></button></div></div>
-<div id="worldTravel" role="status" aria-live="polite"><div id="worldTravelEmoji">🌍</div><div id="worldTravelName"></div><div id="worldTravelSub"></div></div>
+<div id="worldTravel" role="status" aria-live="polite"><div id="worldCard"><div id="worldTravelFlag">🌍</div><div id="worldTravelName"></div><div id="worldTravelSub"></div><div id="worldTravelEmoji">🌍</div><div id="worldTravelWords" dir="rtl"></div></div></div>
+<div id="wordBar" dir="rtl" aria-label="מילים באנגלית"></div>
 <div id="worldPanel" role="dialog" aria-modal="true"><div class="skinCardBox"><h2 id="worldTitle"></h2><p id="worldSub"></p><div id="worldGrid"></div><button id="worldClose" type="button"></button></div></div>
 <div id="rotateOverlay" role="dialog" aria-modal="true" aria-labelledby="rotateTitle" aria-describedby="rotateSub"><div class="rotateCard"><div class="rotatePhone" aria-hidden="true"><span>💛</span></div><h2 id="rotateTitle">סובבו את הטלפון לרוחב</h2><p id="rotateSub">כדי לשחק באור הלב™, המשחק עובד רק במסך רחב 💛</p><p id="rotateAlt" dir="ltr">Turn your phone sideways</p></div></div>
 <div id="langPanel" role="dialog" aria-modal="true" aria-label="Language"><div class="langCard"><div style="font-size:40px">🌐</div><div class="langGrid" role="listbox" aria-label="Language"><button type="button" role="option" aria-selected="false" data-lang="he">עברית</button><button type="button" role="option" aria-selected="false" data-lang="en">English</button><button type="button" role="option" aria-selected="false" data-lang="fr">Français</button><button type="button" role="option" aria-selected="false" data-lang="es">Español</button><button type="button" role="option" aria-selected="false" data-lang="zh">中文简体</button><button type="button" role="option" aria-selected="false" data-lang="tw">繁體中文</button></div></div></div>
