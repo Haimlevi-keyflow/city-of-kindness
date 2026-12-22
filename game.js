@@ -2926,19 +2926,21 @@ window.__updateBlitz=function(dt,t){
 // קוד חדר ל-2 עד 4 שחקנים) — free PeerJS/WebRTC, room code,
 // NO open chat for kids: only preset wave/heart/help signals.
 const MP={peer:null,conns:[],host:false,code:'',remotes:new Map(),lastSend:0,myId:Math.random().toString(36).slice(2,8)};
-const mpT=()=>lang==='he'?{title:'🎮 משחק יחד באונליין',sub:'2 עד 4 שחקנים באותו עולם — בלי צ׳אט, רק לבבות ונפנופים 💛',create:'🏠 צור חדר חדש',join:'🚪 הצטרף עם קוד',codePh:'קוד חדר (למשל K7P2)',share:'שתפו את הקוד בוואטסאפ',copy:'📋 העתק קוד',players:'שחקנים בחדר',leave:'🚪 עזוב חדר',wait:'מחכים לחברים… שלחו להם את הקוד!',joined:'חבר הצטרף למשחק! 💛',left:'חבר עזב את החדר',full:'החדר מלא (4 שחקנים)',err:'לא הצלחנו להתחבר — בדקו אינטרנט ונסו שוב 💛',connecting:'מתחברים…',you:'אני',wave:'👋 נפנוף',heart:'💛 לב',help:'🆘 עזרה כאן!'}
-:{title:'🎮 Play Together Online',sub:'2 to 4 players in one world — no chat, only hearts and waves 💛',create:'🏠 Create a new room',join:'🚪 Join with a code',codePh:'Room code (e.g. K7P2)',share:'Share the code on WhatsApp',copy:'📋 Copy code',players:'Players in room',leave:'🚪 Leave room',wait:'Waiting for friends… send them the code!',joined:'A friend joined the game! 💛',left:'A friend left the room',full:'Room is full (4 players)',err:'Could not connect — check internet and try again 💛',connecting:'Connecting…',you:'Me',wave:'👋 Wave',heart:'💛 Heart',help:'🆘 Help here!'};
+const mpT=()=>lang==='he'?{title:'🎮 משחק יחד באונליין',sub:'2 עד 4 שחקנים באותו עולם — בלי צ׳אט, רק לבבות ונפנופים 💛',play:'🎮 שחקו יחד',create:'💬 שלחו קישור לחבר בוואטסאפ',join:'🚪 הצטרף',manual:'או הכניסו קוד ידנית:',codePh:'קוד חדר (למשל K7P2)',share:'שלחו קישור לחבר בוואטסאפ 💬',copy:'📋 העתק קישור',players:'שחקנים בחדר',leave:'🚪 עזוב חדר',wait:'מחכים לחברים… שלחו להם את הקישור בוואטסאפ, הם ייכנסו ישר!',joined:'חבר הצטרף למשחק! 💛',left:'חבר עזב את החדר',full:'החדר מלא (4 שחקנים)',err:'לא הצלחנו להתחבר — בדקו אינטרנט ונסו שוב 💛',connecting:'מתחברים…',you:'אני',wave:'👋 נפנוף',heart:'💛 לב',help:'🆘 עזרה כאן!'}
+:{title:'🎮 Play Together Online',sub:'2 to 4 players in one world — no chat, only hearts and waves 💛',play:'🎮 Play together',create:'💬 Send a link to a friend on WhatsApp',join:'🚪 Join',manual:'Or enter a code manually:',codePh:'Room code (e.g. K7P2)',share:'Send a link to a friend on WhatsApp 💬',copy:'📋 Copy link',players:'Players in room',leave:'🚪 Leave room',wait:'Waiting for friends… send them the WhatsApp link, they join instantly!',joined:'A friend joined the game! 💛',left:'A friend left the room',full:'Room is full (4 players)',err:'Could not connect — check internet and try again 💛',connecting:'Connecting…',you:'Me',wave:'👋 Wave',heart:'💛 Heart',help:'🆘 Help here!'};
+function mpInviteLink(){return location.origin+location.pathname+'?room='+MP.code}
+function mpWaLink(){return 'https://wa.me/?text='+encodeURIComponent('🎮 '+(lang==='he'?'בואו לשחק איתי באור הלב™! לחצו על הקישור ותיכנסו ישר אליי למשחק 💛 ':'Come play Or HaLev™ with me! Tap the link and you join my game instantly 💛 ')+mpInviteLink())}
 function mpStatus(txt){const el=$('mpStatus');if(el)el.textContent=txt}
-function mpRender(){const t=mpT();$('mpTitle').textContent=t.title;$('mpSub').textContent=t.sub;
+function mpRender(){const t=mpT();$('mpBtn').textContent=t.play;$('mpTitle').textContent=t.title;$('mpSub').textContent=t.sub;
  $('mpCreate').textContent=t.create;$('mpJoin').textContent=t.join;
- $('mpCodeInput').placeholder=t.codePh;$('mpCopy').textContent=t.copy;
+ $('mpCodeInput').placeholder=t.codePh;const mm=$('mpManual');if(mm){mm.textContent=t.manual;mm.style.display=MP.peer?'none':''}$('mpCopy').textContent=t.copy;
  $('mpLeave').textContent=t.leave;$('mpWave').textContent=t.wave;
  $('mpHeart').textContent=t.heart;$('mpHelp').textContent=t.help;
  const inRoom=!!MP.peer;
  $('mpCreate').style.display=inRoom?'none':'';$('mpJoinRow').style.display=inRoom?'none':'';
  $('mpRoomBox').style.display=inRoom?'':'none';
  if(inRoom){$('mpCodeBig').textContent=MP.code;
-  $('mpShare').href='https://wa.me/?text='+encodeURIComponent('🎮 '+(lang==='he'?'בואו לשחק איתי באור הלב™! קוד חדר: ':'Come play Or HaLev™ with me! Room code: ')+MP.code+' https://haimlevi-keyflow.github.io/city-of-kindness/');
+  $('mpShare').href=mpWaLink();
   $('mpShare').textContent='💬 '+t.share;
   const names=[pick(CHARS[sel])+' ('+t.you+')',...[...MP.remotes.values()].map(r=>r.name)];
   $('mpPlayers').textContent=t.players+' '+names.length+'/4: '+names.join(' · ')}}
@@ -2985,15 +2987,15 @@ function mpWireConn(conn){MP.conns.push(conn);
   if(conn._pid){const r=MP.remotes.get(conn._pid);
    if(r){scene.remove(r.g);MP.remotes.delete(conn._pid);toast(mpT().left);mpRender()}}});
  conn.on('error',()=>mpStatus(mpT().err))}
-async function mpCreate(){mpStatus(mpT().connecting);
+async function mpCreate(onReady){mpStatus(mpT().connecting);
  try{await loadPeerJS()}catch(e){mpStatus(mpT().err);return}
  const code=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
  const peer=new Peer('orhalev-'+code.toLowerCase());
- peer.on('open',()=>{MP.peer=peer;MP.host=true;MP.code=code;mpRender();mpStatus(mpT().wait);sfx('success')});
+ peer.on('open',()=>{MP.peer=peer;MP.host=true;MP.code=code;mpRender();mpStatus(mpT().wait);sfx('success');if(onReady)onReady()});
  peer.on('connection',conn=>{mpWireConn(conn);
   conn.on('open',()=>{try{conn.send(mpMyState())}catch(e){}})});
- peer.on('error',e=>{console.log('MP peer error',e.type,e.message);if(e.type==='unavailable-id')mpCreate();else mpStatus(mpT().err)})}
-async function mpJoin(){const code=($('mpCodeInput').value||'').trim().toUpperCase();
+ peer.on('error',e=>{console.log('MP peer error',e.type,e.message);if(e.type==='unavailable-id')mpCreate(onReady);else mpStatus(mpT().err)})}
+async function mpJoin(codeOverride){const code=(codeOverride||$('mpCodeInput').value||'').trim().toUpperCase();
  if(code.length<4){mpStatus(mpT().codePh);return}
  mpStatus(mpT().connecting);
  try{await loadPeerJS()}catch(e){mpStatus(mpT().err);return}
@@ -3020,16 +3022,27 @@ window.__updateMp=function(dt,t){
   animateKid(r.g,t,dt);setCharMode(r.g,moving?'walk':'idle',1)});
  if(!MP.peer||!MP.conns.length)return;
  if(t-MP.lastSend>.12){MP.lastSend=t;window.__mpSend(mpMyState())}};
-$('mpBtn').onclick=openMpPanel;
+$('mpBtn').onclick=()=>{openMpPanel();
+ if(MP.peer)return;
+ const wa=window.open('about:blank','_blank');
+ mpCreate(()=>{const link=mpWaLink();
+  if(wa&&!wa.closed){try{wa.location.href=link}catch(e){}}
+  else mpStatus(mpT().wait)});};
 $('mpClose').onclick=()=>$('mpPanel').classList.remove('show');
 $('mpPanel').addEventListener('click',e=>{if(e.target.id==='mpPanel')$('mpPanel').classList.remove('show')});
-$('mpCreate').onclick=mpCreate;$('mpJoin').onclick=mpJoin;$('mpLeave').onclick=mpLeave;
-$('mpCopy').onclick=()=>{try{navigator.clipboard.writeText(MP.code)}catch(e){}toast('📋 '+MP.code)};
+$('mpCreate').onclick=()=>{if(MP.peer){window.open(mpWaLink(),'_blank');return}const wa=window.open('about:blank','_blank');mpCreate(()=>{if(wa&&!wa.closed){try{wa.location.href=mpWaLink()}catch(e){}}})};$('mpJoin').onclick=mpJoin;$('mpLeave').onclick=mpLeave;
+$('mpCopy').onclick=()=>{try{navigator.clipboard.writeText(mpInviteLink())}catch(e){}toast('📋 '+mpInviteLink())};
 $('mpWave').onclick=()=>{window.__mpSend({t:'signal',msg:'👋 '+pick(CHARS[sel])});if(window.__cheer)__cheer()};
 $('mpHeart').onclick=()=>{window.__mpSend({t:'signal',msg:'💛 '+pick(CHARS[sel])});sfx('collect')};
 $('mpHelp').onclick=()=>{window.__mpSend({t:'signal',msg:'🆘 '+pick(CHARS[sel])});toast(mpT().help)};
 document.querySelectorAll('#mpPanel').forEach(el=>{['pointerdown','pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation()))});
-window.__mp={MP,mpCreate,mpJoin,mpLeave,startBlitz,doJump,blitz:()=>blitz};
+window.__mp={MP,mpCreate,mpJoin,mpLeave,startBlitz,doJump,blitz:()=>blitz,mpInviteLink,mpWaLink};
+// invite link: ?room=CODE joins straight into the friend's room, no typing
+(function mpAutoJoin(){let code='';try{code=new URLSearchParams(location.search).get('room')||sessionStorage.getItem('orhalev-room')||''}catch(e){}
+ code=(code||'').trim().toUpperCase();
+ if(code.length>=4){try{sessionStorage.removeItem('orhalev-room')}catch(e){}
+  setTimeout(()=>{openMpPanel();mpJoin(code)},600)}})();
+mpRender();
 
 
 // ---- v10.0 diamond shop (חיים: חנות יהלומים — סקינים, בגדים,
