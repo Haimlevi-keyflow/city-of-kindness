@@ -1,0 +1,43 @@
+name: Unzip v100 temporary
+on:
+  push:
+    paths:
+      - 'city-of-kindness-v100-upload.zip'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract v10.0 over existing files (protect city-v9.html)
+        run: |
+          set -e
+          if [ ! -f city-of-kindness-v100-upload.zip ]; then echo 'zip missing, nothing to do'; exit 0; fi
+          unzip -l city-of-kindness-v100-upload.zip | head -n 200
+          mkdir -p /tmp/extract
+          unzip -o city-of-kindness-v100-upload.zip -d /tmp/extract
+          rm -rf /tmp/extract/__MACOSX
+          SRC=/tmp/extract
+          if [ ! -f "$SRC/index.html" ]; then
+            FOUND=$(find "$SRC" -maxdepth 3 -name index.html | head -n 1)
+            if [ -n "$FOUND" ]; then SRC=$(dirname "$FOUND"); fi
+          fi
+          echo "Source dir: $SRC"
+          ls -la "$SRC"
+          rm -f "$SRC/city-v9.html"
+          cp -a "$SRC"/. ./
+          rm -f city-of-kindness-v100-upload.zip
+          rm -f .github/workflows/unzip-v100.yml
+          ls -la
+          test -f city-v9.html && echo 'city-v9.html preserved'
+      - name: Commit extracted files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo 'no changes'; exit 0; fi
+          git commit -m 'Or Halev v10.0 update via zip'
+          git push
