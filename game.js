@@ -1686,6 +1686,13 @@ const guideSparkles=[];for(let i=0;i<16;i++){
  const glow=new THREE.Mesh(new THREE.ConeGeometry(.46,.95,14),halo);
  glow.rotation.x=Math.PI/2;glow.position.z=.30;glow.renderOrder=17;g.add(glow);
  g.userData.mats=[mat,halo];g.name='guideArrow';guideSparkles.push(g)}
+// v10.2: in other worlds the mission target is the nearest glowing
+// world item — arrows must guide there, not to the home-city mission.
+function activeTarget(){const home=!window.__orWorld||window.__orWorld==='home';
+ if(home){const m=MISSIONS[S.mission];return m?missionTarget(m):null}
+ if(typeof worldItems==='undefined'||!worldItems.length)return null;
+ let best=null,bd=1e18;for(const it of worldItems){const d=Math.hypot(it.x-player.position.x,it.z-player.position.z);if(d<bd){bd=d;best=it}}
+ return best?{x:best.x,z:best.z}:null}
 const tapMarker=new THREE.Mesh(new THREE.TorusGeometry(.85,.1,10,32),new THREE.MeshBasicMaterial({color:0x35c759}));
 tapMarker.rotation.x=Math.PI/2;tapMarker.position.y=.18;tapMarker.visible=false;scene.add(tapMarker);
 let guideRoute=[],guideRouteKey='',guideRouteAt=0;
@@ -2072,6 +2079,10 @@ sfx('collect');save();buildStepMarkers();if(window.__cheer)__cheer();
 toast('✨ '+S.gotList.length+'/'+collectNeed(st));questSig='';
 if(S.gotList.length>=collectNeed(st))advanceStep();else updateQuest()}}}
 function updateQuest(){const t=T[lang],m=MISSIONS[S.mission];
+// v10.2: in other worlds the world-mission banner replaces the home
+// quest card (which pointed at a hidden city mission).
+if(window.__orWorld&&window.__orWorld!=='home'){$('quest').style.display='none';$('act').style.display='none';return}
+$('quest').style.display='';
 if(!m){$('quest').innerHTML=`<b>🏆 ${t.all}</b><br><button onclick="window.__resetProgress()">${t.replay}</button>`;marker.visible=ring.visible=false;stepMarkers.visible=false;$('act').style.display='none';return}
 const st=currentStep(),d=missionDistance(m),q=missionTarget(m);
 const escortStage=typeof escort!=='undefined'&&escort?(escort.phase==='greet'?t.greet:escort.phase==='walk'?t.crossing:t.thanks):'';
@@ -2711,10 +2722,11 @@ camera.position.distanceTo(o.g.position)<camera.position.distanceTo(n.g.position
 n.lab.material.opacity*=.28}});
 if((animate.f=(animate.f||0)+1)%12===0){updateQuest();updateBikeBtn()}
 {const m=MISSIONS[S.mission],ar=$('arrow'),em=$('edgeMarker');
-if(!m||document.body.classList.contains('start-open')){ar.style.display='none';em.style.display='none'}
+const q0=activeTarget();
+if(!q0||document.body.classList.contains('start-open')){ar.style.display='none';em.style.display='none'}
 else{ar.style.display='flex';
-const q=missionTarget(m),d=Math.hypot(q.x-player.position.x,q.z-player.position.z);
-const route=routeToTarget(q);let lookX=q.x,lookZ=q.z,acc=0;
+const q=q0,d=Math.hypot(q.x-player.position.x,q.z-player.position.z);
+const route=(!window.__orWorld||window.__orWorld==='home')?routeToTarget(q):[[player.position.x,player.position.z],[q.x,q.z]];let lookX=q.x,lookZ=q.z,acc=0;
 for(let i=1;i<route.length;i++){const seg=Math.hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1]);
 if(acc+seg>=2.8){const f=seg?(2.8-acc)/seg:0;
 lookX=route[i-1][0]+(route[i][0]-route[i-1][0])*f;
@@ -2724,7 +2736,7 @@ const dx=lookX-player.position.x,dz=lookZ-player.position.z,ld=Math.hypot(dx,dz)
 const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),rx=Math.cos(camYaw),rz=-Math.sin(camYaw);
 const ang=d<2.5?0:Math.atan2((dx*rx+dz*rz)/ld,(dx*fx+dz*fz)/ld)*180/Math.PI;
 $('arrowGlyph').style.transform='rotate('+ang.toFixed(1)+'deg)';
-ar.style.opacity=d<=helpRange()?.35:1;
+ar.style.opacity=d<=2.3?.35:1;
 // Edge marker: a far or off-screen mission stays findable at the screen edge.
 const mp=new THREE.Vector3(q.x,5.4,q.z);
 const behind=mp.clone().sub(camera.position).dot(_camDir)<=0;
@@ -2745,15 +2757,16 @@ if(Math.abs(camYaw)<.01&&Math.abs(camPitch-.30)<.01){camYaw=0;camPitch=.30;camRe
 sky.position.set(camera.position.x,0,camera.position.z);
 // Sparkle guidance trail follows the obstacle-avoiding route to the
 // mission target (hidden only inside the interaction radius).
-{const m=MISSIONS[S.mission],show=m&&!escort&&!document.body.classList.contains('start-open');
-const q=show?missionTarget(m):null,st=show?currentStep():null;
+{const inW=window.__orWorld&&window.__orWorld!=='home';
+const m=MISSIONS[S.mission],show=(inW||m)&&!escort&&!document.body.classList.contains('start-open');
+const q=show?activeTarget():null,st=show&&!inW?currentStep():null;
 const dist=q?Math.hypot(q.x-player.position.x,q.z-player.position.z):0;
-const hideDist=st&&st.points?pointRadius(st):helpRange();
-const route=q&&dist>=hideDist?routeToTarget(q):[];
+const hideDist=inW?2.3:(st&&st.points?pointRadius(st):helpRange());
+const route=q&&dist>=hideDist?(inW?[[player.position.x,player.position.z],[q.x,q.z]]:routeToTarget(q)):[];
 const segLens=[];let total=0;
 for(let i=1;i<route.length;i++){const len=Math.hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1]);
 segLens.push(len);total+=len}
-guideSparkles.forEach((s,i)=>{if(!q||dist<hideDist||total<.5||i>=currentDifficulty().guide){s.visible=false;return}
+guideSparkles.forEach((s,i)=>{if(!q||dist<hideDist||total<.5||i>=(inW?Math.min(guideSparkles.length,Math.max(3,Math.floor(dist/1.6))):currentDifficulty().guide)){s.visible=false;return}
 s.visible=true;
 const frac=((i+1)/(guideSparkles.length+1)+(t*.14)%(1/(guideSparkles.length+1)));
 let want=Math.min(total,22)*frac,px=q.x,pz=q.z,dx=0,dz=1;
@@ -2772,7 +2785,10 @@ zebraStripes.forEach((s,i)=>{s.material.color.setHex(escort&&escort.phase==='wal
 player.visible=true;if(player.userData.model)player.userData.model.visible=true;
 const inHomeWorld=!window.__orWorld||window.__orWorld==='home';
 npcs.forEach(n=>{n.g.visible=inHomeWorld;if(n.g.userData.model)n.g.userData.model.visible=inHomeWorld});
-if(!inHomeWorld){marker.visible=false;ring.visible=false;stepMarkers.visible=false;guideSparkles.forEach(s2=>s2.visible=false)}
+if(!inHomeWorld){stepMarkers.visible=false;const qt=activeTarget();
+ if(qt){marker.visible=true;ring.visible=true;marker.position.set(qt.x,3.4+Math.sin(t*3)*.3,qt.z);
+  ring.position.set(qt.x,.14,qt.z);const rp=1+Math.sin(t*4)*.15;ring.scale.set(rp,rp,1)}
+ else{marker.visible=false;ring.visible=false}}
 if(!document.body.classList.contains('start-open'))renderer.render(scene,camera)}
 // ================= v10.0 (חיים) =================
 // 1) אחרי 4 משימות: סקינים. 2) אחרי 6 משימות: 3 עולמות חדשים
@@ -3679,11 +3695,14 @@ function spawnWorldItems(){clearWorldItems();const w=worldDef(S.world);if(!w.mis
  const pr=worldProg(S.world),mis=w.missions[pr.m%w.missions.length];
  WORLD_POINTS.slice(0,5).forEach((p,i)=>{if(i<pr.got)return;
   const g=new THREE.Group();g.position.set(p[0],1.4,p[1]);scene.add(g);
-  const core=sph(.55,[0xffd54f,0xff80ab,0x69f0ae,0x40c4ff,0xffab40][i%5],0,0,0,g);
+  const core=sph(.85,[0xffd54f,0xff80ab,0x69f0ae,0x40c4ff,0xffab40][i%5],0,0,0,g);
   core.material=new THREE.MeshBasicMaterial({color:core.material.color});
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.09,8,28),new THREE.MeshBasicMaterial({color:0xffffff}));
-  ring.rotation.x=Math.PI/2;g.add(ring);
-  const lab=labelSprite(mis.icon);lab.scale.set(1.6,1.6,1);lab.position.y=1.05;g.add(lab);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.25,.13,8,32),new THREE.MeshBasicMaterial({color:0xffffff}));
+  ring.rotation.x=Math.PI/2;ring.position.y=-1.15;g.add(ring);
+  const beam=cyl(.22,.55,9,0xffe082,0,3.2,0,g,14);
+  beam.material=new THREE.MeshBasicMaterial({color:0xffe082,transparent:true,opacity:.45,depthTest:false});
+  beam.renderOrder=16;
+  const lab=labelSprite(mis.icon);lab.scale.set(2.4,2.4,1);lab.position.y=1.7;g.add(lab);
   worldItems.push({g,x:p[0],z:p[1],i})});
  updateWorldQuest()}
 function updateWorldQuest(){const el=$('worldQuest');if(!el)return;const w=worldDef(S.world);
@@ -3858,7 +3877,7 @@ window.__checkUnlocks=function(){
  else refreshWorldBtns()};
 if(S.skin>0)rebuildPlayer();
 applyWorld(S.world,false);refreshWorldBtns();
-window.__v10={SKINS,WORLDS,traffic,openSkinPanel,openWorldPanel,applyWorld,skinsUnlocked,worldsUnlocked,worldItems:()=>worldItems,spawnWorldItems};
+window.__v10={SKINS,WORLDS,traffic,openSkinPanel,openWorldPanel,applyWorld,skinsUnlocked,worldsUnlocked,worldItems:()=>worldItems,spawnWorldItems,activeTarget};
 
 
 // ---- v10.0 jump (חיים: הדמות יכולה לקפוץ מעל דברים ולהמשיך) ----

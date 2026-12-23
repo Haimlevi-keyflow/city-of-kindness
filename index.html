@@ -227,7 +227,7 @@ body.start-open #familyBtns{display:none!important}
 .worldEmoji{font-size:52px;line-height:1}
 #skinClose,#worldClose{margin-top:14px;background:linear-gradient(145deg,#ff8a3d,#ffb300);color:#4a2400}
 #carWarn{top:calc(104px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:8;display:none;background:linear-gradient(160deg,rgba(183,28,28,.94),rgba(230,81,0,.92));border:2px solid #ffd54f;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:950;color:#fff;text-align:center;max-width:70vw;box-shadow:0 6px 15px rgba(0,0,0,.35)}
-#worldQuest{top:calc(58px + env(safe-area-inset-top));inset-inline-end:10px;z-index:7;display:none;background:linear-gradient(160deg,rgba(13,38,76,.92),rgba(23,90,60,.88));border:2px solid #69f0ae;border-radius:18px;padding:8px 14px;font-weight:950;color:#fff;max-width:min(46vw,380px);text-align:center}
+#worldQuest{top:calc(58px + env(safe-area-inset-top));inset-inline-end:10px;z-index:30;font-size:17px;display:none;background:linear-gradient(160deg,rgba(13,38,76,.92),rgba(23,90,60,.88));border:2px solid #69f0ae;border-radius:18px;padding:8px 14px;font-weight:950;color:#fff;max-width:min(46vw,380px);text-align:center}
 /* Jump sits on the left of the joystick circle, same row (חיים 22/12/2026) */
 #jumpBtn{bottom:39px;inset-inline-start:158px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#b3e5fc,#29b6f6 55%,#0288d1);color:#fff;font-size:17px;font-weight:900;border:3px solid #e1f5fe;box-shadow:0 14px 34px rgba(2,136,209,.5);z-index:6}
 @media(max-width:560px){#jumpBtn{bottom:23px;inset-inline-start:134px}}
@@ -320,7 +320,7 @@ body.start-open #familyBtns{display:none!important}
 <div id="langPanel" role="dialog" aria-modal="true" aria-label="Language"><div class="langCard"><div style="font-size:40px">🌐</div><div class="langGrid" role="listbox" aria-label="Language"><button type="button" role="option" aria-selected="false" data-lang="he">עברית</button><button type="button" role="option" aria-selected="false" data-lang="en">English</button><button type="button" role="option" aria-selected="false" data-lang="fr">Français</button><button type="button" role="option" aria-selected="false" data-lang="es">Español</button><button type="button" role="option" aria-selected="false" data-lang="zh">中文简体</button><button type="button" role="option" aria-selected="false" data-lang="tw">繁體中文</button></div></div></div>
 <div id="legalPanel" role="dialog" aria-modal="true" aria-labelledby="legalTitle"><div class="legalCard"><h2 id="legalTitle"></h2><div id="legalBody"></div><div style="text-align:center"><button id="legalClose" type="button"></button></div></div></div>
 <div id="agePanel" role="dialog" aria-modal="true" aria-labelledby="ageTitle"><div class="ageCard"><h2 id="ageTitle"></h2><p id="ageSub"></p><div class="ageGrid" id="ageGrid" role="group" aria-label="Age"></div><div id="ageConfirm"><div id="ageConfirmText"></div><div class="ageConfirmBtns"><button id="ageYes" type="button"></button><button id="ageNo" type="button"></button></div></div><button id="ageClose" type="button"></button></div></div>
-<script src="family.js?v=10.1"></script>
+<script src="family.js?v=10.2"></script>
 <script>try{var __room=new URLSearchParams(location.search).get("room");if(__room){var __ib=document.getElementById("inviteBanner");if(__ib)__ib.style.display="block";sessionStorage.setItem("orhalev-room",__room.toUpperCase())}}catch(e){}</script>
 <script>
 /* v9.0 static entrance (חיים: זה עושה רינדור לפני הכניסה): this page
@@ -486,7 +486,7 @@ $('enter').onclick=function(){
   if(window.__orHalevGameLoaded){clearInterval(tick);return}
   floor=Math.min(12,floor+1);window.__loadPctFloor=floor;
   $('loadFill').style.width=floor+'%';$('loadPct').textContent=floor+'%'},400);
- import('./game.js?v=10.1').catch(function(){
+ import('./game.js?v=10.2').catch(function(){
   clearInterval(tick);gameStarted=false;window.__orHalevWantEnter=false;
   $('loadTitle').textContent=t.loadError;
   $('loadSub').textContent=t.loadErrorSub;
