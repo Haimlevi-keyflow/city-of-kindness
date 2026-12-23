@@ -3631,6 +3631,44 @@ worldGroups.africa=buildAfrica();worldGroups.jerusalem=buildJerusalem();
 worldGroups.airport=buildAirport();
 Object.values(worldGroups).forEach(g=>{g.visible=false;scene.add(g)});
 
+// ---- v10.1: unmistakable first screen per world ----
+// Giant themed backdrop + entrance gate + near props, so the world is
+// recognisable the second you arrive (not just a floor colour change).
+const WORLD_HERO={
+ nyc:['#1b2a52','#7a4a8c','🗽','🏙️',0xffd54f],earth:['#0b2a6b','#2e9e4f','🌍','🌈',0x29b6f6],
+ island:['#ff9a56','#12b5c9','🏝️','🌴',0xff4081],jungle:['#0d3b1e','#2e9e4f','🌴','🦜',0x69f0ae],
+ beach:['#29b6f6','#ffe0ae','🏖️','⛱️',0xff9800],desert:['#ff8a3d','#f2d492','🐪','🌵',0xe53935],
+ farm:['#7ec8f7','#8bc34a','🚜','🌻',0xe53935],snow:['#bfe3ff','#ffffff','⛄','🎄',0x29b6f6],
+ underwater:['#063a6b','#12b5c9','🐠','🪸',0xff80ab],space:['#05051f','#3a2a7a','🚀','🪐',0xab47bc],
+ russia:['#2e6db4','#e8f2fb','⛄','🏰',0xe53935],africa:['#ffab40','#c9a86a','🦁','🦒',0xfb8c00],
+ jerusalem:['#f7c873','#e8d9b0','🕊️','🏛️',0x8a6a2f],airport:['#1565c0','#cfeaff','✈️','🧳',0xffd54f]};
+function addWorldHero(id){const g=worldGroups[id],h=WORLD_HERO[id];if(!g||!h)return;
+ const tex=wTex(1024,384,x=>{const gr=x.createLinearGradient(0,0,0,384);
+  gr.addColorStop(0,h[0]);gr.addColorStop(1,h[1]);x.fillStyle=gr;x.fillRect(0,0,1024,384);
+  // big shapes that render everywhere (colour emoji in canvas is unreliable)
+  x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(512,150,86,0,7);x.fill();
+  x.fillStyle=h[0];x.beginPath();x.arc(512,150,64,0,7);x.fill();
+  x.fillStyle='rgba(255,255,255,.55)';
+  [[60,384,300,120,540,384],[420,384,660,90,900,384],[700,384,900,150,1024,384]].forEach(t=>{
+   x.beginPath();x.moveTo(t[0],t[1]);x.lineTo(t[2],t[3]);x.lineTo(t[4],t[5]);x.closePath();x.fill()});
+  x.globalAlpha=.9;x.textAlign='center';
+  x.font='170px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",Arial';x.fillText(h[2],220,185);x.fillText(h[3],804,185);
+  x.font='280px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",Arial';x.globalAlpha=.8;x.fillText(h[2],512,215);x.globalAlpha=1});
+ const bd=new THREE.Mesh(new THREE.PlaneGeometry(180,48),
+  new THREE.MeshBasicMaterial({map:tex,fog:false,side:THREE.DoubleSide}));
+ bd.position.set(0,2,-62);bd.frustumCulled=false;g.add(bd);
+ // entrance gate arch right in front of spawn, world colour
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(9,1.1,12,40,Math.PI),M(h[4],.5));
+ arch.position.set(0,.2,4);arch.castShadow=true;g.add(arch);
+ [-9,9].forEach(x=>{cyl(.8,.9,7,h[4],x,3.5,4,g,14);wGlow(.9,0xfff59d,x,7.6,4,g)});
+ // big near props framing the first screen
+ if(id==='island'||id==='beach'||id==='desert'||id==='africa'){wPalm(g,-12.5,10,2);wPalm(g,12.5,10,2)}
+ else if(id==='snow'||id==='russia'){wPine(g,-12.5,10,2.1,1);wPine(g,12.5,10,2.1,1)}
+ else if(id==='jungle'||id==='farm'||id==='earth'){wTree(g,-12.5,10,2.2);wTree(g,12.5,10,2.2)}
+ else{[-12.5,12.5].forEach(x=>{box(3.4,15,3.4,h[4],x,7.5,10,g);wGlow(1,0xfff59d,x,15.8,10,g)})}}
+Object.keys(WORLD_HERO).forEach(addWorldHero);
+
+
 
 // ---- world missions: collect glowing good-deed items ----
 const WORLD_POINTS=[[6,18],[-8,24],[14,8],[-16,-8],[10,-18],[-6,-26],[22,22],[-24,14]];
@@ -3688,6 +3726,15 @@ function updateWordBar(){const el=$('wordBar');if(!el)return;const w=worldDef(S.
 function swapWorld(id){S.world=id;window.__orWorld=id;const w=worldDef(id);
  Object.entries(worldGroups).forEach(([k,g])=>g.visible=k===id);
  homeScenery.forEach(o=>o.visible=id==='home');
+ // home-city people/markers/bike do not follow you into other worlds
+ npcs.forEach(n=>n.g.visible=id==='home');
+ if(marker)marker.visible=id==='home';if(ring)ring.visible=id==='home';
+ if(stepMarkers)stepMarkers.visible=id==='home';if(tapMarker)tapMarker.visible=false;
+ if(typeof sibling!=='undefined'&&sibling)sibling.visible=id==='home';
+ // arrive facing the landmark: same spawn every world, camera behind
+ player.position.set(0,characterBaseY(0,24),24);player.rotation.y=Math.PI;
+ if(typeof camYaw!=='undefined'){camYaw=0;camPitch=.30;camResetT=0}
+ if(typeof target!=='undefined')target=null;
  scene.background=new THREE.Color(w.sky);
  scene.fog.color=new THREE.Color(w.fog);scene.fog.near=w.fogNear;scene.fog.far=w.fogFar;
  ground.material.color=new THREE.Color(w.ground);

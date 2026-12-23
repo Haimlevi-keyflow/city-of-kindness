@@ -4,7 +4,7 @@
 // version is never stuck behind an old cache. Three.js (unpkg) is
 // left to the browser HTTP cache: caching cross-origin module
 // responses here can break module loading on the next open.
-const CACHE = 'or-halev-v10.0';
+const CACHE = 'or-halev-v10.1';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -16,8 +16,6 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   const immutable = url.pathname.includes('/assets/') ||
     url.pathname.endsWith('.glb') ||
-    url.pathname.endsWith('/game.js') ||
-    url.pathname.endsWith('/family.js') ||
     url.pathname.endsWith('icon-192.png') ||
     url.pathname.endsWith('icon-512.png');
   if (immutable) {
@@ -31,7 +29,8 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  if (e.request.mode === 'navigate') {
+  if (url.pathname.endsWith('/game.js') || url.pathname.endsWith('/family.js') ||
+      e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy));
