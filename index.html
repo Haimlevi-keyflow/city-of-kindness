@@ -298,6 +298,14 @@ body.start-open #familyBtns{display:none!important}
 @keyframes travelBob{from{transform:translateY(0) scale(1)}to{transform:translateY(-14px) scale(1.06)}}
 #worldGrid .worldCard{min-width:104px;max-width:128px;flex:1 1 104px;padding:8px}
 #worldGrid .worldEmoji{font-size:40px}
+
+#actionBtn{top:calc(196px + env(safe-area-inset-top));left:76px;right:auto;min-height:56px;padding:10px 18px;border-radius:999px;background:linear-gradient(145deg,#ff4081,#ff9100);color:#fff;font-size:20px;font-weight:950;border:3px solid #fff;box-shadow:0 14px 34px rgba(255,64,129,.5);z-index:6;white-space:nowrap}
+#actionHud{position:fixed;top:158px;left:50%;transform:translateX(-50%);z-index:21;display:none;background:linear-gradient(135deg,#7e57c2,#ff4081);color:#fff;font-size:19px;font-weight:950;padding:8px 20px;border-radius:999px;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.35);text-align:center;max-width:72vw}
+#actionPanel{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:rgba(20,10,40,.55);backdrop-filter:blur(3px)}
+#actionPanel.show{display:flex}
+.actionGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.actionCard{font-size:21px;font-weight:950;padding:20px 10px;border-radius:22px;border:3px solid #fff;color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+@media(max-width:560px){#actionBtn{top:calc(224px + env(safe-area-inset-top));left:70px;font-size:17px;padding:8px 14px;min-height:50px}.actionCard{font-size:18px;padding:16px 6px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 </head><body class="start-open"><canvas id="c"></canvas>
@@ -310,6 +318,15 @@ body.start-open #familyBtns{display:none!important}
 <button id="enter">נכנסים לעיר! ▶</button><br><button id="resetStart">🔄 התחילו מחדש</button><div class="familyRow"><button id="startParents" type="button">👨‍👩‍👧 הורים</button><button id="startSibling" type="button">👧👦 משחק אחים יחד</button></div><div id="hint" style="margin-top:12px;color:#456;font-weight:700">WASD / חצים / ג'ויסטיק / לחיצה על מקום · גררו לסיבוב מצלמה · 🎥 לאיפוס מצלמה</div><div id="credits" style="margin-top:8px;color:#789;font-size:12px;font-weight:700">דמויות ריאליסטיות: Microsoft Rocketbox · MIT</div><div id="rightsLine">© 2026 חיים לוי · אור הלב™ · כל מעשה טוב משנה עולם™ · כל הזכויות שמורות</div><div class="legalBtns"><button type="button" id="termsBtn">📜 תנאי שימוש</button><button type="button" id="privacyBtn">🔒 פרטיות</button></div></div></div>
 <div class="hud" id="carWarn" role="status"></div><div class="hud" id="worldQuest"></div>
 <button class="hud" id="jumpBtn" type="button">⬆️ קפיצה</button><button class="hud" id="mpBtn" type="button" title="Play together">🎮 שחקו יחד</button><button class="hud" id="shopBtn" type="button" title="Diamond shop">🛍️</button><div id="blitzBanner"><span id="blitzText">⚡ משימת בזק!</span></div><div id="blitzHud"></div>
+<button class="hud" id="actionBtn" type="button">🏃 אקשן!</button><div id="actionHud"></div>
+<div id="actionPanel"><div class="mpBox"><h2>🏃 אקשן טוב!</h2><p>בחרו הרפתקה מהירה — בלי אלימות, רק כיף ועזרה 💛</p><div class="actionGrid">
+<button class="actionCard" data-action="race" style="background:linear-gradient(145deg,#ff4081,#c2185b)">🏁 מרוץ זמן</button>
+<button class="actionCard" data-action="obstacles" style="background:linear-gradient(145deg,#29b6f6,#0277bd)">💦 קפיצות ומכשולים</button>
+<button class="actionCard" data-action="collect" style="background:linear-gradient(145deg,#ab47bc,#6a1b9a)">💛 איסוף מהיר</button>
+<button class="actionCard" data-action="bike" style="background:linear-gradient(145deg,#26a69a,#00695c)">🚲 מרוץ אופניים 12+</button>
+<button class="actionCard" data-action="rescue" style="background:linear-gradient(145deg,#ffa726,#e65100)">🐱 הצלה מהירה</button>
+<button class="actionCard" data-action="blitz" style="background:linear-gradient(145deg,#ffee58,#ff9800);color:#4a2400">⚡ משימת בזק</button>
+</div><button class="mpBig" id="actionClose" type="button" style="background:linear-gradient(145deg,#78909c,#455a64)">✖ סגירה</button></div></div>
 <div id="mpPanel"><div class="mpBox"><h2 id="mpTitle">🎮 משחק יחד באונליין</h2><p id="mpSub"></p><button class="mpBig" id="mpCreate" type="button"></button><div id="mpManual" style="font-weight:800;color:#6d4c00;margin-top:10px"></div><div class="mpJoinRow" id="mpJoinRow"><input id="mpCodeInput" maxlength="6" autocomplete="off"><button id="mpJoin" type="button"></button></div><div id="mpRoomBox" style="display:none"><div id="mpCodeBig"></div><div id="mpPlayers"></div><a id="mpShare" target="_blank" rel="noopener"></a><div class="mpRow"><button id="mpCopy" type="button"></button><button id="mpLeave" type="button"></button></div><div class="mpRow"><button id="mpWave" type="button"></button><button id="mpHeart" type="button"></button><button id="mpHelp" type="button"></button></div></div><div id="mpStatus"></div><button class="mpBig" id="mpClose" type="button" style="background:linear-gradient(145deg,#78909c,#455a64)">✖ סגירה</button></div></div>
 <div id="shopPanel"><div class="mpBox" style="max-width:min(760px,96vw)"><h2 id="shopTitle">🛍️ חנות היהלומים</h2><p id="shopSub"></p><div id="shopBalance">💎 0</div><div id="shopGrid"></div><button class="mpBig" id="shopClose" type="button" style="background:linear-gradient(145deg,#78909c,#455a64)">✖ סגירה</button></div></div>
 <div id="skinPanel" role="dialog" aria-modal="true"><div class="skinCardBox"><h2 id="skinTitle"></h2><p id="skinSub"></p><div id="skinGrid"></div><button id="skinClose" type="button"></button></div></div>
@@ -486,7 +503,7 @@ $('enter').onclick=function(){
   if(window.__orHalevGameLoaded){clearInterval(tick);return}
   floor=Math.min(12,floor+1);window.__loadPctFloor=floor;
   $('loadFill').style.width=floor+'%';$('loadPct').textContent=floor+'%'},400);
- import('./game.js?v=10.2').catch(function(){
+ import('./game.js?v=10.3').catch(function(){
   clearInterval(tick);gameStarted=false;window.__orHalevWantEnter=false;
   $('loadTitle').textContent=t.loadError;
   $('loadSub').textContent=t.loadErrorSub;

@@ -2483,7 +2483,7 @@ if(hitBound&&(vel.x||vel.z)){if(Math.abs(player.position.x)>=PLAYER_BOUND)vel.x=
 if(Math.abs(player.position.z)>=PLAYER_BOUND)vel.z=0;target=null;
 if(t-(animate.edgeT||-9)>4){animate.edgeT=t;toast(T[lang].edge)}}
 if(joyId===null&&(joyVec.x||joyVec.y))resetJoystick();
-updateEscort(dt,t);updateMissionPlay(dt,t);updateBike(dt,t);if(window.__updateTraffic)__updateTraffic(dt,t);if(window.__updateWorldPlay)__updateWorldPlay(dt,t);if(window.__updateJump)__updateJump(dt);if(window.__updateBlitz)__updateBlitz(dt,t);if(window.__updateMp)__updateMp(dt,t);
+updateEscort(dt,t);updateMissionPlay(dt,t);updateBike(dt,t);if(window.__updateTraffic)__updateTraffic(dt,t);if(window.__updateWorldPlay)__updateWorldPlay(dt,t);if(window.__updateJump)__updateJump(dt);if(window.__updateBlitz)__updateBlitz(dt,t);if(window.__updateAction)__updateAction(dt,t);if(window.__updateMp)__updateMp(dt,t);
 for(let i=0;i<npcs.length;i++)for(let j=i+1;j<npcs.length;j++){
 const A=npcs[i].g.position,B=npcs[j].g.position,dx=B.x-A.x,dz=B.z-A.z,d=Math.hypot(dx,dz),min=1.9;
 if(d<min&&d>.001){const push=(min-d)/2,ux=dx/d,uz=dz/d;
@@ -3893,15 +3893,15 @@ $('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropaga
 addEventListener('keydown',e=>{if(e.code==='KeyJ')doJump()});
 
 // ---- v10.0 blitz mission (חיים: כל כמה דקות משימת בזק זוהרת) ----
-let blitz=null,blitzNext=performance.now()+170000+Math.random()*90000;
+let blitz=null,blitzNext=performance.now()+80000+Math.random()*40000;
 const BLITZ=[
- {he:'רוצו לאסוף 3 לבבות זוהרים!',en:'Run and collect 3 glowing hearts!',icon:'💛'},
- {he:'רוצו להביא 3 פרחים זוהרים!',en:'Run and bring 3 glowing flowers!',icon:'🌸'},
- {he:'רוצו לאסוף 3 כוכבי עזרה!',en:'Run and collect 3 help stars!',icon:'⭐'}];
+ {he:'רוצו לאסוף 5 לבבות זוהרים!',en:'Run and collect 5 glowing hearts!',icon:'💛'},
+ {he:'רוצו להביא 5 פרחים זוהרים!',en:'Run and bring 5 glowing flowers!',icon:'🌸'},
+ {he:'רוצו לאסוף 5 כוכבי עזרה!',en:'Run and collect 5 help stars!',icon:'⭐'}];
 function startBlitz(){if(blitz||document.body.classList.contains('start-open'))return;
  const def=BLITZ[Math.floor(Math.random()*BLITZ.length)];
- blitz={def,left:45,got:0,items:[]};
- for(let i=0;i<3;i++){const a=Math.random()*Math.PI*2,r=9+i*5;
+ blitz={def,left:50,got:0,items:[]};
+ for(let i=0;i<5;i++){const a=Math.random()*Math.PI*2,r=9+i*4;
   const x=THREE.MathUtils.clamp(player.position.x+Math.cos(a)*r,-50,50);
   const z=THREE.MathUtils.clamp(player.position.z+Math.sin(a)*r,-50,50);
   const g=new THREE.Group();g.position.set(x,1.6,z);scene.add(g);
@@ -3918,11 +3918,11 @@ function startBlitz(){if(blitz||document.body.classList.contains('start-open'))r
 function endBlitz(win){if(!blitz)return;
  blitz.items.forEach(it=>scene.remove(it.g));blitz=null;
  $('blitzBanner').style.display='none';$('blitzHud').style.display='none';
- blitzNext=performance.now()+170000+Math.random()*90000;
- if(win){S.diamonds+=15;S.bonusDiamonds=(S.bonusDiamonds||0)+15;save();
+ blitzNext=performance.now()+80000+Math.random()*40000;
+ if(win){S.diamonds+=25;S.bonusDiamonds=(S.bonusDiamonds||0)+25;save();
   $('diam').textContent='💎 '+S.diamonds;sfx('success');if(window.__cheer)__cheer();
   try{playEmote(player,'clap')}catch(e){}
-  showDeed(lang==='he'?'סיימת משימת בזק במהירות! ⚡':'You finished the blitz mission fast! ⚡',15,S.diamonds,false);
+  showDeed(lang==='he'?'סיימת משימת בזק במהירות! ⚡':'You finished the blitz mission fast! ⚡',25,S.diamonds,false);
   if(window.__mpSend)__mpSend({t:'deed',msg:'⚡💛'})}
  else toast(lang==='he'?'לא נורא, משימת הבזק הסתיימה — בלי לאבד יהלומים 💛':'No worries, the blitz ended — no diamonds lost 💛')}
 function updateBlitzHud(){if(!blitz)return;const el=$('blitzHud');el.style.display='block';
@@ -3935,7 +3935,7 @@ window.__updateBlitz=function(dt,t){
   if(Math.hypot(player.position.x-it.x,player.position.z-it.z)<2.4){
    scene.remove(it.g);blitz.items=blitz.items.filter(o=>o!==it);blitz.got++;sfx('collect');
    if(window.__cheer)__cheer();updateBlitzHud();
-   if(blitz.got>=3)endBlitz(true);break}}};
+   if(blitz.got>=5)endBlitz(true);break}}};
 
 // ---- v10.0 play together online (חיים: משחק יחד באונליין עם
 // קוד חדר ל-2 עד 4 שחקנים) — free PeerJS/WebRTC, room code,
@@ -4152,3 +4152,137 @@ mountBike,dismountBike,toggleBike,BIKE_AGE,AGE_LOOK,ageLookFor,playerHeightForAg
 // (bench, fountain jets/drops) must fade/raycast as a whole.
 faders.forEach(collectFader);buildStepMarkers();
 animate();
+
+// ---- v10.3 ACTION (חיים: חסר אקשן — הכל, בלי אלימות) ----
+// 🏁 time race · 💦 jump obstacles · 💛 fast collect ·
+// 🚲 bike race 12+ · 🐱 fast rescue · ⚡ blitz (more often, +25)
+let action=null;
+const actHe=()=>lang==='he';
+function actHud(txt){const el=$('actionHud');if(!el)return;
+ if(txt){el.style.display='block';el.textContent=txt}else el.style.display='none'}
+function actReward(n,msg){S.diamonds+=n;S.bonusDiamonds=(S.bonusDiamonds||0)+n;save();
+ $('diam').textContent='💎 '+S.diamonds;sfx('success');if(window.__cheer)__cheer();
+ try{playEmote(player,'clap')}catch(e){}
+ showDeed(msg,n,S.diamonds,false)}
+function clearAction(){if(!action)return;scene.remove(action.g);action=null;actHud(null)}
+function actRing(x,z,color,icon,big){
+ const g=new THREE.Group();g.position.set(x,0,z);action.g.add(g);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(big?3.4:2.9,.42,10,36),
+  new THREE.MeshBasicMaterial({color}));ring.rotation.x=Math.PI/2;ring.position.y=big?3.4:2.9;g.add(ring);
+ const beam=cyl(.18,.55,9,0xffe082,0,4.5,0,g,12);
+ beam.material=new THREE.MeshBasicMaterial({color:0xffe082,transparent:true,opacity:.45,depthTest:false});
+ const lab=labelSprite(icon);lab.scale.set(4.2,4.2,1);lab.position.y=big?7.6:6.6;g.add(lab);
+ return {g,x,z,ring,done:false}}
+function startAction(kind){
+ $('actionPanel').classList.remove('show');
+ if(kind==='blitz'){if(blitz)toast(actHe()?'משימת הבזק כבר רצה ⚡':'Blitz already running ⚡');else startBlitz();return}
+ if(kind==='bike'&&S.age<12){toast(T[lang].bikeLocked);sfx('gentle');return}
+ clearAction();
+ const fx=Math.sin(player.rotation.y),fz=Math.cos(player.rotation.y);
+ const px=-fz,pz=fx; // perpendicular
+ const P=(d,side)=>[THREE.MathUtils.clamp(player.position.x+fx*d+px*side,-48,48),
+                     THREE.MathUtils.clamp(player.position.z+fz*d+pz*side,-48,48)];
+ action={kind,g:new THREE.Group(),items:[],step:0,got:0,left:60,phase:0};
+ scene.add(action.g);
+ const say=(he,en)=>{toast(actHe()?he:en);speakText(actHe()?he:en)};
+ if(kind==='race'){action.left=60;action.reward=20;
+  [[9,0],[20,7],[32,-7]].forEach((p,i)=>{const[x,z]=P(p[0],p[1]);
+   action.items.push(actRing(x,z,[0xff4081,0xff9100,0x00c853][i],['🏁','⭐','🏆'][i],i===2))});
+  say('🏁 מרוץ זמן! רוצו דרך הטבעות לפני שהשעון נגמר!','🏁 Time race! Run through the rings before time runs out!')}
+ else if(kind==='bike'){action.left=75;action.reward=30;
+  if(bikeState&&!bikeState.riding){bikeState.g.position.set(player.position.x,player.position.y,player.position.z);mountBike()}
+  [[14,0],[28,9],[42,-9]].forEach((p,i)=>{const[x,z]=P(p[0],p[1]);
+   action.items.push(actRing(x,z,0x00bfa5,['🚲','⭐','🏆'][i],i===2))});
+  say('🚲 מרוץ אופניים! רכבו מהר דרך הטבעות!','🚲 Bike race! Ride fast through the rings!')}
+ else if(kind==='obstacles'){action.left=70;action.reward=20;
+  for(let i=0;i<6;i++){const[x,z]=P(7+i*5.5,(i%2?3.2:-3.2));
+   const g=new THREE.Group();g.position.set(x,0,z);action.g.add(g);
+   if(i%2===0){const pud=cyl(2.1,2.1,.12,0x29b6f6,0,.08,0,g,26);
+    pud.material=new THREE.MeshBasicMaterial({color:0x29b6f6,transparent:true,opacity:.85});
+    const lab=labelSprite('💦');lab.scale.set(2.4,2.4,1);lab.position.y=2.6;g.add(lab)}
+   else{box(4.4,1.1,.7,0xff7043,0,.55,0,g);box(4.4,.35,.78,0xffffff,0,1.15,0,g);
+    const lab=labelSprite('⬆️');lab.scale.set(2.4,2.4,1);lab.position.y=3;g.add(lab)}
+   action.items.push({g,x,z,done:false,missed:false})}
+  say('💦 קפצו מעל השלוליות והמחסומים עם כפתור הקפיצה!','💦 Jump over the puddles and barriers with the jump button!')}
+ else if(kind==='collect'){action.left=45;action.reward=20;
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=9+(i%3)*5;
+   const x=THREE.MathUtils.clamp(player.position.x+Math.cos(a)*r,-48,48);
+   const z=THREE.MathUtils.clamp(player.position.z+Math.sin(a)*r,-48,48);
+   const g=new THREE.Group();g.position.set(x,1.7,z);action.g.add(g);
+   const core=sph(.75,i%2?0xff4081:0xffd54f,0,0,0,g);
+   core.material=new THREE.MeshBasicMaterial({color:i%2?0xff4081:0xffd54f});
+   const lab=labelSprite(i%2?'💎':'💛');lab.scale.set(2.2,2.2,1);lab.position.y=1.5;g.add(lab);
+   action.items.push({g,x,z,done:false})}
+  say('💛 איסוף מהיר! אספו 8 לבבות ויהלומים לפני שהזמן נגמר!','💛 Fast collect! Gather 8 hearts and gems before time runs out!')}
+ else if(kind==='rescue'){action.left=60;action.reward=20;
+  const[x,z]=P(11,0);action.tx=x;action.tz=z;
+  const g=new THREE.Group();g.position.set(x,0,z);action.g.add(g);action.tree=g;
+  cyl(.55,.8,5,0x6d4c41,0,2.5,0,g,12);
+  sph(3,0x2e7d32,0,6.4,0,g);sph(2.2,0x43a047,1.8,5.4,.6,g);sph(2.2,0x388e3c,-1.8,5.6,-.5,g);
+  const cat=labelSprite('🐱');cat.scale.set(3,3,1);cat.position.set(0,7.6,0);g.add(cat);action.cat=cat;
+  const ball=sph(.65,0xff4081,2.6,.65,1.6,g);action.ball=ball;
+  const lab=labelSprite('🆘');lab.scale.set(2.6,2.6,1);lab.position.y=10;g.add(lab);
+  say('🐱 הצלה מהירה! החתול על העץ — רוצו אליו וקפצו ליד העץ!','🐱 Fast rescue! The cat is in the tree — run to it and jump by the tree!')}
+ sfx('success');updateActionHud()}
+function updateActionHud(){if(!action)return;
+ const names={race:'🏁',bike:'🚲',obstacles:'💦',collect:'💛',rescue:'🐱'};
+ const prog=action.kind==='collect'?action.got+'/8':
+  (action.kind==='race'||action.kind==='bike')?(action.step)+'/3':
+  action.kind==='obstacles'?action.got+'/6':'';
+ actHud(names[action.kind]+' '+prog+' · ⏱️ '+Math.ceil(action.left))}
+function endAction(win){if(!action)return;const a=action;
+ const msgs={race:['ניצחת במרוץ הזמן! 🏁','You won the time race! 🏁'],
+  bike:['ניצחת במרוץ האופניים! 🚲','You won the bike race! 🚲'],
+  obstacles:['קפצת מעל כל המכשולים! 💦','You jumped all the obstacles! 💦'],
+  collect:['אספת הכול במהירות! 💛','You collected everything fast! 💛'],
+  rescue:['הצלת את החתול! 🐱💛','You rescued the cat! 🐱💛']};
+ clearAction();
+ if(win)actReward(a.reward,actHe()?msgs[a.kind][0]:msgs[a.kind][1]);
+ else toast(actHe()?'לא נורא, ננסה שוב — בלי לאבד יהלומים 💛':'No worries, try again — no diamonds lost 💛')}
+window.__updateAction=function(dt,t){
+ if(!action||!gameEntered||document.body.classList.contains('start-open'))return;
+ action.left-=dt;updateActionHud();
+ if(action.left<=0){endAction(false);return}
+ const d2=(x,z)=>Math.hypot(player.position.x-x,player.position.z-z);
+ if(action.kind==='race'||action.kind==='bike'){
+  action.items.forEach((it,i)=>{it.ring.rotation.z+=dt*2;
+   it.g.visible=i>=action.step;it.g.position.y=Math.sin(t*3+i)*.25});
+  const cur=action.items[action.step];
+  if(cur&&d2(cur.x,cur.z)<3){action.step++;sfx('collect');if(window.__cheer)__cheer();
+   toast('⭐ '+(actHe()?'טבעת! ממשיכים!':'Ring! Keep going!'));
+   if(action.step>=3)endAction(true)}}
+ else if(action.kind==='collect'){
+  for(const it of action.items){if(it.done)continue;
+   it.g.position.y=1.7+Math.sin(t*5+it.x)*.35;it.g.rotation.y+=dt*3;
+   if(d2(it.x,it.z)<2.5){it.done=true;it.g.visible=false;action.got++;sfx('collect');
+    if(window.__cheer)__cheer();if(action.got>=8){endAction(true);break}}}}
+ else if(action.kind==='obstacles'){
+  let passed=0;
+  for(const it of action.items){
+   if(it.done||it.missed){passed++;continue}
+   const d=d2(it.x,it.z);
+   if(d<2.6&&(window.__jumpOffset||0)>.45){it.done=true;action.got++;passed++;
+    it.g.position.y=-.4;sfx('collect');if(window.__cheer)__cheer();
+    toast('⬆️ '+(actHe()?'קפיצה מעולה!':'Great jump!'))}
+   else if(d<1.5&&(window.__jumpOffset||0)<=.1){it.missed=true;passed++;
+    sfx('gentle');toast(actHe()?'💦 התרטבת קצת — לא נורא, ממשיכים!':'💦 A little splash — keep going!')}}
+  if(passed>=6){if(action.got>=4)endAction(true);
+   else{const got=action.got;clearAction();
+    if(got>0)actReward(got*2,actHe()?'קפצת מעל '+got+' מכשולים! 💦':'You jumped '+got+' obstacles! 💦');
+    else toast(actHe()?'לא נורא, ננסה שוב — בלי לאבד יהלומים 💛':'No worries, try again 💛')}}}
+ else if(action.kind==='rescue'){
+  if(action.phase===0){
+   action.cat.position.y=7.6+Math.sin(t*6)*.18;
+   if(action.ball)action.ball.position.x=2.6+Math.sin(t*2)*.5;
+   if(d2(action.tx,action.tz)<4.6&&(window.__jumpOffset||0)>.45){
+    action.phase=1;sfx('success');
+    toast(actHe()?'🐱 החתול יורד אליך…':'🐱 The cat is coming down…')}}
+  else{action.cat.position.y-=dt*3.2;
+   if(action.cat.position.y<=1.6){action.cat.position.y=1.6;endAction(true)}}}};
+$('actionBtn').addEventListener('click',e=>{e.stopPropagation();
+ $('actionPanel').classList.add('show');sfx('collect')});
+$('actionClose').addEventListener('click',()=>$('actionPanel').classList.remove('show'));
+$('actionPanel').addEventListener('click',e=>{
+ if(e.target.id==='actionPanel')$('actionPanel').classList.remove('show');
+ const b=e.target.closest('[data-action]');if(b)startAction(b.dataset.action)});
+window.__action={start:startAction,state:()=>action?{kind:action.kind,step:action.step,got:action.got,left:Math.ceil(action.left),items:action.items.map(i=>[+i.x.toFixed(1),+i.z.toFixed(1)]),player:[+player.position.x.toFixed(1),+player.position.z.toFixed(1),+player.rotation.y.toFixed(2)]}:null};
